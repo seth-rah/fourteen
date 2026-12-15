@@ -15,6 +15,8 @@ const handTiles = () => within(hand()).getAllByRole('button');
 
 const tappable = () => handTiles().filter((tile) => tile.getAttribute('aria-disabled') !== 'true');
 
+const kitaButton = () => screen.queryByRole('button', { name: 'Kita' });
+
 /** Skips every offer until it is the player's own turn, or the hand is over. */
 async function reachOwnTurn() {
   await settle();
@@ -65,10 +67,11 @@ it('gives a hint with a reason on request', async () => {
   expect(screen.getByRole('status', { name: 'Coach' })).toHaveTextContent(/Discard|Riichi/);
 });
 
-it('plays a whole match through to the final result', async () => {
-  await press('Start');
+/** Discards every drawn tile until the match is over, calling `onMove` before each move. */
+async function playToTheEnd(onMove?: () => Promise<void>) {
   for (let move = 0; move < 400 && !screen.queryByText('Match result'); move++) {
     await reachOwnTurn();
+    await onMove?.();
     const next = screen.queryByRole('button', { name: 'Next hand' });
     if (next) {
       await user.click(next);
@@ -79,6 +82,28 @@ it('plays a whole match through to the final result', async () => {
     await user.click(drawn);
     await user.click(drawn);
   }
+}
+
+it('plays a whole match through to the final result', async () => {
+  await press('Start');
+  await playToTheEnd();
   expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
   expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(4);
+}, 120_000);
+
+it('plays a whole match of three with Kita and without Chi', async () => {
+  let kitaCount = 0;
+  await user.click(screen.getByRole('radio', { name: /Sanma/ }));
+  await press('Start');
+  expect(screen.queryByRole('region', { name: 'Across' })).not.toBeInTheDocument();
+  await playToTheEnd(async () => {
+    expect(screen.queryByRole('button', { name: /^Chi/ })).not.toBeInTheDocument();
+    for (let kita = kitaButton(); kita; kita = kitaButton()) {
+      kitaCount++;
+      await user.click(kita);
+      await reachOwnTurn();
+    }
+  });
+  expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
+  expect(kitaCount).toBeGreaterThan(0);
 }, 120_000);

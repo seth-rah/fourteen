@@ -11,9 +11,12 @@
   import { provideTileSkin } from '../../ui/tileSkin';
   import BlocksScreen from './screens/BlocksScreen.svelte';
   import BuildScreen from './screens/BuildScreen.svelte';
+  import CompareScreen from './screens/CompareScreen.svelte';
   import CraftScreen from './screens/CraftScreen.svelte';
+  import MatchScreen from './screens/MatchScreen.svelte';
   import PickScreen from './screens/PickScreen.svelte';
   import SoloScreen from './screens/SoloScreen.svelte';
+  import TableScreen from './screens/TableScreen.svelte';
 
   let { track, lesson }: { track: Track; lesson: Lesson } = $props();
 
@@ -24,7 +27,9 @@
 
   const screen = $derived(lesson.screens[position]);
   const isFinished = $derived(position >= lesson.screens.length);
-  const canContinue = $derived(isSolved || screen?.type === 'say');
+  const canContinue = $derived(isSolved || screen?.type === 'say' || screen?.type === 'compare');
+  /** These bring their own way to continue. */
+  const endsItself = $derived(screen?.type === 'table' || screen?.type === 'match');
   const next = $derived(isFinished ? suggestNext(track, progress.skills) : undefined);
 
   function advance() {
@@ -68,11 +73,24 @@
         <CraftScreen {screen} onsolved={solve} />
       {:else if screen.type === 'solo'}
         <SoloScreen {screen} onsolved={solve} />
+      {:else if screen.type === 'compare'}
+        <CompareScreen {screen} />
+      {:else if screen.type === 'table'}
+        <TableScreen {screen} onfinished={advance} />
+      {:else if screen.type === 'match'}
+        <MatchScreen onfinished={advance} />
       {/if}
     {/key}
-    <button class="button primary continue" type="button" disabled={!canContinue} onclick={advance}>
-      {t(ui.continue)}
-    </button>
+    {#if !endsItself}
+      <button
+        class="button primary continue"
+        type="button"
+        disabled={!canContinue}
+        onclick={advance}
+      >
+        {t(ui.continue)}
+      </button>
+    {/if}
   </section>
 {:else}
   <section>
@@ -81,6 +99,9 @@
       <a class="button primary" href={linkTo('learn', next.track.id, next.lesson.id)}>
         {t(ui.nextLesson)}: {t(next.lesson.title)}
       </a>
+    {/if}
+    {#if lesson.tryIt}
+      <a class="button" href={linkTo(...lesson.tryIt.path)}>{t(lesson.tryIt.label)}</a>
     {/if}
     <a class="button" href={linkTo('learn', track.id)}>{t(ui.allLessons)}</a>
   </section>
@@ -105,6 +126,7 @@
   section {
     --tile-width: clamp(1.45rem, calc((100vw - 4rem) / 14), 3.2rem);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     justify-items: center;
     padding-block: 1.5rem;

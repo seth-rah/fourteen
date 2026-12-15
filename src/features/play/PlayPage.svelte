@@ -1,46 +1,26 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
-  import { chooseAction, type BotLevel } from '../../ai/bots';
+  import type { BotLevel } from '../../ai/bots';
   import { t } from '../../app/language.svelte';
-  import { randomSeed } from '../../app/seed';
+  import { route } from '../../app/router.svelte';
   import { ui } from '../../content/ui';
   import { rulesFor, type MatchLength } from '../../engine/rules';
   import Choice from '../../ui/Choice.svelte';
-  import { Game } from './game.svelte';
-  import HandEnd from './HandEnd.svelte';
-  import MatchResult from './MatchResult.svelte';
-  import Stage from './Stage.svelte';
-  import Table from './Table.svelte';
+  import Match from './Match.svelte';
 
-  let players = $state<'4' | '3'>('4');
+  let players = $state<'4' | '3'>(route.path[0] === '3' ? '3' : '4');
   let length = $state<MatchLength>('east');
   let level = $state<BotLevel>('beginner');
   let coach = $state(false);
-  let game = $state.raw<Game | null>(null);
+  let isPlaying = $state(false);
 
-  const phase = $derived(game?.state.phase);
-
-  function start() {
-    game?.stop();
-    const seed = randomSeed();
-    const playerCount = players === '3' ? 3 : 4;
-    game = new Game({
-      rules: rulesFor(playerCount, length),
-      seed,
-      viewer: seed % playerCount,
-      decide: (view) => chooseAction(view, level, seed),
-    });
-  }
-
-  function leave() {
-    game?.stop();
-    game = null;
-  }
-
-  onDestroy(() => game?.stop());
+  const rules = $derived(rulesFor(players === '3' ? 3 : 4, length));
+  const stop = () => (isPlaying = false);
 </script>
 
-{#if !game || !phase}
+{#if isPlaying}
+  <h1 class="visually-hidden">{t(ui.play)}</h1>
+  <Match {rules} {level} bind:coach finishLabel={ui.newGame} onleave={stop} onfinish={stop} />
+{:else}
   <h1>{t(ui.play)}</h1>
   <div class="setup">
     <Choice
@@ -69,45 +49,10 @@
       ]}
     />
     <label><input type="checkbox" bind:checked={coach} /> {t(ui.coachHint)}</label>
-    <button type="button" class="button primary" onclick={start}>{t(ui.startGame)}</button>
+    <button type="button" class="button primary" onclick={() => (isPlaying = true)}>
+      {t(ui.startGame)}
+    </button>
   </div>
-{:else}
-  <h1 class="visually-hidden">{t(ui.play)}</h1>
-  <Stage>
-    {#if phase.type === 'handEnd' || phase.type === 'matchEnd'}
-      <div class="end">
-        <HandEnd end={phase.end} state={game.state} viewer={game.viewer}>
-          {#if phase.type === 'matchEnd'}
-            <MatchResult
-              standings={phase.standings}
-              viewer={game.viewer}
-              players={game.state.rules.players}
-            />
-            <button type="button" class="button primary" onclick={leave}>{t(ui.newGame)}</button>
-          {:else}
-            <button type="button" class="button primary" onclick={() => game?.nextHand()}>
-              {t(ui.nextHand)}
-            </button>
-          {/if}
-        </HandEnd>
-      </div>
-    {:else}
-      <Table {game} {coach}>
-        {#snippet menu()}
-          <label><input type="checkbox" bind:checked={coach} /> {t(ui.coach)}</label>
-          <button
-            type="button"
-            class="leave"
-            aria-label={t(ui.leaveGame)}
-            title={t(ui.leaveGame)}
-            onclick={leave}
-          >
-            ✕
-          </button>
-        {/snippet}
-      </Table>
-    {/if}
-  </Stage>
 {/if}
 
 <style>
@@ -115,25 +60,5 @@
     display: grid;
     gap: 1.25rem;
     justify-items: start;
-  }
-
-  .end {
-    max-width: 70rem;
-    margin-inline: auto;
-    padding: 0.5rem max(1rem, env(safe-area-inset-left)) 1.5rem;
-  }
-
-  label {
-    font-size: 0.9rem;
-  }
-
-  .leave {
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 0;
-    background: none;
-    color: var(--text);
-    font-size: 1.1rem;
-    cursor: pointer;
   }
 </style>

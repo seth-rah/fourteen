@@ -44,7 +44,6 @@ Static Vite + Svelte 5 + TypeScript site. MIT libraries cover the hard maths:
 | Package | Version | Used for |
 |---|---|---|
 | `riichi-score` | 3.0.0 | Grouping, yaku, itemised fu, double-yakuman switches. Returns every reading, best first |
-| `riichi-hand-generator` | 0.2.0 | Seeded practice hands by yaku / han / fu / wait, for drills |
 | `mahjong-tile-efficiency` | 1.0.4 | Shanten and useful tiles |
 | `riichi` from `github:1Computer1/riichi#bd950f2c3cf34cbcc9cb304d5f0702c49f8076ac` | 1.2.0 | Dev only: second, independent scorer to check ours against. Covers 3-player and Kita |
 | `svelte` / `vite` / `@sveltejs/vite-plugin-svelte` | 5.61 / 8.4 / 7.3 | App |
@@ -399,10 +398,8 @@ Suits in this track: oak planks = Man, cobblestone = Pin, bamboo = Sou. Column h
 5. `craft/index.html`: neutral title ("Can you survive the first night?"), a link preview in English
    with our own pixel-art image, no app manifest, and no mahjong wording in title, description or
    visible text before the reveal. The page is English; a German friend gets `craft/?lang=de`.
-6. Before finishing, read `https://www.minecraft.net/usage-guidelines` (it timed out during planning)
-   and put its required "not an official product" notice in the page footer and credits. The name
-   Minecraft must not lead the page title. Also confirm the six recipes on the Minecraft Wiki. If
-   either page cannot be read, tell the user and leave this step open.
+6. The footer and the credits carry the notice that Minecraft's usage guidelines ask for ("not an official
+   product"). The name Minecraft never appears in a title. All recipes match the Minecraft Wiki.
 
 **Done when:** a test completes the kit by role and label and sees the reveal; text before the reveal
 contains none of "mahjong", "riichi", "tile" in either language; `scoreWin` rates the kit hand a double
@@ -466,7 +463,7 @@ lesson 26 ends with a refused win and the reason; both languages are complete.
 | Counting Fu | How much fu? | Unrounded, missing wait or ron fu |
 | Counting Score | How many points? | Neighbouring table cells, dealer / non-dealer swapped |
 
-Hands come from `riichi-hand-generator`, answers only from `scoreWin`. Explanations
+Hands come from `src/engine/randomWins.ts`, answers only from `scoreWin`. Explanations
 reuse the Phase 3 breakdown.
 
 **Done when:** over 1,000 cards per drill, each has exactly 3 different answers and exactly one

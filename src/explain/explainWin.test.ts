@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TermId } from '../content/terms';
 import { yakuEntries, yakuEntry } from '../content/yaku';
-import { randomWin } from '../engine/randomWins.testkit';
+import { randomWin } from '../engine/randomWins';
 import { createRng } from '../engine/rng';
 import { scoreWin, winningHandTiles, type WinInput } from '../engine/score';
 import { formatTiles, type TileCode } from '../engine/tiles';

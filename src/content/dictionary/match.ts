@@ -1,3 +1,4 @@
+import { playWithThree } from '../shortcuts';
 import type { DictionaryEntry } from './types';
 
 export const matchEntries: DictionaryEntry[] = [
@@ -189,6 +190,7 @@ export const matchEntries: DictionaryEntry[] = [
       },
     ],
     related: ['kita', 'match-length'],
+    tryIt: playWithThree,
   },
   {
     id: 'kita',

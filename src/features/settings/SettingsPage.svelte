@@ -5,6 +5,7 @@
   import { parseTiles } from '../../engine/tiles';
   import Choice from '../../ui/Choice.svelte';
   import Hand from '../../ui/Hand.svelte';
+  import ProgressTransfer from './ProgressTransfer.svelte';
 
   const previewRows = ['1234567890m', '1234567890p', '1234567890s', '1234567z'].map(parseTiles);
 </script>
@@ -45,6 +46,8 @@
     <Hand {tiles} />
   {/each}
 </div>
+
+<ProgressTransfer />
 
 <style>
   .options {

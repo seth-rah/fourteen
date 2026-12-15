@@ -37,8 +37,4 @@ export const craftTexts = {
     de: 'Deine 14 Gegenstände sind eine Gewinnhand, und zwar eine der seltensten.',
   },
   showMe: { en: 'Show me how it works', de: 'Zeig mir, wie es geht' },
-  notOfficial: {
-    en: 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
-    de: 'Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.',
-  },
 } satisfies Record<string, Text>;

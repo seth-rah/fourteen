@@ -42,6 +42,10 @@
   {#if entry.id === 'reading-tiles'}<ReadingHooks />{/if}
   {#if yaku}<YakuFacts entry={yaku} />{/if}
 
+  {#if entry.tryIt}<p>
+      <a class="button" href={linkTo(...entry.tryIt.path)}>{t(entry.tryIt.label)}</a>
+    </p>{/if}
+
   {#if entry.related}
     <h2>{t(ui.related)}</h2>
     <ul class="related">

@@ -1,7 +1,7 @@
 import { applyAction, seatsToAct, startMatch, startNextHand } from '../../engine/match';
 import type { Rules } from '../../engine/rules';
 import type { Action, GameEvent, MatchState, Seat, Step } from '../../engine/state';
-import { viewFor, type PlayerView } from '../../engine/view';
+import { forcedAction, viewFor, type PlayerView } from '../../engine/view';
 import type { WallScript } from '../../engine/wall';
 
 export interface GameOptions {
@@ -47,6 +47,8 @@ export class Game {
   announcement = $state.raw<Announcement | null>(null);
   view = $derived.by(() => viewFor(this.state, this.viewer));
   mustAct = $derived.by(() => seatsToAct(this.state).includes(this.viewer));
+  /** Choices the person made so far, without moves the rules forced. */
+  decisions = $state(0);
 
   #options: GameOptions;
   #turnTimer: ReturnType<typeof setTimeout> | undefined;
@@ -59,7 +61,8 @@ export class Game {
   }
 
   act(action: Action): void {
-    this.#enter(applyAction(this.state, this.viewer, action));
+    this.decisions++;
+    this.#play(this.viewer, action);
   }
 
   nextHand(): void {
@@ -91,21 +94,17 @@ export class Game {
     const other = seatsToAct(this.state).find((seat) => seat !== this.viewer);
     const pause = this.state.phase.type === 'claims' ? CLAIM_PAUSE : TURN_PAUSE;
     if (other !== undefined) {
-      this.#turnTimer = setTimeout(() => this.#playFor(other), pause);
+      this.#turnTimer = setTimeout(
+        () => this.#play(other, this.#options.decide(viewFor(this.state, other))),
+        pause,
+      );
       return;
     }
-    const forced = this.#forcedAction();
-    if (forced) this.#turnTimer = setTimeout(() => this.act(forced), pause);
+    const forced = forcedAction(viewFor(this.state, this.viewer));
+    if (forced) this.#turnTimer = setTimeout(() => this.#play(this.viewer, forced), pause);
   }
 
-  #playFor(seat: Seat): void {
-    const action = this.#options.decide(viewFor(this.state, seat));
+  #play(seat: Seat, action: Action): void {
     this.#enter(applyAction(this.state, seat, action));
-  }
-
-  /** After Riichi there is usually nothing left to decide. */
-  #forcedAction(): Action | undefined {
-    const { legal, players } = viewFor(this.state, this.viewer);
-    return players[this.viewer]!.riichi && legal.length === 1 ? legal[0] : undefined;
   }
 }

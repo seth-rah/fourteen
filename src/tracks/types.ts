@@ -1,8 +1,10 @@
 import type { SoloSetup } from '../engine/solo';
 import type { BlockShape } from '../engine/shape';
 import type { Option } from '../content/question';
-import type { Text } from '../content/types';
+import type { Shortcut, Text } from '../content/types';
 import type { TileSkin } from '../ui/tileSkin';
+import type { WallScript } from '../engine/wall';
+import type { PlayerCount } from '../engine/tiles';
 import type { Bag } from './craft/items';
 import type { RecipeId } from './craft/recipes';
 
@@ -91,8 +93,53 @@ export interface CraftScreen {
   becomes: string;
 }
 
+/** What the learner has to do: discard one of these tiles, best first, or press a button. */
+export type Expected =
+  | { discard: string; riichi?: true }
+  | { press: 'pon' | 'chi' | 'kan' | 'kita' | 'ron' | 'tsumo' | 'pass'; using?: string };
+
+export interface TableMove {
+  say: Text;
+  move: Expected;
+}
+
+/** A hand at the real table. The learner sits in seat 0 and deals; the others discard what they draw. */
+export interface TableScreen {
+  type: 'table';
+  text: Text;
+  players?: PlayerCount;
+  script: WallScript;
+  /** This player declares Riichi on the given own turn, counted from 1, and then wins if possible. */
+  rivalRiichi?: { seat: number; turn: number };
+  moves: TableMove[];
+  ending?: Text;
+}
+
+/** The same tiles scored twice: closed with Riichi, and with one block called. */
+export interface CompareScreen {
+  type: 'compare';
+  text: Text;
+  rest: string;
+  called: string;
+  winTile: string;
+}
+
+/** A full East game with the coach. */
+export interface MatchScreen {
+  type: 'match';
+  text: Text;
+}
+
 export type Screen = (
-  SayScreen | PickScreen | BuildScreen | BlocksScreen | SoloScreen | CraftScreen
+  | SayScreen
+  | PickScreen
+  | BuildScreen
+  | BlocksScreen
+  | SoloScreen
+  | CraftScreen
+  | TableScreen
+  | CompareScreen
+  | MatchScreen
 ) & {
   /** Starts in the look of the track and turns into tiles once solved. */
   themed?: true;
@@ -103,6 +150,8 @@ export interface Lesson {
   title: Text;
   teaches: SkillId[];
   screens: Screen[];
+  /** Offered once the lesson is done. */
+  tryIt?: Shortcut;
 }
 
 export interface Stage {

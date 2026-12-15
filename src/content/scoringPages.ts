@@ -72,6 +72,10 @@ export const scoringPages: ScoringPage[] = [
         value: same('+16, +32'),
       },
       { label: same('[[chiitoitsu]]'), value: { en: 'always 25', de: 'immer 25' } },
+      {
+        label: { en: 'Open hand', de: 'Offene Hand' },
+        value: { en: 'at least 30', de: 'mindestens 30' },
+      },
     ],
     outro: {
       en: 'Shortcut: closed Ron is usually 40, Pinfu Tsumo is 20, almost everything else is 30.',
@@ -105,7 +109,7 @@ export const scoringPages: ScoringPage[] = [
     ],
     outro: {
       en: 'With Ron, the discarder covers the honba of everyone: 300 each.',
-      de: 'Bei Ron zahlt wer abgelegt hat den Honba für alle: je 300.',
+      de: 'Bei Ron zahlt die Person, die abgelegt hat, für alle: 300 pro Honba.',
     },
   },
 ];

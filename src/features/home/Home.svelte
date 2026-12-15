@@ -6,6 +6,7 @@
   import Hand from '../../ui/Hand.svelte';
   import Tile from '../../ui/Tile.svelte';
   import type { Text } from '../../content/types';
+  import InstallHint from './InstallHint.svelte';
 
   const winningHand = parseTiles('123m406p789s777z22z');
 
@@ -36,6 +37,8 @@
     </a>
   {/each}
 </nav>
+
+<InstallHint />
 
 <style>
   .intro {

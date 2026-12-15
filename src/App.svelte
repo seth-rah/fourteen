@@ -2,9 +2,10 @@
   import { t } from './app/language.svelte';
   import { linkTo, route } from './app/router.svelte';
   import { settings } from './app/store.svelte';
-  import type { Text } from './content/types';
   import { ui } from './content/ui';
+  import CreditsPage from './features/credits/CreditsPage.svelte';
   import DictionaryPage from './features/dictionary/DictionaryPage.svelte';
+  import DrillsPage from './features/drills/DrillsPage.svelte';
   import Home from './features/home/Home.svelte';
   import LearnPage from './features/learn/LearnPage.svelte';
   import PlayPage from './features/play/PlayPage.svelte';
@@ -12,11 +13,6 @@
   import SettingsPage from './features/settings/SettingsPage.svelte';
   import YakuPage from './features/yaku/YakuPage.svelte';
   import Choice from './ui/Choice.svelte';
-
-  const upcomingSections: Record<string, Text> = {
-    drills: ui.drills,
-  };
-  const upcoming = $derived(upcomingSections[route.section]);
 
   $effect(() => {
     const root = document.documentElement;
@@ -56,13 +52,16 @@
     <ScoringPage />
   {:else if route.section === 'dictionary'}
     <DictionaryPage />
-  {:else if upcoming}
-    <h1>{t(upcoming)}</h1>
-    <p>{t(ui.notBuiltYet)}</p>
+  {:else if route.section === 'drills'}
+    <DrillsPage />
+  {:else if route.section === 'credits'}
+    <CreditsPage />
   {:else}
     <Home />
   {/if}
 </main>
+
+<footer><a href={linkTo('credits')}>{t(ui.credits)}</a></footer>
 
 <style>
   header {
@@ -98,5 +97,11 @@
     max-width: 62rem;
     margin-inline: auto;
     padding: 1rem;
+  }
+
+  footer {
+    max-width: 62rem;
+    margin-inline: auto;
+    padding: 2rem 1rem;
   }
 </style>

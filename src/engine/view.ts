@@ -65,3 +65,7 @@ export function viewFor(state: MatchState, seat: Seat): PlayerView {
     liveTilesLeft: liveTilesLeft(wall),
   };
 }
+
+/** After Riichi there is usually nothing left to decide. */
+export const forcedAction = ({ legal, players, seat }: PlayerView): Action | undefined =>
+  players[seat]!.riichi && legal.length === 1 ? legal[0] : undefined;

@@ -5,6 +5,7 @@
   import { waitsIn } from '../../ai/bots';
   import { ui } from '../../content/ui';
   import type { Action } from '../../engine/state';
+  import { forcedAction } from '../../engine/view';
   import PlayableHand from '../../ui/PlayableHand.svelte';
   import TermPopover from '../../ui/TermPopover.svelte';
   import Tile from '../../ui/Tile.svelte';
@@ -21,13 +22,23 @@
     /** Limits what the player may do, for lessons. */
     permits?: (action: Action) => boolean;
     onrefused?: (action: Action) => void;
+    /** Draws attention to this tile of the own hand. */
+    suggestedId?: number | null;
     /** Controls shown in the upper right corner. */
     menu?: Snippet;
     /** Shown at the lower left instead of the coach. */
     message?: Snippet;
   }
 
-  let { game, coach = false, permits = () => true, onrefused, menu, message }: Props = $props();
+  let {
+    game,
+    coach = false,
+    permits = () => true,
+    onrefused,
+    suggestedId = null,
+    menu,
+    message,
+  }: Props = $props();
 
   let declares = $state(false);
   let selectedId = $state<number | null>(null);
@@ -130,8 +141,8 @@
       drawnId={view.drawnId}
       bind:selectedId
       allowed={isAllowed}
-      highlightedId={advisedId}
-      disabled={!isOwnTurn || own.riichi}
+      highlightedId={suggestedId ?? advisedId}
+      disabled={!isOwnTurn || forcedAction(view) !== undefined}
       ondiscard={discard}
     />
     <div class="melds">

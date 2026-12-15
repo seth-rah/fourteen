@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import type { Seat } from '../engine/state';
+import type { Action, Seat } from '../engine/state';
+import type { PlayerCount } from '../engine/tiles';
 import type { BotLevel } from './bots';
 import { playBotMatch } from './botMatches.testkit';
 
@@ -7,17 +8,44 @@ const MATCHES = 20;
 
 const LINEUP: BotLevel[] = ['strong', 'beginner', 'strong', 'beginner'];
 
-it('bots finish whole matches with legal actions only', () => {
-  for (let seed = 0; seed < MATCHES; seed++) {
-    const standings = playBotMatch({
-      players: 4,
+it.each([4, 3] as const)(
+  'bots finish whole matches of %i players with legal actions only',
+  (players) => {
+    for (let seed = 0; seed < MATCHES; seed++) {
+      const standings = playBotMatch({
+        players,
+        length: 'east',
+        seed,
+        levels: ['beginner', 'normal', 'strong', 'normal'],
+      });
+      expect(standings).toHaveLength(players);
+    }
+  },
+  120_000,
+);
+
+const actionsIn = (players: PlayerCount): Set<Action['type']> => {
+  const types = new Set<Action['type']>();
+  for (let seed = 0; seed < 5; seed++) {
+    playBotMatch({
+      players,
       length: 'east',
       seed,
-      levels: ['beginner', 'normal', 'strong', 'normal'],
+      levels: ['strong', 'strong', 'strong', 'strong'],
+      onAction: (_state, _seat, { type }) => types.add(type),
     });
-    expect(standings).toHaveLength(4);
   }
-}, 120_000);
+  return types;
+};
+
+it('bots use Kita and no Chi with three players, and the other way round with four', () => {
+  const three = actionsIn(3);
+  expect(three).toContain('kita');
+  expect(three).not.toContain('chi');
+  const four = actionsIn(4);
+  expect(four).toContain('chi');
+  expect(four).not.toContain('kita');
+}, 60_000);
 
 it('strong bots place better than beginners', () => {
   const places: Record<BotLevel, number[]> = { beginner: [], normal: [], strong: [] };

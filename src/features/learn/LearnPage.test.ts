@@ -84,3 +84,33 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   expect(screen.getByRole('heading', { name: /Riichi.*Ready Declaration/ })).toBeVisible();
   expect(screen.queryByText('Chi')).not.toBeInTheDocument();
 }, 15_000);
+
+it('refuses a wrong move at the table and goes on after the right one', async () => {
+  await openApp('#/learn/standard/ron-tsumo');
+  await press('Continue');
+  await press('To the table');
+  const hand = () => screen.getByRole('list', { name: 'Your hand' });
+  const twice = async (name: string) => {
+    for (let tap = 0; tap < 2; tap++) {
+      await userEvent.click(within(hand()).getAllByRole('button', { name })[0]!);
+    }
+  };
+
+  await twice('2 Man');
+  expect(screen.getByText('Not this time.')).toBeVisible();
+  expect(within(hand()).getByRole('button', { name: '2 Man' })).toBeVisible();
+
+  await twice('East');
+  await userEvent.click(await screen.findByRole('button', { name: 'Ron' }, { timeout: 8000 }));
+  expect(screen.getByRole('heading', { name: 'You: Ron on Across' })).toBeVisible();
+  await press('Continue');
+  expect(screen.getByText('You win by Ron. Who pays?')).toBeVisible();
+}, 15_000);
+
+it('shows what a hand loses when it is opened', async () => {
+  await openApp('#/learn/standard/open-closed');
+  await press('Continue');
+  await press('Continue');
+  expect(screen.getByRole('heading', { name: 'Open, after one Chi' })).toBeVisible();
+  expect(screen.getByText(/No yaku, no win/)).toBeVisible();
+});

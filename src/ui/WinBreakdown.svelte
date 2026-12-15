@@ -5,6 +5,7 @@
   import { ui } from '../content/ui';
   import { badgeLabels } from '../content/winCaptions';
   import type { WinResult } from '../engine/score';
+  import { doraFor } from '../engine/tiles';
   import { explainWin } from '../explain/explainWin';
   import type { WinStep } from '../explain/yakuSteps';
   import ScoreTable from './ScoreTable.svelte';
@@ -62,7 +63,7 @@
 
   const chipsOn = (block: number) => explanation.fuChips.filter((chip) => chip.block === block);
   const generalChips = $derived(explanation.fuChips.filter(({ block }) => block === undefined));
-  const isRounded = $derived(explanation.rawFu !== result.fu);
+  const fuTexts = { exact: ui.fuExact, up: ui.fuRounded, 'open-minimum': ui.fuOpenMinimum };
 
   const paymentText = $derived.by(() => {
     const { payment } = result;
@@ -130,7 +131,13 @@
             </span>
           {/if}
           {#if step.indicator}
-            <span class="badge">{t(ui.indicator)} <Tile tile={step.indicator} /></span>
+            <span class="badge">
+              {t(ui.indicator)}
+              <Tile tile={step.indicator} />
+              <span aria-hidden="true">→</span>
+              <span class="visually-hidden">{t(ui.pointsAt)}</span>
+              <Tile tile={doraFor(step.indicator, input.players)} state="highlight" />
+            </span>
           {/if}
           {#if step.rows}
             <div class="rows">
@@ -168,9 +175,7 @@
           {/each}
         </ul>
         <p>
-          {isRounded
-            ? t(ui.fuRounded, { raw: explanation.rawFu, fu: result.fu })
-            : t(ui.fuExact, { fu: result.fu })}
+          {t(fuTexts[explanation.fuRounding], { raw: explanation.rawFu, fu: result.fu })}
         </p>
       {:else}
         <h3>

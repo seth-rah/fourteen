@@ -2,6 +2,12 @@ export type Language = 'en' | 'de';
 
 export type Text = Record<Language, string>;
 
+/** A link into another part of the app. */
+export interface Shortcut {
+  label: Text;
+  path: string[];
+}
+
 export interface Term {
   /** Japanese name in the English alphabet. Absent when players only use the English name. */
   jp?: string;

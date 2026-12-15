@@ -10,7 +10,10 @@ The full plan with all decisions is in `docs/plan.md`.
 - `npm run check`: types and formatting
 - `npm test`: all tests
 - `npm run build`: release build into `dist/fourteen-<YYYYMMDDHHmm>/`
+- `npm run preview`: serves the newest release build at `http://localhost:4173/fourteen/`
+- `npm run smoke`: Playwright test of the newest release build, in the installed Chrome
 - `npm run tiles`: rebuilds `public/tiles/` from `assets/tiles-src/`
+- `npm run app-icons`: rebuilds `public/icons/` from a tile
 - `npm run craft-images`: rebuilds the link preview and icon of `craft/` from the sprites
 
 TypeScript stays on 6.0 because `svelte-check` does not support 7.0.
@@ -30,8 +33,17 @@ TypeScript stays on 6.0 because `svelte-check` does not support 7.0.
 
 Files named `*.testkit.ts` are helpers for tests only.
 
+Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.ts` plays the other seats.
+`src/tracks/lessons.test.ts` proves that every scripted hand can be finished by following its instructions.
+
+Drill cards come from seeded makers in `src/features/drills/makers/`. The first option of a card is always
+the right one; the screen shuffles them.
+
+A push to `main` runs all checks. It publishes to GitHub Pages only while the repository is public.
+
 `craft/index.html` is a second page, shared as a prank link. Nothing on it, including its link preview,
-may mention mahjong before the reveal. All pixel art is original; never add Mojang assets.
+may mention mahjong before the reveal, so it gets no app manifest and registers no service worker.
+The name Minecraft never appears in a title. All pixel art is original; never add Mojang assets.
 
 Bots and coach see only a `PlayerView`, and run on the main thread because a decision takes a few
 milliseconds.

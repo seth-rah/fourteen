@@ -7,6 +7,7 @@
   import { codeOf } from '../../engine/tiles';
   import type { PlayerView } from '../../engine/view';
   import RichText from '../../ui/RichText.svelte';
+  import Note from './Note.svelte';
 
   let { advice, view }: { advice: Advice; view: PlayerView } = $props();
 
@@ -34,15 +35,4 @@
   });
 </script>
 
-<p role="status" aria-label={t(ui.coach)}><RichText text={sentence} /></p>
-
-<style>
-  p {
-    max-width: 34rem;
-    margin: 0;
-    padding: 0.4rem 0.8rem;
-    border-left: 3px solid var(--accent);
-    background: var(--surface);
-    font-size: 0.95rem;
-  }
-</style>
+<Note label={t(ui.coach)}><p><RichText text={sentence} /></p></Note>

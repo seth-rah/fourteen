@@ -15,10 +15,14 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "smoke": "playwright test",
     "tiles": "node scripts/build-tiles.mjs",
-    "craft-images": "node scripts/build-craft-images.mjs"
+    "craft-images": "node scripts/build-craft-images.mjs",
+    "app-icons": "node scripts/build-app-icons.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -35,11 +39,11 @@
     "svelte-check": "^4.8.1",
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
     "mahjong-tile-efficiency": "^1.0.4",
-    "riichi-hand-generator": "^0.2.0",
     "riichi-score": "^3.0.0"
   }
 }

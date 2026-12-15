@@ -31,7 +31,7 @@ export const coachTexts = {
   callPlan: {
     yakuhai: {
       en: 'You already have a yaku, so calling is fast and safe.',
-      de: 'Du hast schon einen Yaku, also macht Rufen dich schneller.',
+      de: 'Du hast schon einen Yaku, also machen Calls dich schneller.',
     },
     tanyao: {
       en: 'This brings you closer and Tanyao still works open.',
@@ -48,11 +48,11 @@ export const coachTexts = {
   } satisfies Record<OpenPlan, Text>,
   skipNoHelp: {
     en: 'Calling would not bring you closer.',
-    de: 'Rufen würde dich nicht näher bringen.',
+    de: 'Ein Call bringt dich nicht näher.',
   },
   skipNoYaku: {
     en: 'If you call, you may end up without a yaku.',
-    de: 'Wenn du rufst, stehst du am Ende vielleicht ohne Yaku da.',
+    de: 'Nach einem Call stehst du am Ende vielleicht ohne Yaku da.',
   },
   skipStayClosed: {
     en: 'Stay closed, so you can still declare Riichi.',
@@ -60,11 +60,11 @@ export const coachTexts = {
   },
   skipKan: {
     en: 'This Kan opens your hand and gives everyone a new dora.',
-    de: 'Dieser Kan öffnet deine Hand und gibt allen einen neuen Dora.',
+    de: 'Dieses Kan öffnet deine Hand und gibt allen eine neue Dora.',
   },
   kan: {
     en: 'It costs no speed and reveals another dora.',
-    de: 'Das kostet kein Tempo und deckt einen weiteren Dora auf.',
+    de: 'Das kostet kein Tempo und deckt eine weitere Dora auf.',
   },
   kita: {
     en: 'Set North aside: 1 han and a new tile.',

@@ -1,5 +1,5 @@
 import type { TermId } from '../terms';
-import type { Level, Text } from '../types';
+import type { Level, Shortcut, Text } from '../types';
 
 export type Category = 'faq' | 'tiles' | 'match' | 'scoring' | 'other' | 'yaku';
 
@@ -14,4 +14,5 @@ export interface DictionaryEntry {
   summary: Text;
   points?: Text[];
   related?: TermId[];
+  tryIt?: Shortcut;
 }

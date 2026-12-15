@@ -1,6 +1,6 @@
 import Riichi from 'riichi';
 import { describe, expect, it } from 'vitest';
-import { randomWin } from './randomWins.testkit';
+import { randomWin } from './randomWins';
 import { createRng } from './rng';
 import { scoreWin, type WinInput } from './score';
 import { doraFor, formatTiles, type PlayerCount, type TileCode } from './tiles';

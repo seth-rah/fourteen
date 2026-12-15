@@ -164,12 +164,16 @@ function valueOf(input: WinInput, reading: HandInterpretation, dora: DoraCount):
 const byValue = (a: WinResult, b: WinResult): number =>
   b.basicPoints - a.basicPoints || b.han - a.han || b.fu - a.fu;
 
-/** Scores a complete hand by its most valuable reading, or returns null when it has no yaku. */
-export function scoreWin(input: WinInput): WinResult | null {
+/** Scores every way to read a complete hand, the most valuable one first. */
+export function scoreReadings(input: WinInput): WinResult[] {
   const dora = countDora(input);
-  const results = readingsOf(input).map((reading) => valueOf(input, reading, dora));
-  return results.sort(byValue)[0] ?? null;
+  return readingsOf(input)
+    .map((reading) => valueOf(input, reading, dora))
+    .sort(byValue);
 }
+
+/** Scores a complete hand by its most valuable reading, or returns null when it has no yaku. */
+export const scoreWin = (input: WinInput): WinResult | null => scoreReadings(input)[0] ?? null;
 
 export const winningHandTiles = (input: WinInput): TileCode[] => [
   ...input.concealed,

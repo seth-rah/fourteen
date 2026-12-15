@@ -78,6 +78,9 @@
   .columns {
     display: grid;
     gap: 0 2rem;
+    max-width: 70rem;
+    margin-inline: auto;
+    padding: 0.5rem max(1rem, env(safe-area-inset-left)) 1.5rem;
   }
 
   .columns > div {

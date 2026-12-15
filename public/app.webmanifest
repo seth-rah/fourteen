@@ -1,0 +1,25 @@
+{
+  "name": "Fourteen",
+  "short_name": "Fourteen",
+  "description": "Learn riichi mahjong in small steps.",
+  "lang": "en",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#16211e",
+  "theme_color": "#16211e",
+  "icons": [
+    {
+      "src": "icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -18,6 +18,15 @@ export interface Explanation extends SplitHand {
   fuChips: FuChip[];
   /** Fu before rounding up to the next ten. */
   rawFu: number;
+  fuRounding: 'exact' | 'up' | 'open-minimum';
+}
+
+const TEN = 10;
+
+/** An open hand without any extra fu is lifted from 20 to 30. */
+function fuRounding({ fu, reading: { rawFu } }: WinResult): Explanation['fuRounding'] {
+  if (rawFu === fu) return 'exact';
+  return fu - rawFu < TEN ? 'up' : 'open-minimum';
 }
 
 type BonusId = keyof typeof bonusCaptions;
@@ -97,5 +106,6 @@ export function explainWin(result: WinResult): Explanation {
     steps: isYakuman ? yaku : [...yaku, ...bonusSteps(result, hand)],
     fuChips: isYakuman ? [] : fuChips(result, hand),
     rawFu: result.reading.rawFu,
+    fuRounding: fuRounding(result),
   };
 }

@@ -12,12 +12,18 @@
   {#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'term'}<TermPopover
       id={segment.id}
       label={segment.label}
-    />{:else}<span class="tiles">
-      {#each segment.tiles as tile, position (position)}<Tile {tile} />{/each}
+    />{:else}<span class="unbroken">
+      <span class="tiles">
+        {#each segment.tiles as tile, position (position)}<Tile {tile} />{/each}
+      </span>{segment.punctuation ?? ''}
     </span>{/if}
 {/each}
 
 <style>
+  .unbroken {
+    white-space: nowrap;
+  }
+
   .tiles {
     --tile-width: 1.7rem;
     display: inline-flex;

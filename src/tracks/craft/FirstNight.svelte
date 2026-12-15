@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { notOfficialMinecraft } from '../../content/notices';
   import { t } from '../../app/language.svelte';
   import { settings } from '../../app/store.svelte';
   import { scoreWin } from '../../engine/score';
@@ -90,7 +91,7 @@
   {/if}
 </main>
 
-<footer>{t(craftTexts.notOfficial)}</footer>
+<footer>{t(notOfficialMinecraft)}</footer>
 
 <style>
   main {
