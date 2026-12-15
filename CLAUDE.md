@@ -1,0 +1,76 @@
+# Fourteen
+
+Static web app that teaches riichi mahjong. Vite, Svelte 5 (runes), TypeScript. No backend.
+The full plan with all decisions is in `docs/plan.md`.
+
+## Commands
+
+- `start.bat`: installs dependencies, starts the dev server and opens the browser
+- `npm run dev`: dev server at `http://localhost:5173/fourteen/`
+- `npm run check`: types and formatting
+- `npm test`: all tests
+- `npm run build`: release build into `dist/fourteen-<YYYYMMDDHHmm>/`
+- `npm run tiles`: rebuilds `public/tiles/` from `assets/tiles-src/`
+- `npm run craft-images`: rebuilds the link preview and icon of `craft/` from the sprites
+
+TypeScript stays on 6.0 because `svelte-check` does not support 7.0.
+
+## Layout
+
+| Folder          | Holds                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| `src/engine/`   | Rules. Pure TypeScript, deterministic from a seed, no UI imports |
+| `src/ai/`       | Hand analysis, bots, coach                                       |
+| `src/explain/`  | Which tiles earned a yaku and what is crossed out                |
+| `src/content/`  | All text: terms, dictionary, yaku, menus                         |
+| `src/tracks/`   | Tutorials. Each track is a self-contained folder                 |
+| `src/features/` | One folder per app section                                       |
+| `src/ui/`       | Shared components                                                |
+| `src/app/`      | Router, language, saved state                                    |
+
+Files named `*.testkit.ts` are helpers for tests only.
+
+`craft/index.html` is a second page, shared as a prank link. Nothing on it, including its link preview,
+may mention mahjong before the reveal. All pixel art is original; never add Mojang assets.
+
+Bots and coach see only a `PlayerView`, and run on the main thread because a decision takes a few
+milliseconds.
+
+The table always uses a landscape layout. `Stage.svelte` turns it by 90 degrees on a phone held upright,
+so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
+
+## Content rules
+
+- Every text is a `Text` with `en` and `de`. English is the default. German uses "du".
+- Terms, yaku names and game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) never
+  get a German version. They live in `src/content/terms.ts`.
+- A lesson screen has at most 2 short sentences. A dictionary summary has at most 2 sentences plus up
+  to 4 bullets.
+- Inline markers: `{123p}` draws tiles, `[[furiten]]` links a term.
+- Colour never carries meaning alone.
+- Effects such as animation or sound react only to `GameEvent`s from the engine.
+
+## Rules used
+
+|                 | 4-player              | 3-player                    |
+| --------------- | --------------------- | --------------------------- |
+| Tiles           | 136, red 5m 5p 5s     | 108 (no 2-8 man), red 5p 5s |
+| Start / target  | 25,000 / 30,000       | 35,000 / 40,000             |
+| Placement bonus | +15 / +5 / -5 / -15   | +15 / 0 / -15               |
+| Calls           | Chi, Pon, Kan         | Pon, Kan, Kita              |
+| Honba           | 100 per paying player | same                        |
+| Tenpai payments | 3,000 total           | 2,000 total                 |
+
+- Open Tanyao, no Kuikae, no Kiriage Mangan, 13 han counts as Yakuman, several players may ron.
+- Double Yakuman: Daisuushii, Suuankou Tanki, 13-wait Kokushi, Junsei Chuuren.
+- The app must not claim that its rules match Riichi City or Mahjong Soul.
+
+## Scoring libraries
+
+- `riichi-score` gives yaku and fu. Points, payments and dora are computed in `src/engine/`.
+- `riichi-score` misses dora and Iipeikou that involve a red five, so `scoreWin` passes red fives as
+  plain fives. `reading.groups` therefore never contains red fives.
+- `scoreWin` picks the most valuable reading itself, because Kita can change which one is best.
+- The second scorer (`riichi`, dev only) ignores that a better wait can add 10 fu. Ours follows the
+  High Score Rule; `score.crosscheck.test.ts` allows only that difference.
+- The riichi-tracker app is AGPL and `riichi-ts` is GPL. Never copy from them.

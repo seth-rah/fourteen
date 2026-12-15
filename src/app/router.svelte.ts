@@ -1,0 +1,20 @@
+const parseHash = (hash: string): string[] =>
+  hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+
+let segments = $state(parseHash(location.hash));
+
+addEventListener('hashchange', () => {
+  segments = parseHash(location.hash);
+  scrollTo(0, 0);
+});
+
+export const route = {
+  get section(): string {
+    return segments[0] ?? 'home';
+  },
+  get path(): string[] {
+    return segments.slice(1);
+  },
+};
+
+export const linkTo = (...path: string[]): string => `#/${path.map(encodeURIComponent).join('/')}`;

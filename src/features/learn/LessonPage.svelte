@@ -1,0 +1,123 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { t } from '../../app/language.svelte';
+  import { linkTo } from '../../app/router.svelte';
+  import { completeLesson, progress } from '../../app/store.svelte';
+  import { ui } from '../../content/ui';
+  import { suggestNext } from '../../tracks';
+  import type { Lesson, Track } from '../../tracks/types';
+  import RichText from '../../ui/RichText.svelte';
+  import TileRows from '../../ui/TileRows.svelte';
+  import { provideTileSkin } from '../../ui/tileSkin';
+  import BlocksScreen from './screens/BlocksScreen.svelte';
+  import BuildScreen from './screens/BuildScreen.svelte';
+  import CraftScreen from './screens/CraftScreen.svelte';
+  import PickScreen from './screens/PickScreen.svelte';
+  import SoloScreen from './screens/SoloScreen.svelte';
+
+  let { track, lesson }: { track: Track; lesson: Lesson } = $props();
+
+  const THEMED_LOOK_TIME = 1800;
+
+  let position = $state(0);
+  let isSolved = $state(false);
+
+  const screen = $derived(lesson.screens[position]);
+  const isFinished = $derived(position >= lesson.screens.length);
+  const canContinue = $derived(isSolved || screen?.type === 'say');
+  const next = $derived(isFinished ? suggestNext(track, progress.skills) : undefined);
+
+  function advance() {
+    position++;
+    isSolved = false;
+    if (position >= lesson.screens.length) {
+      completeLesson(`${track.id}/${lesson.id}`, lesson.teaches);
+    }
+  }
+
+  const solve = () => (isSolved = true);
+
+  if (untrack(() => track.skin)) {
+    provideTileSkin(() => (screen?.themed && !isSolved ? track.skin : undefined));
+  }
+
+  $effect(() => {
+    if (screen?.type !== 'say' || !screen.themed) return;
+    const timer = setTimeout(solve, THEMED_LOOK_TIME);
+    return () => clearTimeout(timer);
+  });
+</script>
+
+<p class="back"><a href={linkTo('learn', track.id)}>← {t(track.title)}</a></p>
+<h1>{t(lesson.title)}</h1>
+<progress max={lesson.screens.length} value={position} aria-label={t(ui.lessonProgress)}></progress>
+
+{#if screen}
+  <section>
+    <p class="text"><RichText text={screen.text} /></p>
+    {#key position}
+      {#if screen.type === 'say'}
+        {#if screen.tiles}<TileRows rows={screen.tiles} />{/if}
+      {:else if screen.type === 'pick'}
+        <PickScreen {screen} onsolved={solve} />
+      {:else if screen.type === 'build'}
+        <BuildScreen {screen} onsolved={solve} />
+      {:else if screen.type === 'blocks'}
+        <BlocksScreen {screen} onsolved={solve} />
+      {:else if screen.type === 'craft'}
+        <CraftScreen {screen} onsolved={solve} />
+      {:else if screen.type === 'solo'}
+        <SoloScreen {screen} onsolved={solve} />
+      {/if}
+    {/key}
+    <button class="button primary continue" type="button" disabled={!canContinue} onclick={advance}>
+      {t(ui.continue)}
+    </button>
+  </section>
+{:else}
+  <section>
+    <p class="text"><strong>{t(ui.lessonDone)}</strong></p>
+    {#if next}
+      <a class="button primary" href={linkTo('learn', next.track.id, next.lesson.id)}>
+        {t(ui.nextLesson)}: {t(next.lesson.title)}
+      </a>
+    {/if}
+    <a class="button" href={linkTo('learn', track.id)}>{t(ui.allLessons)}</a>
+  </section>
+{/if}
+
+<style>
+  .back {
+    margin: 0.5rem 0;
+  }
+
+  h1 {
+    margin: 0 0 0.6rem;
+    font-size: 1.5rem;
+  }
+
+  progress {
+    width: 100%;
+    height: 0.5rem;
+    accent-color: var(--accent);
+  }
+
+  section {
+    --tile-width: clamp(1.45rem, calc((100vw - 4rem) / 14), 3.2rem);
+    display: grid;
+    gap: 1.5rem;
+    justify-items: center;
+    padding-block: 1.5rem;
+  }
+
+  .text {
+    max-width: 38rem;
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: center;
+  }
+
+  .continue {
+    min-width: 12rem;
+  }
+</style>

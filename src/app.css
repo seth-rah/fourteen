@@ -1,0 +1,124 @@
+:root {
+  --accent: #e9a93a;
+  --on-accent: #241a05;
+  --danger: #e5484d;
+  --success: #3fb267;
+  color-scheme: dark;
+  --background: #16211e;
+  --surface: #1e2c28;
+  --line: #35483f;
+  --felt: #1b3a31;
+  --text: #ecf1ec;
+  --muted: #a9b9b1;
+  --link: #f0bd62;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #e9efea;
+  --surface: #fbfdfb;
+  --line: #c3d0c8;
+  --felt: #a9c7b6;
+  --text: #18231f;
+  --muted: #4d6057;
+  --link: #7a4f00;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+a {
+  color: var(--link);
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-reduced-motion] *,
+:root[data-reduced-motion] *::before,
+:root[data-reduced-motion] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* Tiles that can be tapped: one row where there is room, two rows on a phone held upright. */
+:root {
+  --hand-tile: clamp(1.3rem, calc((min(100vw, 50rem) - 3rem) / 15.5), 3rem);
+}
+
+@media (max-width: 32rem) {
+  :root {
+    --hand-tile: min(calc((100vw - 3.5rem) / 7.4), 3.2rem);
+  }
+}
