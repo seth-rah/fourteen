@@ -23,11 +23,14 @@ export const craftTrack: Track = {
           screens: [
             {
               type: 'craft',
-              themed: true,
               text: { en: 'Craft stairs.', de: 'Stell eine Treppe her.' },
               recipe: 'stairs',
               bag: { cobblestone: 6, dirt: 2, stick: 2 },
               becomes: '123p',
+              why: {
+                en: 'One, two, three blocks high. Each tile shows as many circles.',
+                de: 'Ein, zwei, drei Blöcke hoch. Jeder Stein zeigt genauso viele Kreise.',
+              },
             },
             {
               type: 'say',
@@ -67,19 +70,22 @@ export const craftTrack: Track = {
           screens: [
             {
               type: 'craft',
-              themed: true,
               text: { en: 'Craft a slab.', de: 'Stell eine Stufe her.' },
               recipe: 'slab',
               bag: { cobblestone: 5, stick: 2 },
               becomes: '111p',
+              why: { en: 'One block high, so one circle.', de: 'Ein Block hoch, also ein Kreis.' },
             },
             {
               type: 'craft',
-              themed: true,
               text: { en: 'Now a wall.', de: 'Jetzt eine Mauer.' },
               recipe: 'wall',
               bag: { cobblestone: 6, planks: 3 },
               becomes: '222p',
+              why: {
+                en: 'Two blocks high, so two circles.',
+                de: 'Zwei Blöcke hoch, also zwei Kreise.',
+              },
             },
             {
               type: 'say',
@@ -109,11 +115,14 @@ export const craftTrack: Track = {
           screens: [
             {
               type: 'craft',
-              themed: true,
               text: { en: 'Craft a door.', de: 'Stell eine Tür her.' },
               recipe: 'door',
               bag: { planks: 6, cobblestone: 3 },
               becomes: '33m',
+              why: {
+                en: 'Three blocks high. Count the black strokes at the top.',
+                de: 'Drei Blöcke hoch. Zähl die schwarzen Striche oben.',
+              },
             },
             {
               type: 'say',

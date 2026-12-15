@@ -4,6 +4,7 @@
   import {
     closestRecipe,
     GRID_SIZE,
+    isWrongWood,
     matchRecipe,
     recipes,
     type Grid,
@@ -25,7 +26,7 @@
 
   let grid = $state<Grid>(emptyGrid());
   let held = $state<ItemId | null>(null);
-  let problem = $state<RecipeId | null>(null);
+  let problem = $state<RecipeId | 'wrong-wood' | null>(null);
 
   const placed = (item: ItemId) => grid.filter((cell) => cell === item).length;
   const left = (item: ItemId) => (bag[item] ?? 0) - placed(item);
@@ -41,12 +42,14 @@
 
   function craft() {
     if (!product) {
-      problem = closestRecipe(grid, wanted);
+      problem = isWrongWood(grid, wanted) ? 'wrong-wood' : closestRecipe(grid, wanted);
       return;
     }
     const used = grid.filter((item) => item !== null);
     for (const item of used) bag[item] = bag[item]! - 1;
     const crafted = product;
+    for (const [item, count] of Object.entries(recipes[crafted].gives ?? {}) as [ItemId, number][])
+      bag[item] = (bag[item] ?? 0) + count;
     grid = emptyGrid();
     held = null;
     oncraft(crafted);
@@ -84,7 +87,9 @@
   </div>
 
   <p role="status">
-    {#if problem}
+    {#if problem === 'wrong-wood'}
+      {t(craftTexts.wrongWood)}
+    {:else if problem}
       {t(craftTexts.nothing)} {t(recipes[problem].hint)}
     {:else}
       {t(craftTexts.pickItem)}

@@ -3,8 +3,8 @@ import type { Text } from '../../content/types';
 export const craftTexts = {
   title: { en: 'Can you survive the first night?', de: 'Überlebst du die erste Nacht?' },
   task: {
-    en: 'It is getting dark. Craft bread, a bed and a stone pickaxe.',
-    de: 'Es wird dunkel. Stell Brot, ein Bett und eine Steinspitzhacke her.',
+    en: 'It is getting dark. Craft bread, a bed, sticks and a stone pickaxe.',
+    de: 'Es wird dunkel. Stell Brot, ein Bett, Stöcke und eine Steinspitzhacke her.',
   },
   grid: { en: 'Crafting grid', de: 'Werkbank' },
   inventory: { en: 'Inventory', de: 'Inventar' },
@@ -16,25 +16,54 @@ export const craftTexts = {
     de: 'Tippe einen Gegenstand an, dann ein Feld. Tippe ein volles Feld an, um ihn zurückzunehmen.',
   },
   nothing: { en: 'That makes nothing.', de: 'Das ergibt nichts.' },
+  wrongWood: {
+    en: 'Right shape, wrong wood. Oak is for the bed, bamboo for the sticks.',
+    de: 'Richtige Form, falsches Holz. Eiche ist fürs Bett, Bambus für die Stöcke.',
+  },
   kit: { en: 'Your kit', de: 'Deine Ausrüstung' },
-  stickMissing: {
-    en: 'You are one stick short. Something is in the chest.',
-    de: 'Dir fehlt ein Stock. In der Truhe liegt etwas.',
+  bambooMissing: {
+    en: 'You are one bamboo plank short. Something is in the chest.',
+    de: 'Dir fehlt ein Bambusbrett. In der Truhe liegt etwas.',
   },
   openChest: { en: 'Open the chest', de: 'Truhe öffnen' },
-  stickFound: {
-    en: 'A single stick. Exactly what you need.',
-    de: 'Ein einzelner Stock. Genau, was du brauchst.',
+  bambooFound: {
+    en: 'A single bamboo plank. Exactly what you need.',
+    de: 'Ein einzelnes Bambusbrett. Genau, was du brauchst.',
   },
   ready: {
-    en: 'Food, bed, pickaxe. You used exactly 14 items.',
-    de: 'Essen, Bett, Spitzhacke. Du hast genau 14 Gegenstände benutzt.',
+    en: 'Food, bed, pickaxe. All from exactly 14 items you gathered.',
+    de: 'Essen, Bett, Spitzhacke. Alles aus genau 14 gesammelten Gegenständen.',
   },
   sleep: { en: 'Go to sleep', de: 'Schlafen gehen' },
   revealTitle: { en: 'That was mahjong.', de: 'Das war Mahjong.' },
-  revealText: {
-    en: 'Your 14 items are a winning hand, and one of the rarest there is.',
-    de: 'Deine 14 Gegenstände sind eine Gewinnhand, und zwar eine der seltensten.',
+  group: { en: 'group', de: 'Gruppe' },
+  pair: { en: 'pair', de: 'Paar' },
+  skip: { en: 'Skip', de: 'Überspringen' },
+  complete: {
+    en: 'Four groups and one pair. That is a finished mahjong hand.',
+    de: 'Vier Gruppen und ein Paar. Das ist eine fertige Mahjong-Hand.',
   },
+  gathered: { en: 'What you gathered', de: 'Was du gesammelt hast' },
+  again: { en: 'Watch again', de: 'Noch einmal ansehen' },
+  points: { en: 'How many points is that?', de: 'Wie viele Punkte sind das?' },
   showMe: { en: 'Show me how it works', de: 'Zeig mir, wie es geht' },
 } satisfies Record<string, Text>;
+
+export const mahjongFacts: Text[] = [
+  {
+    en: 'Four players race to finish a hand like this.',
+    de: 'Vier Spieler versuchen, als Erste so eine Hand fertigzubekommen.',
+  },
+  {
+    en: 'Each turn you draw one tile and throw one away. The chest was your last draw.',
+    de: 'In jedem Zug ziehst du einen Stein und wirfst einen ab. Die Truhe war dein letzter Zug.',
+  },
+  {
+    en: 'All your groups are three of the same, and you found them all yourself. That is very rare.',
+    de: 'Alle deine Gruppen sind drei gleiche, und du hast sie alle selbst gefunden. Das ist sehr selten.',
+  },
+  {
+    en: 'Groups can also climb like stairs: 1, 2, 3. That comes next.',
+    de: 'Gruppen können auch steigen wie eine Treppe: 1, 2, 3. Das kommt als Nächstes.',
+  },
+];

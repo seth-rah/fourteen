@@ -2,41 +2,33 @@
   import { notOfficialMinecraft } from '../../content/notices';
   import { t } from '../../app/language.svelte';
   import { settings } from '../../app/store.svelte';
-  import { scoreWin } from '../../engine/score';
-  import Tile from '../../ui/Tile.svelte';
-  import WinBreakdown from '../../ui/WinBreakdown.svelte';
   import CraftingTable from './CraftingTable.svelte';
   import { itemNames } from './items';
-  import { kitHand, kitPieces, kitRecipes, startingBag } from './nightKit';
+  import { kitPieces, kitRecipes, startingBag } from './nightKit';
   import type { RecipeId } from './recipes';
+  import Reveal from './Reveal.svelte';
   import Sprite from './Sprite.svelte';
   import { craftTexts } from './texts';
-
-  const TURN_GAP = 110;
-  const EXPLAIN_DELAY = kitPieces.length * TURN_GAP + 900;
 
   let bag = $state(startingBag());
   let crafted = $state<RecipeId[]>([]);
   let isChestOpen = $state(false);
   let isRevealed = $state(false);
-  let isExplained = $state(false);
 
   const wanted = $derived(kitRecipes.filter((id) => !crafted.includes(id)));
   const isComplete = $derived(wanted.length === 0);
-  const onlyPickaxeLeft = $derived(wanted.length === 1 && wanted[0] === 'stone-pickaxe');
+  const needsBamboo = $derived(
+    wanted.includes('stick') && !wanted.includes('bread') && !wanted.includes('bed'),
+  );
 
   function openChest() {
     isChestOpen = true;
-    bag.stick = (bag.stick ?? 0) + 1;
-  }
-
-  function reveal() {
-    isRevealed = true;
-    setTimeout(() => (isExplained = true), settings.reducedMotion ? 0 : EXPLAIN_DELAY);
+    bag['bamboo-planks'] = (bag['bamboo-planks'] ?? 0) + 1;
   }
 
   $effect(() => {
     document.documentElement.lang = settings.language;
+    document.documentElement.toggleAttribute('data-reduced-motion', settings.reducedMotion);
     document.title = t(isRevealed ? craftTexts.revealTitle : craftTexts.title);
   });
 </script>
@@ -55,9 +47,9 @@
         </li>
       {/each}
     </ul>
-    {#if onlyPickaxeLeft}
+    {#if needsBamboo}
       <div class="chest">
-        <p role="status">{t(isChestOpen ? craftTexts.stickFound : craftTexts.stickMissing)}</p>
+        <p role="status">{t(isChestOpen ? craftTexts.bambooFound : craftTexts.bambooMissing)}</p>
         {#if !isChestOpen}
           <button type="button" class="button" onclick={openChest}>
             <span class="goal"><Sprite item="chest" decorative /></span>
@@ -67,27 +59,18 @@
       </div>
     {/if}
     <CraftingTable bind:bag {wanted} oncraft={(id) => crafted.push(id)} />
-  {:else}
-    <p class="text">{t(isRevealed ? craftTexts.revealText : craftTexts.ready)}</p>
+  {:else if !isRevealed}
+    <p class="text">{t(craftTexts.ready)}</p>
     <div class="pieces">
-      {#each kitPieces as { item, tile }, index (index)}
-        <span class="piece" style:--delay="{index * TURN_GAP}ms">
-          {#if isRevealed}
-            <span class="after"><Tile {tile} /></span>
-          {:else}
-            <Sprite {item} />
-          {/if}
-        </span>
+      {#each kitPieces as { item }, index (index)}
+        <span class="piece"><Sprite {item} /></span>
       {/each}
     </div>
-    {#if !isRevealed}
-      <button type="button" class="button primary" onclick={reveal}>{t(craftTexts.sleep)}</button>
-    {:else if isExplained}
-      <a class="button primary" href="{import.meta.env.BASE_URL}#/learn/craft">
-        {t(craftTexts.showMe)}
-      </a>
-      <div class="breakdown"><WinBreakdown result={scoreWin(kitHand)!} beforeCalls /></div>
-    {/if}
+    <button type="button" class="button primary" onclick={() => (isRevealed = true)}>
+      {t(craftTexts.sleep)}
+    </button>
+  {:else}
+    <Reveal />
   {/if}
 </main>
 
@@ -180,20 +163,6 @@
     place-items: center;
     width: var(--tile-width);
     height: calc(var(--tile-width) * 1.36);
-  }
-
-  .after {
-    animation: turn-over 420ms ease-out var(--delay) backwards;
-  }
-
-  @keyframes turn-over {
-    from {
-      transform: rotateY(90deg);
-    }
-  }
-
-  .breakdown {
-    width: 100%;
   }
 
   footer {

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { screen, within } from '@testing-library/dom';
+import { fireEvent, screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { scoreWin } from '../../engine/score';
@@ -39,6 +39,11 @@ async function craftKit() {
   await place('Oak planks', acrossRow(2));
   await press('Craft');
   await press('Open the chest');
+  await place('Bamboo planks', [
+    [1, 2],
+    [2, 2],
+  ]);
+  await press('Craft');
   await place('Cobblestone', acrossRow(1));
   await place('Stick', [
     [2, 2],
@@ -50,21 +55,63 @@ async function craftKit() {
 beforeEach(() => localStorage.clear());
 
 describe('the first night', () => {
-  it('turns a finished kit into a winning hand and leads on to the lessons', async () => {
+  it('explains every gathered item by its tile and leads on to the lessons', async () => {
     await openPage();
     await craftKit();
     expect(screen.getByText(/exactly 14 items/)).toBeVisible();
 
     await press('Go to sleep');
     expect(screen.getByRole('heading', { name: 'That was mahjong.' })).toBeVisible();
-    expect(screen.getAllByRole('img', { name: 'Green Dragon' }).length).toBeGreaterThanOrEqual(3);
-    const onward = await screen.findByRole(
-      'link',
-      { name: 'Show me how it works' },
-      { timeout: 4000 },
+    await press('Skip');
+
+    const rows = within(screen.getByRole('list', { name: 'What you gathered' }));
+    const meanings = rows.getAllByRole('listitem').map((row) => ({
+      tile: within(row).getByRole('img').getAttribute('aria-label'),
+      text: row.textContent,
+    }));
+    expect(meanings).toEqual([
+      { tile: 'Green Dragon', text: expect.stringContaining('A plant') },
+      { tile: 'White Dragon', text: expect.stringContaining('white wool') },
+      { tile: '3 Man', text: expect.stringContaining('black strokes') },
+      { tile: '3 Pin', text: expect.stringContaining('circles') },
+      { tile: '2 Sou', text: expect.stringContaining('two pieces of bamboo') },
+    ]);
+    expect(screen.getByText(/Four groups and one pair/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Show me how it works' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('#/learn/craft'),
     );
-    expect(onward).toHaveAttribute('href', expect.stringContaining('#/learn/craft'));
+
+    expect(screen.getByRole('heading', { name: /Suuankou Tanki/, hidden: true })).not.toBeVisible();
+    await userEvent.click(screen.getByText('How many points is that?'));
     expect(screen.getByRole('heading', { name: /Suuankou Tanki/ })).toBeVisible();
+  }, 15_000);
+
+  it('plays through all groups and the pair without a tap', async () => {
+    await openPage();
+    await craftKit();
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Go to sleep' }));
+      await vi.advanceTimersByTimeAsync(0);
+      const told: (string | null)[] = [];
+      while (!screen.queryByRole('link', { name: 'Show me how it works' })) {
+        const caption = screen.getByRole('status').textContent;
+        if (told.at(-1) !== caption) told.push(caption);
+        await vi.advanceTimersByTimeAsync(500);
+        expect(told.length).toBeLessThan(10);
+      }
+      expect(told).toEqual([
+        expect.stringMatching(/Three wheat.*a group/),
+        expect.stringMatching(/white wool.*second group/),
+        expect.stringMatching(/Three planks.*third group/),
+        expect.stringMatching(/Three stones.*fourth group/),
+        expect.stringMatching(/Two bamboo planks.*the pair/),
+        expect.stringMatching(/Four groups and one pair/),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   }, 15_000);
 
   it('explains a wrong recipe and keeps all items', async () => {
@@ -83,9 +130,24 @@ describe('the first night', () => {
     expect(screen.getByRole('button', { name: 'Wheat × 3' })).toBeVisible();
   });
 
-  it('is one stick short until the chest is opened', async () => {
+  it('says that oak is the wrong wood for sticks and keeps it for the bed', async () => {
     await openPage();
-    expect(screen.getByRole('button', { name: 'Stick × 1' })).toBeVisible();
+    await place('Oak planks', [
+      [1, 1],
+      [2, 1],
+    ]);
+    await press('Craft');
+    expect(screen.getByText(/Right shape, wrong wood/)).toBeVisible();
+    expect(screen.queryByText(/makes nothing/)).not.toBeInTheDocument();
+
+    await press(/^Row 1, column 1/);
+    await press(/^Row 2, column 1/);
+    expect(screen.getByRole('button', { name: 'Oak planks × 3' })).toBeVisible();
+  });
+
+  it('is one bamboo plank short until the chest is opened', async () => {
+    await openPage();
+    expect(screen.getByRole('button', { name: 'Bamboo planks × 1' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Open the chest' })).not.toBeInTheDocument();
   });
 
@@ -129,5 +191,6 @@ it('lets a crafted recipe turn into tiles inside a lesson', async () => {
   await press('Craft');
   expect(screen.getByRole('img', { name: '3 × Cobblestone' })).toBeVisible();
   expect(await screen.findByRole('img', { name: '3 Pin' }, { timeout: 3000 })).toBeVisible();
+  expect(screen.getByText(/Each tile shows as many circles/)).toBeVisible();
   expect(within(document.body).getByRole('button', { name: 'Continue' })).toBeEnabled();
 });

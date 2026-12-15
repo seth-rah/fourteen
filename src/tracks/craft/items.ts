@@ -7,6 +7,7 @@ export const itemNames: Record<SpriteId, Text> = {
   planks: { en: 'Oak planks', de: 'Eichenholzbretter' },
   cobblestone: { en: 'Cobblestone', de: 'Bruchstein' },
   bamboo: { en: 'Bamboo', de: 'Bambus' },
+  'bamboo-planks': { en: 'Bamboo planks', de: 'Bambusbretter' },
   stick: { en: 'Stick', de: 'Stock' },
   coal: { en: 'Coal', de: 'Kohle' },
   feather: { en: 'Feather', de: 'Feder' },

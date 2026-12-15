@@ -68,6 +68,27 @@ const sprites = {
       'daabcdaabcdaabca',
     ],
   },
+  'bamboo-planks': {
+    palette: { a: '#b7c05a', b: '#9ba545', c: '#69722c', d: '#d0d67e' },
+    rows: [
+      'dddddcdddddddddd',
+      'aaaaacaaaaaaaaaa',
+      'bbbbbcbbbbbbbbbb',
+      'cccccccccccccccc',
+      'ddddddddddcddddd',
+      'aaaaaaaaaacaaaaa',
+      'bbbbbbbbbbcbbbbb',
+      'cccccccccccccccc',
+      'ddcddddddddddddd',
+      'aacaaaaaaaaaaaaa',
+      'bbcbbbbbbbbbbbbb',
+      'cccccccccccccccc',
+      'dddddddddddddcdd',
+      'aaaaaaaaaaaaacaa',
+      'bbbbbbbbbbbbbcbb',
+      'cccccccccccccccc',
+    ],
+  },
   dirt: {
     palette: { a: '#80603f', b: '#6a4e32', c: '#967350' },
     rows: [

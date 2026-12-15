@@ -376,15 +376,17 @@ Suits in this track: oak planks = Man, cobblestone = Pin, bamboo = Sou. Column h
 1. **C1 First-night kit** (the prank), on `craft/index.html`. A 3×3 crafting grid and an inventory
    that also holds coal, a feather and dirt as wrong choices. Real recipes:
 
-| Recipe | Items | Becomes |
-|---|---|---|
-| Bread | 3 wheat | Green Dragon ×3 |
-| Bed | 3 wool over 3 oak planks | White Dragon ×3, 7 Man ×3 |
-| Stone Pickaxe | 3 cobblestone over 2 sticks | 3 Pin ×3, 2 Sou ×2 |
+| Recipe | Gathered items | Becomes | Why it fits |
+|---|---|---|---|
+| Bread | 3 wheat | Green Dragon ×3 | A plant, the green tile |
+| Bed | 3 wool | White Dragon ×3 | White wool, the blank tile |
+| Bed | 3 oak planks | 3 Man ×3 | Three black strokes |
+| Stone pickaxe | 3 cobblestone, plus 2 sticks | 3 Pin ×3 | Three round stones |
+| Sticks | 2 bamboo planks | 2 Sou ×2 | Two pieces of bamboo: the pair |
 
-   The last stick is missing and waits in a chest. Placing it finishes the kit. All 14 used items
-   line up, flip into tiles, and the Phase 3 breakdown plays: Four Concealed Triplets, won on the
-   pair. Then: "That was mahjong. Want to see how?"
+   The last bamboo plank is missing and waits in a chest. The reveal then plays by itself, with a skip
+   button: recipe by recipe, each item turns into its tile, with the reason in one sentence, and fills
+   an empty hand of four groups and one pair. It ends on a summary that says what a mahjong hand is.
 2. **C2 Stairs = sequence:** the stairs recipe has columns 1-2-3. **C3 Slab and wall = triplet:**
    slab is 1-1-1, cobblestone wall is 2-2-2. **C4 Door = pair:** two columns of 3.
    Taller columns (4–9) are introduced honestly as "same shape, taller", not as real recipes.

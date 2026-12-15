@@ -26,6 +26,11 @@ test('the prank link leads from crafting to the lessons', async ({ page }) => {
   await place(page, 'Oak planks', acrossRow(2));
   await button(page, 'Craft').click();
   await button(page, 'Open the chest').click();
+  await place(page, 'Bamboo planks', [
+    [1, 2],
+    [2, 2],
+  ]);
+  await button(page, 'Craft').click();
   await place(page, 'Cobblestone', acrossRow(1));
   await place(page, 'Stick', [
     [2, 2],
@@ -35,6 +40,7 @@ test('the prank link leads from crafting to the lessons', async ({ page }) => {
   await button(page, 'Go to sleep').click();
 
   await expect(page.getByRole('heading', { name: 'That was mahjong.' })).toBeVisible();
+  await button(page, 'Skip').click();
   await page.getByRole('link', { name: 'Show me how it works' }).click();
   await expect(page).toHaveURL(/#\/learn\/craft/);
 });

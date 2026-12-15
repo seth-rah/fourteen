@@ -91,6 +91,8 @@ export interface CraftScreen {
   recipe: RecipeId;
   bag: Bag;
   becomes: string;
+  /** Why these tiles fit the blocks. */
+  why: Text;
 }
 
 /** What the learner has to do: discard one of these tiles, best first, or press a button. */
