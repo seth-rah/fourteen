@@ -29,7 +29,6 @@
   }
 
   ul {
-    --tile-width: 2.6rem;
     display: grid;
     gap: 0.5rem;
     align-content: start;

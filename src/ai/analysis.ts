@@ -1,4 +1,4 @@
-import { shanten, usefulTypes } from '../engine/shape';
+import { shanten, usefulTypes, waits as winningTypes } from '../engine/shape';
 import type { RiverTile } from '../engine/state';
 import {
   codeOf,
@@ -55,13 +55,37 @@ const withoutTile = (hand: Tile[], id: number): Tile[] => hand.filter((tile) => 
 
 export const shantenOf = (hand: Tile[]): number => shanten(hand.map(codeOf));
 
-export function usefulFor(hand: Tile[], view: PlayerView, unseen: TileCounts): UsefulTile[] {
+function usefulFor(hand: Tile[], view: PlayerView, unseen: TileCounts): UsefulTile[] {
   return usefulTypes(hand.map(codeOf), view.playerCount)
     .map((type) => ({ type, left: unseen.get(type) ?? 0 }))
     .filter(({ left }) => left > 0);
 }
 
-const totalLeft = (useful: UsefulTile[]): number => useful.reduce((sum, { left }) => sum + left, 0);
+export interface Waits {
+  /** Every tile that would win, also those with no copy left. */
+  waits: UsefulTile[];
+  /** A winning tile lies in the own discards, so Ron is impossible. */
+  isFuriten: boolean;
+}
+
+/** What the hand waits for after this discard, or right now when there is none. */
+export function waitsAfter(view: PlayerView, discardId: number | null): Waits {
+  const rest = withoutTile(view.hand, discardId ?? view.drawnId ?? -1);
+  const unseen = unseenTiles(view);
+  const waits = winningTypes(rest.map(codeOf), view.playerCount).map((type) => ({
+    type,
+    left: unseen.get(type) ?? 0,
+  }));
+  const discarded = [
+    ...view.players[view.seat]!.river.map(({ tile }) => tile.type),
+    ...view.hand.filter(({ id }) => id === discardId).map(({ type }) => type),
+  ];
+  const isLocked = discardId === null && view.furiten;
+  return { waits, isFuriten: isLocked || waits.some(({ type }) => discarded.includes(type)) };
+}
+
+export const totalLeft = (useful: UsefulTile[]): number =>
+  useful.reduce((sum, { left }) => sum + left, 0);
 
 /** One representative per kind of tile, plain fives before red ones. */
 function distinctTiles(tiles: Tile[]): Tile[] {

@@ -2,8 +2,9 @@ import type { Option } from '../../content/question';
 import type { Language, Text } from '../../content/types';
 import type { WinResult } from '../../engine/score';
 import type { Rng } from '../../engine/rng';
+import type { TileCode } from '../../engine/tiles';
 
-export interface Card {
+export interface QuestionCard {
   question: Text;
   /** Rows of tiles in notation. */
   tiles?: string[];
@@ -15,8 +16,15 @@ export interface Card {
   why: Text;
 }
 
+/** A hand to sort into blocks and to finish. */
+export interface BlockCard {
+  blocks: TileCode[];
+}
+
+export type Card = QuestionCard | BlockCard;
+
 /** Makes one question. The second half of a round asks for hard ones. */
-export type CardMaker = (rng: Rng, isHard: boolean) => Card;
+export type CardMaker<Made extends Card = QuestionCard> = (rng: Rng, isHard: boolean) => Made;
 
 const ATTEMPTS = 20_000;
 

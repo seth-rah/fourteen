@@ -8,16 +8,23 @@
     calledIndex?: number;
     /** A concealed quad shows its two outer tiles face down. */
     concealedQuad?: boolean;
+    /** Points out the tile that would be taken from another player. */
+    isOffer?: boolean;
   }
 
-  let { tiles, calledIndex, concealedQuad = false }: Props = $props();
+  let { tiles, calledIndex, concealedQuad = false, isOffer = false }: Props = $props();
 
   const isOuter = (index: number) => index === 0 || index === tiles.length - 1;
 </script>
 
 <span class="meld" role="group">
   {#each tiles as tile, index (index)}
-    <Tile {tile} sideways={index === calledIndex} faceDown={concealedQuad && isOuter(index)} />
+    <Tile
+      {tile}
+      sideways={index === calledIndex}
+      faceDown={concealedQuad && isOuter(index)}
+      state={isOffer && index === calledIndex ? 'highlight' : 'normal'}
+    />
   {/each}
 </span>
 

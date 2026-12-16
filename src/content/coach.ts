@@ -3,6 +3,68 @@ import type { Safety } from '../ai/analysis';
 import type { Text } from './types';
 
 export const coachTexts = {
+  nudge: {
+    win: {
+      en: 'Look closely: your hand is complete.',
+      de: 'Schau genau hin: Deine Hand ist fertig.',
+    },
+    riichi: {
+      en: 'Only one tile is missing and your hand is closed. What can you announce?',
+      de: 'Nur ein Stein fehlt, und deine Hand ist geschlossen. Was kannst du ansagen?',
+    },
+    fold: {
+      en: '{who} may be about to win. Which of your tiles is safest?',
+      de: '{who} könnte gleich gewinnen. Welcher deiner Steine ist am sichersten?',
+    },
+    loose: {
+      en: '{tiles} belong to no block. Which one helps you least?',
+      de: '{tiles} gehören zu keinem Block. Welcher hilft dir am wenigsten?',
+    },
+    looseOne: {
+      en: '{tiles} belongs to no block. Do you still need it?',
+      de: '{tiles} gehört zu keinem Block. Brauchst du ihn noch?',
+    },
+    tooMany: {
+      en: 'You have more blocks than you need. Which one is the weakest?',
+      de: 'Du hast mehr Blöcke, als du brauchst. Welcher ist am schwächsten?',
+    },
+    break: {
+      en: 'Every tile has a job. Which one gives you the fewest chances?',
+      de: 'Jeder Stein hat eine Aufgabe. Welcher bringt dir die wenigsten Chancen?',
+    },
+    noYaku: {
+      en: 'Your hand is complete, but without a yaku you may not win. Which tile could bring you one?',
+      de: 'Deine Hand ist fertig, aber ohne Yaku darfst du nicht gewinnen. Welcher Stein könnte dir einen bringen?',
+    },
+    pairs: {
+      en: 'You are closer to [[chiitoitsu]] than to four groups. Which tile has no partner?',
+      de: 'Du bist näher an [[chiitoitsu]] als an vier Gruppen. Welcher Stein hat keinen Partner?',
+    },
+    orphans: {
+      en: 'You are close to [[kokushi]]. Which tile is neither a terminal nor an honor?',
+      de: 'Du bist nah an [[kokushi]]. Welcher Stein ist weder Terminal noch Honor?',
+    },
+    offer: {
+      en: 'Would {tile} finish a block? And would you still have a yaku?',
+      de: 'Macht {tile} einen Block fertig? Und hättest du dann noch einen Yaku?',
+    },
+  },
+  compare: {
+    slower: {
+      en: '{tile} would take you one step further away.',
+      de: '{tile} würde dich einen Schritt weiter wegbringen.',
+    },
+    fewer: {
+      en: 'After {tile}, fewer tiles help you: {n} instead of {best}.',
+      de: 'Nach {tile} helfen dir weniger Steine: {n} statt {best}.',
+    },
+    equal: { en: '{tile} is just as good here.', de: '{tile} ist hier genauso gut.' },
+    worthMore: {
+      en: '{tile} is worth more in your hand.',
+      de: '{tile} ist in deiner Hand mehr wert.',
+    },
+    riskier: { en: '{tile} is riskier right now.', de: '{tile} ist gerade riskanter.' },
+  },
   win: { en: 'You can win. Take it.', de: 'Du kannst gewinnen. Nimm es.' },
   riichi: {
     en: 'One tile is missing and {n} can still come. Declare Riichi.',
@@ -15,6 +77,10 @@ export const coachTexts = {
   tenpai: {
     en: 'Ready. {n} tiles complete your hand.',
     de: 'Bereit. {n} Steine vollenden deine Hand.',
+  },
+  noYaku: {
+    en: 'Complete, but without a yaku it is no win. Keep changing the hand until it has one.',
+    de: 'Fertig, aber ohne Yaku ist es kein Sieg. Bau die Hand um, bis sie einen hat.',
   },
   loneHonor: {
     en: 'This honor stands alone and fits into no sequence.',

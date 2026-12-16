@@ -12,16 +12,16 @@ export const stageB: Stage = {
         {
           type: 'say',
           text: {
-            en: 'Sou is bamboo. Count the sticks, only the 1 is a bird.',
-            de: 'Sou ist Bambus. Zähl die Stäbe, nur die 1 ist ein Vogel.',
+            en: 'Sou is also called bamboo. Count the sticks, only the 1 is a bird.',
+            de: 'Sou heißt auch Bambus. Zähl die Stäbe, nur die 1 ist ein Vogel.',
           },
           tiles: ['123456789s'],
         },
         {
           type: 'say',
           text: {
-            en: 'Man shows its number at the top. Below is always the same red character.',
-            de: 'Man zeigt seine Zahl oben. Darunter steht immer dasselbe rote Zeichen.',
+            en: 'Man is also called characters. The number is at the top, the red sign below never changes.',
+            de: 'Man heißt auch Schriftzeichen. Oben steht die Zahl, das rote Zeichen darunter bleibt immer gleich.',
           },
           tiles: ['123456789m'],
         },
@@ -37,10 +37,10 @@ export const stageB: Stage = {
         {
           type: 'solo',
           text: {
-            en: 'Two groups and a pair, now with all three suits.',
-            de: 'Zwei Gruppen und ein Paar, jetzt mit allen drei Farben.',
+            en: 'A full hand again, now with all three suits.',
+            de: 'Wieder eine ganze Hand, jetzt mit allen drei Farben.',
           },
-          setup: { size: 8, draws: 'numbers' },
+          setup: { size: 14, draws: 'numbers' },
         },
       ],
     },
@@ -73,9 +73,9 @@ export const stageB: Stage = {
         {
           type: 'pick',
           marks: false,
-          text: { en: 'Which one is 8 Sou?', de: 'Welcher Stein ist 8 Sou?' },
-          options: [{ tiles: '8s' }, { tiles: '7s' }, { tiles: '6s' }],
-          why: { en: 'An M standing on a W.', de: 'Ein M, das auf einem W steht.' },
+          text: { en: 'Which one is 4 Man?', de: 'Welcher Stein ist 4 Man?' },
+          options: [{ tiles: '4m' }, { tiles: '6m' }, { tiles: '5m' }],
+          why: { en: 'A window with two curtains.', de: 'Ein Fenster mit zwei Vorhängen.' },
         },
         {
           type: 'say',
@@ -163,6 +163,16 @@ export const stageB: Stage = {
             de: 'Honors gehen nur mit gleichen Steinen.',
           },
         },
+        {
+          type: 'pick',
+          marks: false,
+          text: { en: 'Which one is West?', de: 'Welcher Stein ist West?' },
+          options: [{ tiles: '3z' }, { tiles: '1z' }, { tiles: '2z' }],
+          why: {
+            en: 'A box on two legs, like a Western saloon table.',
+            de: 'Ein Kasten auf zwei Beinen, wie ein Tisch im Western.',
+          },
+        },
       ],
     },
     {
@@ -179,14 +189,12 @@ export const stageB: Stage = {
           tiles: ['123m|777p|234s|99m|45p'],
         },
         {
-          type: 'pick',
-          text: { en: 'What completes this hand?', de: 'Was macht diese Hand fertig?' },
-          tiles: ['123m|777p|234s|99m|45p'],
-          options: [{ tiles: '36p' }, { tiles: '45p' }, { tiles: '6p' }],
-          why: {
-            en: '{345p} or {456p}. Both ends work.',
-            de: '{345p} oder {456p}. Beide Enden gehen.',
+          type: 'blocks',
+          text: {
+            en: 'Find the blocks. What is still missing?',
+            de: 'Finde die Blöcke. Was fehlt noch?',
           },
+          tiles: '23456p777s123m99m',
         },
         {
           type: 'pick',

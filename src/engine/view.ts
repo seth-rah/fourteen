@@ -2,7 +2,7 @@ import { isFuriten, seatWindOf } from './legal';
 import { legalActions } from './match';
 import type { Action, MatchState, Meld, RiverTile, Seat } from './state';
 import { codeOf, type PlayerCount, type Tile, type TileCode } from './tiles';
-import { doraIndicators, liveTilesLeft } from './wall';
+import { doraIndicators, liveTilesLeft, RINSHAN_TILES } from './wall';
 
 export interface PublicPlayer {
   seat: Seat;
@@ -32,6 +32,8 @@ export interface PlayerView {
   honba: number;
   deposits: number;
   doraIndicators: TileCode[];
+  /** How many of the four replacement tiles were drawn. */
+  replacementsTaken: number;
   liveTilesLeft: number;
 }
 
@@ -62,6 +64,7 @@ export function viewFor(state: MatchState, seat: Seat): PlayerView {
     honba: state.honba,
     deposits: state.deposits,
     doraIndicators: doraIndicators(wall).map(codeOf),
+    replacementsTaken: Math.min(wall.rinshanDrawn, RINSHAN_TILES),
     liveTilesLeft: liveTilesLeft(wall),
   };
 }

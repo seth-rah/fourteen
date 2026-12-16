@@ -101,6 +101,8 @@ test('an East game can be played to the end', async ({ page }) => {
     else if ((await ownTiles.count()) > 0) await ownTiles.last().dblclick();
   }
   await expect(page.getByRole('row')).not.toHaveCount(0);
+  await button(page, 'Return to menu').click();
+  await expect(page.getByRole('link', { name: /^Tutorial/ })).toBeVisible();
 });
 
 test('the app opens offline after one visit', async ({ page, context }) => {

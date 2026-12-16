@@ -5,6 +5,7 @@
   import { terms } from '../../content/terms';
   import { ui } from '../../content/ui';
   import { yakuEntry } from '../../content/yaku';
+  import DeadWall from '../../ui/DeadWall.svelte';
   import LevelTag from '../../ui/LevelTag.svelte';
   import RichText from '../../ui/RichText.svelte';
   import TermName from '../../ui/TermName.svelte';
@@ -40,6 +41,9 @@
   {/if}
 
   {#if entry.id === 'reading-tiles'}<ReadingHooks />{/if}
+  {#if entry.id === 'dead-wall-rinshan'}
+    <DeadWall indicators={['1z', '5s']} replacementsTaken={1} captions />
+  {/if}
   {#if yaku}<YakuFacts entry={yaku} />{/if}
 
   {#if entry.tryIt}<p>

@@ -23,7 +23,7 @@
 <section class="intro">
   <h1>Fourteen</h1>
   <p>{t(ui.tagline)}</p>
-  <div class="hand"><Hand tiles={winningHand} /></div>
+  <Hand tiles={winningHand} />
 </section>
 
 <nav aria-label={t(ui.sections)}>
@@ -58,10 +58,6 @@
     font-size: 1.1rem;
   }
 
-  .hand {
-    --tile-width: clamp(1.35rem, calc((100vw - 2rem - 26px) / 14), 3.5rem);
-  }
-
   nav {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -85,7 +81,6 @@
   }
 
   .icon {
-    --tile-width: 2.5rem;
     display: flex;
   }
 

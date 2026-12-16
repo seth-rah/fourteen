@@ -11,8 +11,10 @@
     selectedId?: number | null;
     /** Tiles that may be discarded; all when absent. */
     allowed?: (id: number) => boolean;
-    highlightedId?: number | null;
+    highlightedIds?: readonly number[];
     disabled?: boolean;
+    /** Keeps a gap where the next tile will appear. */
+    awaitsDraw?: boolean;
     ondiscard: (id: number) => void;
   }
 
@@ -22,8 +24,9 @@
     drawnId = null,
     selectedId = $bindable(null),
     allowed = () => true,
-    highlightedId = null,
+    highlightedIds = [],
     disabled = false,
+    awaitsDraw = false,
     ondiscard,
   }: Props = $props();
 
@@ -46,7 +49,7 @@
 
   const stateOf = (id: number) => {
     if (selectedId === id) return 'selected';
-    if (highlightedId === id) return 'highlight';
+    if (highlightedIds.includes(id)) return 'highlight';
     return disabled || allowed(id) ? 'normal' : 'dim';
   };
 </script>
@@ -65,11 +68,11 @@
       </button>
     </li>
   {/each}
+  {#if awaitsDraw}<li class="drawn gap"></li>{/if}
 </ul>
 
 <style>
   ul {
-    --tile-width: var(--hand-tile);
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem 2px;
@@ -84,7 +87,22 @@
   }
 
   .drawn {
-    margin-left: calc(var(--tile-width) * 0.3);
+    margin-left: calc(var(--hand-tile) * 0.3);
+    animation: arrive 200ms ease-out;
+  }
+
+  .gap {
+    width: var(--hand-tile);
+    height: calc(var(--hand-tile) * 1.36);
+    border: 2px dashed var(--muted);
+    border-radius: 0.3rem;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-40%);
+    }
   }
 
   button {

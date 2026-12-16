@@ -3,7 +3,7 @@
   import { ui } from '../../content/ui';
   import type { Seat, Standing } from '../../engine/state';
   import type { PlayerCount } from '../../engine/tiles';
-  import { positionNames, positionOf } from './seats';
+  import { positionNames, positionOf } from '../../content/positions';
 
   interface Props {
     standings: Standing[];

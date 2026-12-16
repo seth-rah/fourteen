@@ -59,12 +59,23 @@ it('discards a tile on the second tap and lets the others play', async () => {
   expect(handTiles()).toHaveLength(14);
 });
 
-it('gives a hint with a reason on request', async () => {
+it('answers a hint with a question first and names the move on request', async () => {
   await press('Start');
   await reachOwnTurn();
-  expect(screen.queryByRole('status', { name: 'Coach' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Hint' })).not.toBeInTheDocument();
+
   await press('Hint');
-  expect(screen.getByRole('status', { name: 'Coach' })).toHaveTextContent(/Discard|Riichi/);
+  const hint = screen.getByRole('region', { name: 'Hint' });
+  expect(hint).toHaveTextContent(/Your blocks/);
+  expect(hint).toHaveTextContent(/\?/);
+  expect(hint).not.toHaveTextContent(/Discard|Riichi/);
+
+  await press('Show the move');
+  expect(hint).toHaveTextContent(/Discard|Riichi/);
+
+  await press('Close');
+  expect(hint).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Hint' })).toBeVisible();
 });
 
 /** Discards every drawn tile until the match is over, calling `onMove` before each move. */
@@ -89,6 +100,9 @@ it('plays a whole match through to the final result', async () => {
   await playToTheEnd();
   expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
   expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(4);
+
+  await press('Return to menu');
+  expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
 }, 120_000);
 
 it('plays a whole match of three with Kita and without Chi', async () => {

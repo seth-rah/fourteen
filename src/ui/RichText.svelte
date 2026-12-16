@@ -25,10 +25,11 @@
   }
 
   .tiles {
-    --tile-width: 1.7rem;
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 1px;
-    margin-inline: 0.15em;
+    margin: 0.15em;
     vertical-align: middle;
   }
 </style>

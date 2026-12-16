@@ -41,7 +41,6 @@
   }
 
   .pickable {
-    --tile-width: var(--hand-tile);
     row-gap: 0.8rem;
     justify-content: center;
   }

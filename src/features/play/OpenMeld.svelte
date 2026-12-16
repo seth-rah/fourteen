@@ -2,15 +2,16 @@
   import type { Meld as MeldData, Seat } from '../../engine/state';
   import { codeOf, type PlayerCount, type Tile } from '../../engine/tiles';
   import Meld from '../../ui/Meld.svelte';
-  import { positionOf } from './seats';
+  import { positionOf } from '../../content/positions';
 
   interface Props {
     meld: MeldData;
     owner: Seat;
     players: PlayerCount;
+    isOffer?: boolean;
   }
 
-  let { meld, owner, players }: Props = $props();
+  let { meld, owner, players, isOffer = false }: Props = $props();
 
   /** The sideways tile points at the player it came from. */
   function arrange({ tiles, calledTileId, from }: MeldData): {
@@ -32,4 +33,5 @@
   tiles={arranged.tiles.map(codeOf)}
   calledIndex={arranged.calledIndex}
   concealedQuad={meld.kind === 'ankan'}
+  {isOffer}
 />

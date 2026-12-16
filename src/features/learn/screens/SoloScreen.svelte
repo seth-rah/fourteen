@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { t } from '../../../app/language.svelte';
   import { randomSeed } from '../../../app/seed';
+  import { fill } from '../../../content/fill';
   import { ui } from '../../../content/ui';
   import { splitIntoBlocks } from '../../../engine/shape';
   import {
@@ -16,15 +17,18 @@
     tilesAway,
     type Setback,
   } from '../../../engine/solo';
-  import { codeOf } from '../../../engine/tiles';
+  import { codeOf, type TileCode } from '../../../engine/tiles';
   import type { SoloScreen } from '../../../tracks/types';
   import Hand from '../../../ui/Hand.svelte';
   import PlayableHand from '../../../ui/PlayableHand.svelte';
+  import RichText from '../../../ui/RichText.svelte';
   import WinBreakdown from '../../../ui/WinBreakdown.svelte';
 
   let { screen, onsolved }: { screen: SoloScreen; onsolved: () => void } = $props();
 
   const LOCKED_DISCARD_DELAY = 700;
+  const DRAW_TIME = 700;
+  const LOOK_TIME = 1400;
   const SETBACK_TEXTS = {
     'loses-yaku': ui.losesYaku,
     'breaks-block': ui.breaksBlock,
@@ -36,6 +40,9 @@
   let hintId = $state<number | null>(null);
   let selectedId = $state<number | null>(null);
   let declares = $state(false);
+  /** The short moment between a discard and the next tile. */
+  let isDrawing = $state(false);
+  let hasSeenWin = $state(false);
 
   const isWon = $derived(isSoloWon(game));
   const isUnfinishedGoal = $derived(isFinished(game) && !isWon);
@@ -43,6 +50,13 @@
   const canRiichi = $derived(!isWon && game.hand.some(({ id }) => canDeclareRiichi(game, id)));
   const blocks = $derived(isWon ? splitIntoBlocks(game.hand.map(codeOf)) : null);
   const result = $derived(isWon && screen.explainWin ? soloResult(game) : null);
+  const drawn = $derived(codeOf(game.hand.find(({ id }) => id === game.drawnId)!));
+  const drawnBlock = $derived(blocks?.findIndex((block) => block.includes(drawn)));
+  const story = $derived.by(() => {
+    const about = (text: typeof ui.soloDrew, tile: TileCode) => fill(text, { tile: `{${tile}}` });
+    if (isDrawing) return about(ui.soloDrawing, codeOf(game.river.at(-1)!));
+    return about(isWon ? ui.soloWon : ui.soloDrew, drawn);
+  });
 
   const isAllowed = (id: number) => {
     if (game.riichi) return id === game.drawnId;
@@ -51,6 +65,7 @@
 
   function discard(tileId: number) {
     game = discardSolo(game, tileId, { riichi: declares });
+    isDrawing = true;
     warning = null;
     hintId = null;
     selectedId = null;
@@ -64,25 +79,48 @@
   }
 
   $effect(() => {
-    if (isWon) onsolved();
+    if (!isDrawing) return;
+    const timer = setTimeout(() => (isDrawing = false), DRAW_TIME);
+    return () => clearTimeout(timer);
   });
 
   $effect(() => {
-    if (!game.riichi || isWon) return;
+    if (!isWon || isDrawing || hasSeenWin) return;
+    const timer = setTimeout(() => {
+      hasSeenWin = true;
+      onsolved();
+    }, LOOK_TIME);
+    return () => clearTimeout(timer);
+  });
+
+  $effect(() => {
+    if (!game.riichi || isWon || isDrawing) return;
     const timer = setTimeout(() => discard(game.drawnId), LOCKED_DISCARD_DELAY);
     return () => clearTimeout(timer);
   });
 </script>
 
+{#snippet whatHappened()}
+  <p class="story" role="status" aria-label={t(ui.soloStory)}><RichText text={story} /></p>
+{/snippet}
+
 <div class="solo">
-  {#if isWon}
+  {#if hasSeenWin}
     <p class="done" role="status">{t(ui.handComplete)}</p>
+    {@render whatHappened()}
     {#if result}
       <WinBreakdown {result} beforeCalls />
     {:else if blocks}
       <div class="blocks">
         {#each blocks as block, index (index)}
-          <Hand tiles={block} stateOf={() => 'highlight'} />
+          {@const drawnIndex = index === drawnBlock ? block.indexOf(drawn) : -1}
+          <div>
+            <Hand
+              tiles={block}
+              stateOf={(position) => (position === drawnIndex ? 'highlight' : 'normal')}
+            />
+            {#if drawnIndex >= 0}<span class="drawn">{t(ui.drawn)}</span>{/if}
+          </div>
         {/each}
       </div>
     {/if}
@@ -90,7 +128,8 @@
     <div class="river" role="group" aria-label={t(ui.discards)}>
       <Hand tiles={game.river.map(codeOf)} />
     </div>
-    <p class="away" role="status">
+    {@render whatHappened()}
+    <p class="away" class:unknown={isDrawing || isWon} role="status">
       {#if game.riichi}
         {t(ui.riichiWaiting)}
       {:else if isUnfinishedGoal}
@@ -103,12 +142,13 @@
     </p>
     <PlayableHand
       label={t(ui.yourHand)}
-      tiles={game.hand}
+      tiles={isDrawing ? game.hand.filter(({ id }) => id !== game.drawnId) : game.hand}
       drawnId={game.drawnId}
+      awaitsDraw={isDrawing}
       bind:selectedId
       allowed={isAllowed}
-      highlightedId={hintId}
-      disabled={warning !== null || game.riichi}
+      highlightedIds={isWon ? [game.drawnId] : hintId === null ? [] : [hintId]}
+      disabled={warning !== null || game.riichi || isDrawing || isWon}
       ondiscard={tryDiscard}
     />
     {#if warning}
@@ -122,7 +162,7 @@
           {t(ui.discardAnyway)}
         </button>
       </div>
-    {:else if !game.riichi}
+    {:else if !game.riichi && !isWon}
       <p class="help">{t(selectedId === null ? ui.tapToSelect : ui.tapAgain)}</p>
       <div class="actions">
         {#if canRiichi}
@@ -169,9 +209,24 @@
     font-size: 1.3rem;
   }
 
+  .unknown {
+    visibility: hidden;
+  }
+
+  .story {
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .drawn {
+    display: block;
+    color: var(--link);
+    font-weight: 700;
+    text-align: center;
+  }
+
   .river {
-    --tile-width: 1.6rem;
-    min-height: 2.4rem;
+    min-height: calc(var(--hand-tile) * 1.36);
     opacity: 0.75;
   }
 

@@ -4,7 +4,7 @@
   import { progress } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
   import DrillRound from './DrillRound.svelte';
-  import { CARDS_PER_ROUND, drillById, drills } from './drills';
+  import { drillById, drills } from './drills';
 
   const drill = $derived(drillById(route.path[0]));
 </script>
@@ -14,7 +14,7 @@
 {:else}
   <h1>{t(ui.drills)}</h1>
   <ul>
-    {#each drills as { id, title, hint } (id)}
+    {#each drills as { id, title, hint, cards } (id)}
       {@const best = progress.drillBest[id]}
       <li>
         <a href={linkTo('drills', id)}>
@@ -24,8 +24,8 @@
           </span>
           {#if best !== undefined}
             <span class="best">
-              {best === CARDS_PER_ROUND ? '✓ ' : ''}{t(ui.best)}
-              {best}/{CARDS_PER_ROUND}
+              {best === cards ? '✓ ' : ''}{t(ui.best)}
+              {best}/{cards}
             </span>
           {/if}
         </a>

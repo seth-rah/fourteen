@@ -54,9 +54,10 @@
 
 <style>
   .slot {
-    --width: var(--tile-width, 3rem);
+    --width: var(--tile-width, var(--hand-tile));
     --height: calc(var(--width) * 1.36);
     display: inline-grid;
+    grid-template: 100% / 100%;
     place-items: center;
     width: var(--width);
     height: var(--height);

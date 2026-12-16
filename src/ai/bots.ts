@@ -19,7 +19,6 @@ import {
   shantenOf,
   threatsIn,
   unseenTiles,
-  usefulFor,
   type DiscardOption,
 } from './analysis';
 
@@ -128,7 +127,7 @@ export function bestCall(view: PlayerView): CallOutcome | null {
 }
 
 /** Breaks ties between equally fast discards: lone honors go first, dora and red fives last. */
-function keepValue(tile: Tile, view: PlayerView): number {
+export function keepValue(tile: Tile, view: PlayerView): number {
   const { type, red } = tile;
   const dora = doraTypes(view).includes(type) ? 6 : 0;
   const value = isValueType(type, { view }) ? 2 : 0;
@@ -144,7 +143,7 @@ const byScore =
   (a: DiscardOption, b: DiscardOption): number =>
     score(b) - score(a);
 
-const discardableTiles = (view: PlayerView): Tile[] => {
+export const discardableTiles = (view: PlayerView): Tile[] => {
   const ids = new Set(actionsOf(view, 'discard').map(({ tileId }) => tileId));
   return view.hand.filter(({ id }) => ids.has(id));
 };
@@ -279,8 +278,3 @@ export function chooseAction(view: PlayerView, level: BotLevel, seed: number): A
   const rng = createRng(seedFor(view, seed));
   return view.offered ? answerOffer(view, level, rng) : ownTurn(view, level, rng);
 }
-
-export const waitsIn = (view: PlayerView) => {
-  const hand = view.hand.filter(({ id }) => id !== view.drawnId);
-  return shantenOf(hand) === 0 ? usefulFor(hand, view, unseenTiles(view)) : [];
-};

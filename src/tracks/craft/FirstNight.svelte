@@ -151,18 +151,17 @@
   }
 
   .pieces {
-    --tile-width: clamp(1.9rem, calc((min(100vw, 48rem) - 3rem) / 7.6), 3rem);
     display: grid;
-    grid-template-columns: repeat(7, var(--tile-width));
-    gap: 0.5rem;
+    grid-template-columns: repeat(7, var(--hand-tile));
+    gap: 2px;
     justify-content: center;
   }
 
   .piece {
     display: grid;
     place-items: center;
-    width: var(--tile-width);
-    height: calc(var(--tile-width) * 1.36);
+    width: var(--hand-tile);
+    height: calc(var(--hand-tile) * 1.36);
   }
 
   footer {

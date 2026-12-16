@@ -18,7 +18,7 @@
   {#if entry.closedOnly}<li class="closed-only">{t(ui.closedOnly)}</li>{/if}
 </ul>
 {#if entry.example && result}
-  <div class="example"><WinningHand input={entry.example} /></div>
+  <WinningHand input={entry.example} />
   <details bind:open={isOpen}>
     <summary>{t(ui.showWhy)}</summary>
     {#if isOpen}<WinBreakdown {result} />{/if}
@@ -26,10 +26,6 @@
 {/if}
 
 <style>
-  .example {
-    --tile-width: clamp(1.25rem, 5.4vw, 2.3rem);
-  }
-
   .values {
     display: flex;
     flex-wrap: wrap;

@@ -1,16 +1,18 @@
-import type { Action } from '../../engine/state';
-import { codeOf, type TileCode } from '../../engine/tiles';
+import type { Action, Meld } from '../../engine/state';
+import { codeOf, compareTiles } from '../../engine/tiles';
 import type { PlayerView } from '../../engine/view';
 
 export interface ActionOption {
   label: string;
-  /** Own tiles this option uses, to tell two ways of calling apart. */
-  tiles: TileCode[];
+  /** Tiles of the own hand this option uses. */
+  ownTileIds: number[];
+  /** The block that would lie on the table afterwards. */
+  meld?: Meld;
   action: Action;
   isWin?: boolean;
 }
 
-const LABELS: Record<Exclude<Action['type'], 'discard'>, string> = {
+const ACTION_NAMES: Record<Exclude<Action['type'], 'discard'>, string> = {
   tsumo: 'Tsumo',
   ron: 'Ron',
   kan: 'Kan',
@@ -21,15 +23,43 @@ const LABELS: Record<Exclude<Action['type'], 'discard'>, string> = {
   pass: 'Skip',
 };
 
+/** Names a move, with the tile of a discard as a marker for rich text. */
+export function moveName(view: PlayerView, action: Action): string {
+  if (action.type !== 'discard') return ACTION_NAMES[action.type];
+  const tile = view.hand.find(({ id }) => id === action.tileId);
+  const code = tile ? `{${codeOf(tile)}}` : '';
+  return action.riichi ? `Riichi ${code}` : `Discard ${code}`;
+}
+
+type CallAction = Extract<Action, { type: 'chi' | 'pon' | 'kan' }>;
+
+function meldAfter(view: PlayerView, action: CallAction): Meld {
+  const kind = action.type === 'kan' ? action.kind : action.type;
+  const own = view.hand.filter(({ id }) => (action.tileIds as number[]).includes(id));
+  if (kind === 'ankan') return { kind, tiles: own };
+  if (kind === 'shouminkan') {
+    const pon = view.players[view.seat]!.melds.find(
+      (meld) => meld.kind === 'pon' && meld.tiles[0]!.type === own[0]!.type,
+    )!;
+    return { ...pon, kind, tiles: [...pon.tiles, ...own] };
+  }
+  const { tile, from } = view.offered!;
+  return { kind, tiles: [...own, tile].sort(compareTiles), calledTileId: tile.id, from };
+}
+
+const isCall = (action: Action): action is CallAction =>
+  action.type === 'chi' || action.type === 'pon' || action.type === 'kan';
+
 /** Everything besides a plain discard that the player may do now. */
 export const actionOptions = (view: PlayerView): ActionOption[] =>
-  view.legal.flatMap((action) => {
-    if (action.type === 'discard') return [];
-    const ids = 'tileIds' in action ? action.tileIds : [];
-    return {
-      label: LABELS[action.type],
-      tiles: view.hand.filter(({ id }) => ids.includes(id)).map(codeOf),
-      action,
-      isWin: action.type === 'tsumo' || action.type === 'ron',
-    };
-  });
+  view.legal.flatMap((action) =>
+    action.type === 'discard'
+      ? []
+      : {
+          label: ACTION_NAMES[action.type],
+          ownTileIds: isCall(action) ? action.tileIds : [],
+          meld: isCall(action) ? meldAfter(view, action) : undefined,
+          action,
+          isWin: action.type === 'tsumo' || action.type === 'ron',
+        },
+  );

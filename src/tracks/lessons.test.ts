@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseRichText } from '../content/richText';
 import type { Text } from '../content/types';
+import { bestArrangement, isFinishable } from '../engine/arrangement';
 import { blockShape, splitIntoBlocks } from '../engine/shape';
 import { bestDiscard, discardSolo, isSoloWon, startSolo } from '../engine/solo';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
@@ -48,7 +49,11 @@ describe('lesson screens', () => {
   it('can be solved', () => {
     for (const { name, screen } of screens) {
       if (screen.type === 'blocks') {
-        expect(splitIntoBlocks(parseTiles(screen.tiles)), name).not.toBeNull();
+        const arrangement = bestArrangement(parseTiles(screen.tiles));
+        const { blocks, missing } = arrangement;
+        expect(isFinishable(arrangement), name).toBe(true);
+        expect(missing, name).toBeLessThanOrEqual(1);
+        expect(blocks.filter((block) => blockShape(block) === 'pair').length, name).toBe(1);
       }
       if (screen.type === 'build') {
         const tiles = parseTiles(screen.tiles);

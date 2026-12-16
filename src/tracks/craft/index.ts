@@ -228,6 +228,15 @@ export const craftTrack: Track = {
               tiles: '23466m123555p789s',
             },
             {
+              type: 'blocks',
+              themed: true,
+              text: {
+                en: 'One column is missing. Sort the pile, then finish the last part.',
+                de: 'Eine Säule fehlt. Sortiere den Haufen und bau dann das letzte Teil fertig.',
+              },
+              tiles: '45678s222p345m66p',
+            },
+            {
               type: 'pick',
               themed: true,
               text: {
@@ -252,8 +261,8 @@ export const craftTrack: Track = {
               type: 'solo',
               themed: true,
               text: {
-                en: 'You find a column and drop one. Build one wall or stairs, and a door.',
-                de: 'Du findest eine Säule und wirfst eine weg. Baue eine Mauer oder Treppe und eine Tür.',
+                en: 'Each turn you drop one column, then you find a new one. Build one wall or stairs, and a door.',
+                de: 'In jedem Zug wirfst du eine Säule weg und findest dann eine neue. Baue eine Mauer oder Treppe und eine Tür.',
               },
               setup: { size: 5, draws: 'pin' },
             },

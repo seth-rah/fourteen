@@ -61,7 +61,9 @@
   {/if}
 </main>
 
-<footer><a href={linkTo('credits')}>{t(ui.credits)}</a></footer>
+{#if route.section !== 'credits'}
+  <footer><a href={linkTo('credits')}>{t(ui.credits)}</a></footer>
+{/if}
 
 <style>
   header {

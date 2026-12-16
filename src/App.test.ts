@@ -56,3 +56,25 @@ describe('saved data', () => {
     expect(localStorage.getItem('fourteen.broken')).toBe('{broken');
   });
 });
+
+describe('credits', () => {
+  const creditsLink = () => screen.queryByRole('link', { name: 'Credits' });
+
+  it('are linked everywhere but on their own page', async () => {
+    await openApp('/#/');
+    expect(creditsLink()).toBeVisible();
+
+    document.body.innerHTML = '';
+    await openApp('/#/credits');
+    expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(creditsLink()).not.toBeInTheDocument();
+  });
+});
+
+describe('dictionary', () => {
+  it('draws the dead wall where it explains it', async () => {
+    await openApp('/#/dictionary/dead-wall');
+    expect(screen.getByRole('group', { name: 'Dead wall' })).toBeVisible();
+    expect(screen.getByText('Replacement tiles')).toBeVisible();
+  });
+});

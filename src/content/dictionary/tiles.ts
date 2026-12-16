@@ -33,15 +33,34 @@ export const tileEntries: DictionaryEntry[] = [
     categories: ['tiles'],
     level: 'essential',
     topics: ['man', 'pin', 'sou'],
-    aliases: ['suits', 'wan', 'dots', 'bams'],
+    aliases: [
+      'suits',
+      'wan',
+      'characters',
+      'dots',
+      'wheels',
+      'circles',
+      'bams',
+      'bamboo',
+      'sticks',
+    ],
     summary: {
       en: 'Three suits, each from 1 to 9. Only these can form a [[sequence|sequence]].',
       de: 'Drei Farben, jeweils von 1 bis 9. Nur sie können eine [[sequence|Sequence]] bilden.',
     },
     points: [
-      { en: 'Man, characters: {123456789m}', de: 'Man, Schriftzeichen: {123456789m}' },
-      { en: 'Pin, circles: {123456789p}', de: 'Pin, Kreise: {123456789p}' },
-      { en: 'Sou, bamboo: {123456789s}', de: 'Sou, Bambus: {123456789s}' },
+      {
+        en: 'Man, also called characters: {123456789m}',
+        de: 'Man, auch Schriftzeichen genannt: {123456789m}',
+      },
+      {
+        en: 'Pin, also called dots or wheels: {123456789p}',
+        de: 'Pin, auch Punkte oder Räder genannt: {123456789p}',
+      },
+      {
+        en: 'Sou, also called bamboo: {123456789s}',
+        de: 'Sou, auch Bambus genannt: {123456789s}',
+      },
     ],
     related: ['terminals-honors', 'simple-tiles', 'honor-tiles'],
   },
@@ -313,12 +332,16 @@ export const tileEntries: DictionaryEntry[] = [
     },
     points: [
       {
-        en: 'Rinshan tiles: the four replacement tiles you draw after a [[kan]].',
-        de: 'Rinshan-Steine: die vier Ersatzsteine, die du nach einem [[kan]] ziehst.',
+        en: 'Five tiles of the upper row are dora indicators. One is open from the start, each [[kan]] opens another.',
+        de: 'Fünf Steine der oberen Reihe sind Dora Indicators. Einer ist von Anfang an offen, jedes [[kan]] öffnet einen weiteren.',
       },
       {
-        en: 'Winning on one is the yaku [[rinshan]].',
-        de: 'Mit einem davon zu gewinnen ist der Yaku [[rinshan]].',
+        en: 'The five below are for [[uradora]]. Only a win after [[riichi]] turns them over.',
+        de: 'Die fünf darunter sind für [[uradora]]. Nur ein Sieg nach [[riichi]] deckt sie auf.',
+      },
+      {
+        en: 'The other four are replacement tiles, drawn after a Kan or Kita. Winning on one is [[rinshan]].',
+        de: 'Die anderen vier sind Ersatzsteine, die du nach Kan oder Kita ziehst. Ein Sieg damit ist [[rinshan]].',
       },
       {
         en: 'Each one drawn makes the normal wall one tile shorter.',

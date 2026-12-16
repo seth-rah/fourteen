@@ -36,8 +36,14 @@ Files named `*.testkit.ts` are helpers for tests only.
 Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.ts` plays the other seats.
 `src/tracks/lessons.test.ts` proves that every scripted hand can be finished by following its instructions.
 
-Drill cards come from seeded makers in `src/features/drills/makers/`. The first option of a card is always
-the right one; the screen shuffles them.
+`src/engine/arrangement.ts` splits a hand into blocks and judges a split; hints, drills and lessons share it.
+`src/ui/BlockExercise.svelte` is the sorting exercise of both lessons and drills.
+
+Every tile is `--hand-tile` wide by default. Only the board and the dead wall at the table use a smaller size
+and can be enlarged; where tiles need more room, rows wrap or the content becomes an overlay.
+
+Drill cards come from seeded makers in `src/features/drills/makers/`. The first option of a question card is
+always the right one; the screen shuffles them.
 
 A push to `main` runs all checks. It publishes to GitHub Pages only while the repository is public.
 
@@ -85,4 +91,6 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
 - `scoreWin` picks the most valuable reading itself, because Kita can change which one is best.
 - The second scorer (`riichi`, dev only) ignores that a better wait can add 10 fu. Ours follows the
   High Score Rule; `score.crosscheck.test.ts` allows only that difference.
+- `mahjong-tile-efficiency` overstates the distance to a win for about 1 in 3,000 hands. `arrangement.ts` is
+  exact but too slow for the bots, so `shanten` still uses the library.
 - The riichi-tracker app is AGPL and `riichi-ts` is GPL. Never copy from them.

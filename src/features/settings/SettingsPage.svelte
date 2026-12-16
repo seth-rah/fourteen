@@ -76,7 +76,6 @@
   }
 
   .preview {
-    --tile-width: clamp(1.8rem, calc((100vw - 2rem - 18px) / 10), 3.5rem);
     display: grid;
     gap: 0.5rem;
   }

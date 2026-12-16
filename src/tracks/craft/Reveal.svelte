@@ -183,9 +183,10 @@
   }
 
   .rack {
-    --tile-width: clamp(1.2rem, calc((min(100vw, 48rem) - 4.5rem) / 14), 2.4rem);
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
+    justify-content: center;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -203,8 +204,8 @@
 
   .place {
     display: grid;
-    width: var(--tile-width);
-    height: calc(var(--tile-width) * 1.36);
+    width: var(--hand-tile);
+    height: calc(var(--hand-tile) * 1.36);
     border: 1px dashed var(--muted);
     border-radius: 0.2rem;
     place-items: center;
@@ -237,7 +238,6 @@
   }
 
   .meanings {
-    --tile-width: 2rem;
     display: grid;
     gap: 0.6rem;
     margin: 0;

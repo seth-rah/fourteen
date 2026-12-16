@@ -1,19 +1,23 @@
 <script lang="ts">
   import { formatNumber, t } from '../../app/language.svelte';
   import { ui } from '../../content/ui';
+  import type { Seat } from '../../engine/state';
   import type { PlayerView } from '../../engine/view';
   import type { Announcement } from './game.svelte';
+  import EnlargeButton from './EnlargeButton.svelte';
   import OpenMeld from './OpenMeld.svelte';
   import River from './River.svelte';
-  import { positionNames, positionOf, WIND_NAMES } from './seats';
+  import { positionNames, positionOf } from '../../content/positions';
+  import { WIND_NAMES } from './seats';
   import Tile from '../../ui/Tile.svelte';
 
   interface Props {
     view: PlayerView;
     announcement?: Announcement | null;
+    onenlarge: (seat: Seat) => void;
   }
 
-  let { view, announcement = null }: Props = $props();
+  let { view, announcement = null, onenlarge }: Props = $props();
 
   const seats = $derived(
     view.players.map((player) => ({
@@ -51,6 +55,9 @@
           label={t(ui.discardsOf, { name: t(positionNames[position]) })}
           offeredId={view.offered?.from === player.seat ? view.offered.tile.id : null}
         />
+        {#if player.river.length > 0}
+          <EnlargeButton name={t(positionNames[position])} onclick={() => onenlarge(player.seat)} />
+        {/if}
       </div>
       {#if position !== 'bottom'}
         <div class="rack">

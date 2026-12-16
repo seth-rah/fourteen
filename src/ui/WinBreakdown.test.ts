@@ -32,3 +32,27 @@ it('walks through a Riichi and Tanyao win, from each yaku to the points', async 
   await userEvent.click(screen.getByRole('button', { name: 'Replay' }));
   expect(screen.getByRole('heading', { name: /Riichi/ })).toBeVisible();
 });
+
+it('lists every dora indicator of a Riichi win, also those that bring nothing', () => {
+  const result = scoreWin({
+    ...yakuEntry('tanyao')!.example!,
+    riichi: 'riichi',
+    doraIndicators: ['1z'],
+    uraIndicators: ['3z'],
+  })!;
+  render(WinBreakdown, { result });
+
+  const indicatorsIn = (name: string) =>
+    within(screen.getByRole('group', { name }))
+      .getAllByRole('img')
+      .map((tile) => tile.getAttribute('aria-label'));
+  expect(indicatorsIn('Dora')).toEqual(['East', 'South']);
+  expect(indicatorsIn('Ura dora')).toEqual(['West', 'North']);
+});
+
+it('lists each yaku with its English name and value', () => {
+  const result = scoreWin({ ...yakuEntry('tanyao')!.example!, riichi: 'riichi' })!;
+  render(WinBreakdown, { result });
+  const list = screen.getByRole('list', { name: 'What counted' });
+  expect(within(list).getByRole('button', { name: /Tanyao.*All Simples.*\+1 han/ })).toBeVisible();
+});

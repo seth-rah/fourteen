@@ -1,16 +1,15 @@
 <script lang="ts">
   import { formatNumber, t } from '../app/language.svelte';
-  import { limitNames, yakumanName } from '../content/limitNames';
   import { terms } from '../content/terms';
   import { ui } from '../content/ui';
   import { badgeLabels } from '../content/winCaptions';
   import type { WinResult } from '../engine/score';
-  import { doraFor } from '../engine/tiles';
+  import { doraFor, type TileCode } from '../engine/tiles';
   import { explainWin } from '../explain/explainWin';
-  import type { WinStep } from '../explain/yakuSteps';
   import ScoreTable from './ScoreTable.svelte';
   import TermName from './TermName.svelte';
   import Tile, { type TileState } from './Tile.svelte';
+  import { handValue, stepValue } from './winStepLabels';
 
   interface Props {
     result: WinResult;
@@ -58,9 +57,6 @@
   const isWinningTile = (block: number, index: number) =>
     explanation.winning.block === block && explanation.winning.index === index;
 
-  const valueOf = ({ yakuman, han }: WinStep) =>
-    yakuman > 0 ? yakumanName(yakuman) : `+${han} han`;
-
   const chipsOn = (block: number) => explanation.fuChips.filter((chip) => chip.block === block);
   const generalChips = $derived(explanation.fuChips.filter(({ block }) => block === undefined));
   const fuTexts = { exact: ui.fuExact, up: ui.fuRounded, 'open-minimum': ui.fuOpenMinimum };
@@ -73,6 +69,24 @@
     return t(ui.paysTsumo, { dealer: formatNumber(payment.fromDealer), other });
   });
 </script>
+
+{#snippet pointsAt(indicator: TileCode, isCounted = false)}
+  <Tile tile={indicator} />
+  <span aria-hidden="true">→</span>
+  <span class="visually-hidden">{t(ui.pointsAt)}</span>
+  <Tile tile={doraFor(indicator, input.players)} state={isCounted ? 'highlight' : 'normal'} />
+{/snippet}
+
+{#snippet indicatorRow(name: string, indicators: TileCode[])}
+  {#if indicators.length > 0}
+    <div class="indicators" role="group" aria-label={name}>
+      <span>{name}</span>
+      {#each indicators as indicator, index (index)}
+        <span class="pair">{@render pointsAt(indicator)}</span>
+      {/each}
+    </div>
+  {/if}
+{/snippet}
 
 <section class="breakdown" aria-label={t(ui.winBreakdown)}>
   {#key `${position}-${run}`}
@@ -112,130 +126,135 @@
         </div>
       {/if}
     </div>
+  {/key}
 
-    <div class="stage" aria-live="polite">
-      {#if step}
-        <h3>
-          <span><TermName term={terms[step.term]} /></span>
-          <span class="value" class:bonus={!step.isYaku}>{valueOf(step)}</span>
-        </h3>
-        <p>
-          {t(step.caption)}
-          {#if !step.isYaku}<em>({t(ui.notYaku)})</em>{/if}
-        </p>
-        <div class="evidence">
-          {#if step.badge}
-            <span class="badge">
-              {#if step.badge === 'riichi-stick'}<span class="stick" aria-hidden="true"></span>{/if}
-              {t(badgeLabels[step.badge])}
-            </span>
-          {/if}
-          {#if step.indicator}
-            <span class="badge">
-              {t(ui.indicator)}
-              <Tile tile={step.indicator} />
-              <span aria-hidden="true">→</span>
-              <span class="visually-hidden">{t(ui.pointsAt)}</span>
-              <Tile tile={doraFor(step.indicator, input.players)} state="highlight" />
-            </span>
-          {/if}
-          {#if step.rows}
-            <div class="rows">
-              {#each step.rows as row, rowIndex (rowIndex)}
-                <span class="tiles">
-                  {#each row as tile, index (index)}<Tile {tile} />{/each}
-                </span>
+  <div class="dora">
+    {@render indicatorRow('Dora', input.doraIndicators)}
+    {@render indicatorRow(t(ui.uraDora), input.riichi ? (input.uraIndicators ?? []) : [])}
+  </div>
+
+  <div class="columns">
+    {#key `${position}-${run}`}
+      <div class="stage" aria-live="polite">
+        {#if step}
+          <h3>
+            <span><TermName term={terms[step.term]} /></span>
+            <span class="value" class:bonus={!step.isYaku}>{stepValue(step)}</span>
+          </h3>
+          <p>
+            {t(step.caption)}
+            {#if !step.isYaku}<em>({t(ui.notYaku)})</em>{/if}
+          </p>
+          <div class="evidence">
+            {#if step.badge}
+              <span class="badge">
+                {#if step.badge === 'riichi-stick'}<span class="stick" aria-hidden="true"
+                  ></span>{/if}
+                {t(badgeLabels[step.badge])}
+              </span>
+            {/if}
+            {#if step.indicator}
+              <span class="badge">
+                {t(ui.indicator)}
+                {@render pointsAt(step.indicator, true)}
+              </span>
+            {/if}
+            {#if step.rows}
+              <div class="rows">
+                {#each step.rows as row, rowIndex (rowIndex)}
+                  <span class="tiles">
+                    {#each row as tile, index (index)}<Tile {tile} />{/each}
+                  </span>
+                {/each}
+              </div>
+            {/if}
+          </div>
+          {#if crossedOut.length > 0}
+            <div class="crossed" role="group" aria-label={t(ui.crossedOut)}>
+              {#each crossedOut as crossed, index (index)}
+                {#if crossed.kind === 'action'}
+                  <s class="action">{crossed.action}</s>
+                {:else}
+                  <span class="tiles">
+                    {#each crossed.tiles as tile, tileIndex (tileIndex)}
+                      <Tile {tile} state="crossed" />
+                    {/each}
+                  </span>
+                {/if}
               {/each}
             </div>
           {/if}
-        </div>
-        {#if crossedOut.length > 0}
-          <div class="crossed" role="group" aria-label={t(ui.crossedOut)}>
-            {#each crossedOut as crossed, index (index)}
-              {#if crossed.kind === 'action'}
-                <s class="action">{crossed.action}</s>
-              {:else}
-                <span class="tiles">
-                  {#each crossed.tiles as tile, tileIndex (tileIndex)}
-                    <Tile {tile} state="crossed" />
-                  {/each}
-                </span>
-              {/if}
+        {:else if showsFu}
+          <h3>
+            <span><TermName term={terms.fu} /></span>
+            <span class="value">{result.fu} fu</span>
+          </h3>
+          <ul class="fu-list">
+            {#each generalChips as chip (chip.label.en)}
+              <li class="fu-chip">+{chip.fu} {t(chip.label)}</li>
             {/each}
-          </div>
+          </ul>
+          <p>
+            {t(fuTexts[explanation.fuRounding], { raw: explanation.rawFu, fu: result.fu })}
+          </p>
+        {:else}
+          <h3>
+            <span class="sum">
+              {handValue(result)}
+            </span>
+            <span class="value">
+              {t(ui.points, { points: formatNumber(result.payment.total) })}
+            </span>
+          </h3>
+          <p>{paymentText}</p>
+          {#if result.yakuman === 0}
+            <ScoreTable
+              compact
+              winner={{ by: input.by, dealer: input.seatWind === 0, players: input.players }}
+              lit={{ han: result.han, fu: result.fu }}
+            />
+          {/if}
         {/if}
-      {:else if showsFu}
-        <h3>
-          <span><TermName term={terms.fu} /></span>
-          <span class="value">{result.fu} fu</span>
-        </h3>
-        <ul class="fu-list">
-          {#each generalChips as chip (chip.label.en)}
-            <li class="fu-chip">+{chip.fu} {t(chip.label)}</li>
-          {/each}
-        </ul>
-        <p>
-          {t(fuTexts[explanation.fuRounding], { raw: explanation.rawFu, fu: result.fu })}
-        </p>
-      {:else}
-        <h3>
-          <span class="sum">
-            {#if result.yakuman > 0}
-              {yakumanName(result.yakuman)}
-            {:else}
-              {result.han} han + {result.fu} fu
-              {#if result.limit}= {limitNames[result.limit]}{/if}
-            {/if}
-          </span>
-          <span class="value">
-            {t(ui.points, { points: formatNumber(result.payment.total) })}
-          </span>
-        </h3>
-        <p>{paymentText}</p>
-        {#if result.yakuman === 0}
-          <ScoreTable
-            compact
-            winner={{ by: input.by, dealer: input.seatWind === 0, players: input.players }}
-            lit={{ han: result.han, fu: result.fu }}
-          />
-        {/if}
-      {/if}
-    </div>
-  {/key}
+      </div>
+    {/key}
 
-  <ol class="steps" aria-label={t(ui.winSteps)}>
-    {#each explanation.steps as listed, index (index)}
+    <ol class="steps" aria-label={t(ui.winSteps)}>
+      {#each explanation.steps as listed, index (index)}
+        <li>
+          <button
+            type="button"
+            aria-current={index === position ? 'step' : undefined}
+            onclick={() => (position = index)}
+          >
+            <span><TermName term={terms[listed.term]} /></span>
+            <strong>{stepValue(listed)}</strong>
+          </button>
+        </li>
+      {/each}
+      {#if hasFuStep}
+        <li>
+          <button
+            type="button"
+            aria-current={showsFu ? 'step' : undefined}
+            onclick={() => (position = explanation.steps.length)}
+          >
+            <span><TermName term={terms.fu} /></span>
+            <strong>{result.fu} fu</strong>
+          </button>
+        </li>
+      {/if}
       <li>
         <button
           type="button"
-          aria-current={index === position ? 'step' : undefined}
-          onclick={() => (position = index)}
+          aria-current={showsTotal ? 'step' : undefined}
+          onclick={() => (position = totalAt)}
         >
-          {terms[listed.term].jp ?? terms[listed.term].en} <span>{valueOf(listed)}</span>
+          <span>{t(ui.total)}</span>
+          <strong>{formatNumber(result.payment.total)}</strong>
         </button>
       </li>
-    {/each}
-    {#if hasFuStep}
-      <li>
-        <button
-          type="button"
-          aria-current={showsFu ? 'step' : undefined}
-          onclick={() => (position = explanation.steps.length)}
-        >
-          Fu <span>{result.fu}</span>
-        </button>
-      </li>
-    {/if}
-    <li>
-      <button
-        type="button"
-        aria-current={showsTotal ? 'step' : undefined}
-        onclick={() => (position = totalAt)}
-      >
-        {t(ui.total)} <span>{formatNumber(result.payment.total)}</span>
-      </button>
-    </li>
-  </ol>
+    </ol>
+  </div>
 
   <div class="controls">
     <button class="button" type="button" disabled={position === 0} onclick={() => position--}>
@@ -260,7 +279,6 @@
   }
 
   .hand {
-    --tile-width: clamp(1.45rem, 5.2cqw, 2.8rem);
     display: flex;
     flex-wrap: wrap;
     gap: 1.4rem 0.8rem;
@@ -365,7 +383,6 @@
 
   .evidence,
   .crossed {
-    --tile-width: 1.6rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem 0.9rem;
@@ -373,7 +390,6 @@
   }
 
   .crossed {
-    --tile-width: 1.25rem;
     animation: appear 300ms ease-out 350ms backwards;
   }
 
@@ -435,8 +451,7 @@
     white-space: nowrap;
   }
 
-  .fu-list,
-  .steps {
+  .fu-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -445,25 +460,78 @@
     list-style: none;
   }
 
+  .dora {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    justify-content: center;
+  }
+
+  .dora:not(:has(.indicators)) {
+    display: none;
+  }
+
+  .indicators {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  .pair {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .columns {
+    display: grid;
+    gap: 1rem 1.5rem;
+  }
+
+  @container (min-width: 38rem) {
+    .columns {
+      grid-template-columns: minmax(16rem, 1fr) 1.5fr;
+    }
+
+    .steps {
+      grid-row: 1;
+    }
+  }
+
+  .steps {
+    align-self: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .steps button {
-    min-height: 2.25rem;
-    padding: 0.2rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2.6rem;
+    padding: 0.3rem 0.7rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-left: 4px solid transparent;
     background: none;
-    color: var(--muted);
+    color: inherit;
     font: inherit;
-    font-size: 0.9rem;
+    text-align: left;
     cursor: pointer;
   }
 
-  .steps span {
-    font-weight: 700;
+  .steps strong {
+    white-space: nowrap;
   }
 
   .steps [aria-current] {
-    border-color: var(--accent);
-    color: var(--text);
+    border-left-color: var(--accent);
+    background: var(--background);
   }
 
   .controls {

@@ -68,17 +68,17 @@
 
 {#if game && phase}
   <Stage>
-    {#if phase.type === 'handEnd' || phase.type === 'matchEnd'}
+    {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
       <HandEnd end={phase.end} state={game.state} viewer={LEARNER}>
         {#if screen.ending}<p><RichText text={screen.ending} /></p>{/if}
-        {@render continueButton()}
+        {#snippet action()}{@render continueButton()}{/snippet}
       </HandEnd>
     {:else}
       <Table {game} {permits} onrefused={() => (wasRefused = true)} {suggestedId}>
         {#snippet menu()}<LeaveButton onleave={leave} />{/snippet}
         {#snippet message()}
           <Note label={t(ui.instruction)}>
-            {#if isOver}
+            {#if isOver && !game?.shownWins}
               {#if screen.ending}<p><RichText text={screen.ending} /></p>{/if}
               {@render continueButton()}
             {:else if move && isWaitingForMove}

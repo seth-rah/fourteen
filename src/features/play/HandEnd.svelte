@@ -8,89 +8,81 @@
   import Hand from '../../ui/Hand.svelte';
   import RichText from '../../ui/RichText.svelte';
   import WinBreakdown from '../../ui/WinBreakdown.svelte';
-  import { positionNames, positionOf } from './seats';
+  import { positionNames, positionOf } from '../../content/positions';
+  import { winMethod } from './seats';
 
   interface Props {
     end: HandEnd;
     state: MatchState;
     viewer: Seat;
-    /** What comes next, shown below the points. */
+    /** Shown below the points. */
     children?: Snippet;
+    /** Leads on; stays in view while the result is scrolled. */
+    action: Snippet;
   }
 
-  let { end, state: match, viewer, children }: Props = $props();
+  let { end, state: match, viewer, children, action }: Props = $props();
 
   const players = $derived(match.rules.players);
   const nameOf = (seat: Seat) => t(positionNames[positionOf(seat, viewer, players)]);
   const outcome = $derived(end.outcome);
-  function winMethod(from: Seat | undefined): string {
-    if (from === undefined) return 'Tsumo';
-    return from === viewer ? t(ui.ronOnYou) : t(ui.ronOn, { name: nameOf(from) });
-  }
 
   const signed = (value: number) => (value > 0 ? `+${formatNumber(value)}` : formatNumber(value));
 </script>
 
-<div class="columns">
-  <div>
-    {#if outcome.type === 'win'}
-      {#each outcome.wins as { seat, from, result } (seat)}
-        <h2>
-          {nameOf(seat)}: {winMethod(from)}
-        </h2>
-        <WinBreakdown {result} />
-      {/each}
-    {:else if outcome.type === 'exhaustive'}
-      <h2>{shortTermName(terms.ryuukyoku)}</h2>
-      <p><RichText text={ui.exhaustiveText} /></p>
-      {#each outcome.tenpai as seat (seat)}
-        <div class="tenpai">
-          <span>{nameOf(seat)}</span>
-          <Hand tiles={match.players[seat]!.hand.map(codeOf)} />
-        </div>
-      {:else}
-        <p>{t(ui.nobodyTenpai)}</p>
-      {/each}
-    {:else if outcome.type === 'nagashi'}
-      <h2>{outcome.seats.map(nameOf).join(', ')}: {shortTermName(terms['nagashi-mangan'])}</h2>
+<div class="result">
+  {#if outcome.type === 'win'}
+    {#each outcome.wins as { seat, from, result } (seat)}
+      <h2>
+        {nameOf(seat)}: {winMethod(from, viewer, players)}
+      </h2>
+      <WinBreakdown {result} />
+    {/each}
+  {:else if outcome.type === 'exhaustive'}
+    <h2>{shortTermName(terms.ryuukyoku)}</h2>
+    <p><RichText text={ui.exhaustiveText} /></p>
+    {#each outcome.tenpai as seat (seat)}
+      <div class="tenpai">
+        <span>{nameOf(seat)}</span>
+        <Hand tiles={match.players[seat]!.hand.map(codeOf)} />
+      </div>
     {:else}
-      <h2>{shortTermName(terms[outcome.reason])}</h2>
-      <p>{t(ui.abortText)}</p>
-    {/if}
-  </div>
-  <div>
-    <table>
-      <tbody>
-        {#each end.changes as change, seat (seat)}
-          <tr>
-            <th scope="row">{nameOf(seat)}</th>
-            <td class:gain={change > 0} class:loss={change < 0}>{signed(change)}</td>
-            <td>{formatNumber(match.points[seat]!)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    {@render children?.()}
-  </div>
+      <p>{t(ui.nobodyTenpai)}</p>
+    {/each}
+  {:else if outcome.type === 'nagashi'}
+    <h2>{outcome.seats.map(nameOf).join(', ')}: {shortTermName(terms['nagashi-mangan'])}</h2>
+  {:else}
+    <h2>{shortTermName(terms[outcome.reason])}</h2>
+    <p>{t(ui.abortText)}</p>
+  {/if}
+  <table>
+    <tbody>
+      {#each end.changes as change, seat (seat)}
+        <tr>
+          <th scope="row">{nameOf(seat)}</th>
+          <td class:gain={change > 0} class:loss={change < 0}>{signed(change)}</td>
+          <td>{formatNumber(match.points[seat]!)}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+  {@render children?.()}
+  <div class="action">{@render action()}</div>
 </div>
 
 <style>
-  .columns {
-    display: grid;
-    gap: 0 2rem;
-    max-width: 70rem;
+  .result {
+    max-width: 76rem;
     margin-inline: auto;
-    padding: 0.5rem max(1rem, env(safe-area-inset-left)) 1.5rem;
+    padding: 0.5rem max(1rem, env(safe-area-inset-left)) 0;
   }
 
-  .columns > div {
-    min-width: 0;
-  }
-
-  @container stage (min-width: 44rem) {
-    .columns {
-      grid-template-columns: 1.7fr 1fr;
-    }
+  .action {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-block: 0.6rem;
+    background: var(--background);
   }
 
   h2 {
@@ -99,7 +91,6 @@
   }
 
   .tenpai {
-    --tile-width: clamp(1.2rem, 4cqw, 2rem);
     margin-bottom: 0.75rem;
   }
 

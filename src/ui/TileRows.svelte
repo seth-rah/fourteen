@@ -10,14 +10,10 @@
 
   let { rows, marks }: Props = $props();
 
-  const MOST_PER_LINE = 9.5;
-
   const parsed = $derived(rows.map((row) => row.split('|').map(parseTiles)));
-  const longest = $derived(Math.max(...parsed.map((blocks) => blocks.flat().length)));
-  const perLine = $derived(Math.min(longest + 0.5, MOST_PER_LINE));
 </script>
 
-<div class="rows" style:--per-line={perLine}>
+<div class="rows">
   {#each parsed as blocks, row (row)}
     <div class="row">
       {#each blocks as tiles, block (block)}
@@ -31,7 +27,6 @@
 
 <style>
   .rows {
-    --tile-width: clamp(1.45rem, calc((100vw - 4rem) / var(--per-line)), 3.2rem);
     display: grid;
     gap: 0.75rem;
     justify-items: center;
@@ -46,6 +41,8 @@
 
   .block {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 2px;
+    justify-content: center;
   }
 </style>

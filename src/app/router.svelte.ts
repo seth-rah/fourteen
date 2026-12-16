@@ -18,3 +18,7 @@ export const route = {
 };
 
 export const linkTo = (...path: string[]): string => `#/${path.map(encodeURIComponent).join('/')}`;
+
+export const goTo = (...path: string[]): void => {
+  location.hash = linkTo(...path);
+};

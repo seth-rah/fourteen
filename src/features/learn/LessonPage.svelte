@@ -124,7 +124,6 @@
   }
 
   section {
-    --tile-width: clamp(1.45rem, calc((100vw - 4rem) / 14), 3.2rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;

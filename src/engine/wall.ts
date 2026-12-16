@@ -28,8 +28,8 @@ export interface Wall {
 
 export const STARTING_HAND = 13;
 const DEAD_WALL = 14;
-const RINSHAN_TILES = 4;
-const INDICATORS = 5;
+export const RINSHAN_TILES = 4;
+export const INDICATORS = 5;
 
 export function buildWall(players: PlayerCount, seed: number, script: WallScript = {}): Wall {
   const pool = shuffle(createRng(seed), tileSet(players));

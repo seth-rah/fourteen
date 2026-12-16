@@ -12,8 +12,8 @@ export const stageA: Stage = {
         {
           type: 'say',
           text: {
-            en: 'These tiles are called Pin. Count the circles: 1 to 9.',
-            de: 'Diese Steine heißen Pin. Zähl die Kreise: 1 bis 9.',
+            en: 'These tiles are called Pin, also dots or wheels. Count the circles: 1 to 9.',
+            de: 'Diese Steine heißen Pin, auch Punkte oder Räder. Zähl die Kreise: 1 bis 9.',
           },
           tiles: ['123456789p'],
         },
@@ -170,8 +170,8 @@ export const stageA: Stage = {
         {
           type: 'solo',
           text: {
-            en: 'You draw a tile, then discard one. Finish one group and one pair.',
-            de: 'Du ziehst einen Stein und wirfst einen ab. Mach eine Gruppe und ein Paar fertig.',
+            en: 'Each turn you discard one tile, then draw a new one. Finish one group and one pair.',
+            de: 'In jedem Zug wirfst du einen Stein ab und ziehst dann einen neuen. Mach eine Gruppe und ein Paar fertig.',
           },
           setup: { size: 5, draws: 'pin' },
         },
@@ -221,6 +221,14 @@ export const stageA: Stage = {
             de: 'Zwei Steine können ein unfertiger Block sein. Ein Stein macht ihn fertig.',
           },
           tiles: ['45p|88p'],
+        },
+        {
+          type: 'blocks',
+          text: {
+            en: 'One tile is missing here. Make the blocks, then finish the last one.',
+            de: 'Hier fehlt ein Stein. Bilde die Blöcke und mach dann den letzten fertig.',
+          },
+          tiles: '234678p55599p67p',
         },
         {
           type: 'pick',

@@ -43,14 +43,12 @@
   }
 
   .situation {
-    --tile-width: clamp(1.35rem, calc((100vw - 4rem) / 14.5), 2.8rem);
     display: grid;
     gap: 0.9rem;
     justify-items: center;
   }
 
   ul {
-    --tile-width: 1.35rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;

@@ -1,18 +1,27 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import { t } from '../../app/language.svelte';
-  import { advise, type Advice } from '../../ai/coach';
-  import { waitsIn } from '../../ai/bots';
+  import { advise } from '../../ai/coach';
+  import { doraTypes } from '../../ai/analysis';
+  import { tileName } from '../../content/tileNames';
   import { ui } from '../../content/ui';
-  import type { Action } from '../../engine/state';
+  import type { Action, Seat } from '../../engine/state';
+  import { codeOf } from '../../engine/tiles';
   import { forcedAction } from '../../engine/view';
+  import DeadWall from '../../ui/DeadWall.svelte';
   import PlayableHand from '../../ui/PlayableHand.svelte';
   import TermPopover from '../../ui/TermPopover.svelte';
   import Tile from '../../ui/Tile.svelte';
-  import { actionOptions } from './actionOptions';
+  import { actionOptions, type ActionOption } from './actionOptions';
   import AdviceLine from './AdviceLine.svelte';
   import Board from './Board.svelte';
+  import CloseUp from './CloseUp.svelte';
+  import EnlargeButton from './EnlargeButton.svelte';
+  import HintPanel from './HintPanel.svelte';
   import OpenMeld from './OpenMeld.svelte';
+  import SeatCloseUp from './SeatCloseUp.svelte';
+  import WaitsPanel from './WaitsPanel.svelte';
+  import WinShow from './WinShow.svelte';
   import type { Game } from './game.svelte';
 
   interface Props {
@@ -42,7 +51,12 @@
 
   let declares = $state(false);
   let selectedId = $state<number | null>(null);
-  let hint = $state.raw<Advice | null>(null);
+  let isHintOpen = $state(false);
+  let showsAnswer = $state(false);
+  let hintButton = $state<HTMLButtonElement>();
+  let moreButton = $state<HTMLButtonElement>();
+  let focusedOption = $state.raw<ActionOption | null>(null);
+  let enlarged = $state<Seat | 'dead-wall' | null>(null);
 
   const view = $derived(game.view);
   const own = $derived(view.players[view.seat]!);
@@ -54,9 +68,21 @@
     view.legal.some((action) => action.type === 'discard' && action.riichi),
   );
   const isOwnTurn = $derived(view.turn === view.seat);
-  const advice = $derived(coach && game.mustAct && !own.riichi ? advise(view) : hint);
-  const waits = $derived(waitsIn(view));
-  const advisedId = $derived(advice?.action.type === 'discard' ? advice.action.tileId : null);
+  const canBeAdvised = $derived(game.mustAct && !message && !own.riichi);
+  const advice = $derived(canBeAdvised && (coach || isHintOpen) ? advise(view) : null);
+  const advisedId = $derived(
+    (coach || showsAnswer) && advice?.action.type === 'discard' ? advice.action.tileId : null,
+  );
+  /** An offer shows every own tile it could use; pointing at one button narrows that down. */
+  const pointedOut = $derived.by(() => {
+    if (focusedOption && options.includes(focusedOption)) return [focusedOption];
+    return isOwnTurn ? [] : options;
+  });
+  const highlightedIds = $derived([
+    ...[suggestedId ?? advisedId].filter((id) => id !== null),
+    ...pointedOut.flatMap(({ ownTileIds }) => ownTileIds),
+  ]);
+  const ownMeldTiles = $derived(own.kita + own.melds.flatMap(({ tiles }) => tiles).length);
 
   function perform(action: Action) {
     if (!permits(action)) {
@@ -65,8 +91,24 @@
     }
     declares = false;
     selectedId = null;
-    hint = null;
+    closeHint();
     game.act(action);
+  }
+
+  function openHint(withAnswer: boolean) {
+    isHintOpen = true;
+    showsAnswer = withAnswer;
+  }
+
+  function closeHint() {
+    isHintOpen = false;
+    showsAnswer = false;
+  }
+
+  async function dismissHint() {
+    closeHint();
+    await tick();
+    (hintButton ?? moreButton)?.focus();
   }
 
   const discard = (tileId: number) =>
@@ -74,89 +116,151 @@
 
   const isAllowed = (id: number) =>
     discards.some((action) => action.type === 'discard' && action.tileId === id);
+
+  function describeUse({ ownTileIds }: ActionOption): string {
+    const tiles = view.hand
+      .filter(({ id }) => ownTileIds.includes(id))
+      .map((tile) => tileName(codeOf(tile)))
+      .join(', ');
+    const offered = !isOwnTurn && view.offered;
+    return offered
+      ? t(ui.callUses, { tiles, tile: tileName(codeOf(offered.tile)) })
+      : t(ui.callUsesOwn, { tiles });
+  }
+
+  const closeEnlarged = () => (enlarged = null);
 </script>
 
-<div class="table">
+{#snippet deadWall(captions = false)}
+  <DeadWall
+    indicators={view.doraIndicators}
+    replacementsTaken={view.replacementsTaken}
+    {captions}
+  />
+{/snippet}
+
+<div class="table" style:--tray-tiles={view.hand.length + ownMeldTiles + 2.5}>
   <div class="left">
-    <div class="status" role="group" aria-label={t(ui.doraIndicators)}>
-      <span>Dora</span>
-      {#each view.doraIndicators as indicator, index (index)}<Tile tile={indicator} />{/each}
-      {#if view.honba > 0}<span>Honba {view.honba}</span>{/if}
-      {#if view.deposits > 0}<span>{t(ui.deposits)} {view.deposits}</span>{/if}
+    <div class="wall-info">
+      <span class="heading"><TermPopover id="dead-wall" label={t(ui.deadWall)} /></span>
+      <div class="dead-wall">
+        {@render deadWall()}
+        <EnlargeButton name={t(ui.deadWall)} onclick={() => (enlarged = 'dead-wall')} />
+      </div>
+      <div class="status" role="group" aria-label="Dora">
+        <TermPopover id="dora" />
+        {#each doraTypes(view) as dora, index (index)}<Tile tile={dora} />{/each}
+        {#if view.honba > 0}<span>Honba {view.honba}</span>{/if}
+        {#if view.deposits > 0}<span>{t(ui.deposits)} {view.deposits}</span>{/if}
+      </div>
     </div>
-    {#if waits.length > 0 || view.furiten}
-      <p class="status">
-        {#if waits.length > 0}
-          {t(ui.waitingFor)}
-          {#each waits as { type, left } (type)}
-            <span><Tile tile={type} /> × {left}</span>
-          {/each}
-        {/if}
-        {#if view.furiten}<TermPopover id="furiten" />{/if}
-      </p>
-    {/if}
-    <div class="note">
-      {#if message}{@render message()}{:else if advice}<AdviceLine {advice} {view} />{/if}
-    </div>
-  </div>
-
-  <div class="board"><Board {view} announcement={game.announcement} /></div>
-
-  <div class="right">
-    <div class="menu">{@render menu?.()}</div>
-    <div class="actions">
-      {#if canRiichi && isOwnTurn}
-        <button
-          type="button"
-          class="button"
-          class:primary={declares}
-          aria-pressed={declares}
-          onclick={() => (declares = !declares)}
-        >
-          Riichi
-        </button>
-      {/if}
-      {#each options as { label, tiles, action, isWin }, index (index)}
-        <button type="button" class="button" class:primary={isWin} onclick={() => perform(action)}>
-          {label}
-          {#if tiles.length > 0}
-            <span class="uses">
-              {#each tiles as tile, position (position)}<Tile {tile} />{/each}
-            </span>
-          {/if}
-        </button>
-      {/each}
-      {#if game.mustAct && !advice && !message && !own.riichi}
-        <button type="button" class="button quiet" onclick={() => (hint = advise(view))}>
-          {t(ui.hint)}
-        </button>
+    <div class="notes">
+      <WaitsPanel {view} {selectedId} isDeclaringRiichi={declares} />
+      {#if message}
+        {@render message()}
+      {:else if advice && coach && !isHintOpen}
+        <AdviceLine {advice} {view} bind:moreButton onmore={() => openHint(true)} />
       {/if}
     </div>
   </div>
+
+  <div class="board">
+    <Board {view} announcement={game.announcement} onenlarge={(seat) => (enlarged = seat)} />
+  </div>
+
+  <div class="right">{@render menu?.()}</div>
 
   <div class="own">
-    <PlayableHand
-      label={t(ui.yourHand)}
-      tiles={view.hand}
-      drawnId={view.drawnId}
-      bind:selectedId
-      allowed={isAllowed}
-      highlightedId={suggestedId ?? advisedId}
-      disabled={!isOwnTurn || forcedAction(view) !== undefined}
-      ondiscard={discard}
-    />
-    <div class="melds">
-      {#each { length: own.kita } as _, index (index)}<Tile tile="4z" />{/each}
-      {#each own.melds as meld, index (index)}
-        <OpenMeld {meld} owner={view.seat} players={view.playerCount} />
-      {/each}
+    <div class="tray">
+      <div class="above">
+        {#if advice && isHintOpen}
+          <HintPanel {advice} {view} {selectedId} bind:showsAnswer onclose={dismissHint} />
+        {/if}
+        <div class="actions">
+          {#if canRiichi && isOwnTurn}
+            <button
+              type="button"
+              class="button"
+              class:primary={declares}
+              aria-pressed={declares}
+              onclick={() => (declares = !declares)}
+            >
+              Riichi
+            </button>
+          {/if}
+          {#each options as option, index (index)}
+            <button
+              type="button"
+              class="button"
+              class:primary={option.isWin}
+              onclick={() => perform(option.action)}
+              onpointerenter={() => (focusedOption = option)}
+              onpointerleave={() => (focusedOption = null)}
+              onfocus={() => (focusedOption = option)}
+              onblur={() => (focusedOption = null)}
+            >
+              {option.label}
+              {#if option.meld}
+                <span class="visually-hidden">{describeUse(option)}</span>
+                <span class="uses" aria-hidden="true">
+                  <OpenMeld
+                    meld={option.meld}
+                    owner={view.seat}
+                    players={view.playerCount}
+                    isOffer={!isOwnTurn}
+                  />
+                </span>
+              {/if}
+            </button>
+          {/each}
+          {#if canBeAdvised && !advice}
+            <button
+              type="button"
+              class="button quiet"
+              bind:this={hintButton}
+              onclick={() => openHint(false)}
+            >
+              {t(ui.hint)}
+            </button>
+          {/if}
+        </div>
+      </div>
+      <PlayableHand
+        label={t(ui.yourHand)}
+        tiles={view.hand}
+        drawnId={view.drawnId}
+        bind:selectedId
+        allowed={isAllowed}
+        {highlightedIds}
+        disabled={!isOwnTurn || forcedAction(view) !== undefined}
+        ondiscard={discard}
+      />
+      <div class="melds">
+        {#each { length: own.kita } as _, index (index)}<Tile tile="4z" />{/each}
+        {#each own.melds as meld, index (index)}
+          <OpenMeld {meld} owner={view.seat} players={view.playerCount} />
+        {/each}
+      </div>
     </div>
   </div>
+
+  {#if game.shownWins}
+    <WinShow
+      wins={game.shownWins}
+      viewer={game.viewer}
+      players={view.playerCount}
+      onfinish={() => game.endShow()}
+    />
+  {:else if enlarged === 'dead-wall'}
+    <CloseUp label={t(ui.deadWall)} onclose={closeEnlarged}>{@render deadWall(true)}</CloseUp>
+  {:else if enlarged !== null}
+    <SeatCloseUp {view} seat={enlarged} onclose={closeEnlarged} />
+  {/if}
 </div>
 
 <style>
   .table {
-    --hand-tile: min(calc(100cqw / 16.5), 14.5cqh, 4.4rem);
+    --hand-tile: min(calc(100cqw / max(16.5, var(--tray-tiles))), 14.5cqh, 4.4rem);
     --hand-height: calc(var(--hand-tile) * 1.36 + 1.2rem);
     --side: 10.5rem;
     /* The lowest strip of the board is free, so the hand may cover it. */
@@ -165,6 +269,7 @@
       calc((100cqh - var(--hand-height)) / (1 - var(--covered))),
       calc(100cqw - 2 * var(--side))
     );
+    position: relative;
     display: grid;
     grid-template: 'left board right' 1fr 'own own own' var(--hand-height) / 1fr auto 1fr;
     width: 100cqw;
@@ -176,21 +281,55 @@
 
   .left,
   .right {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     min-width: 0;
     min-height: 0;
-    padding-block: 0.5rem;
+    padding-block: 0.4rem;
   }
 
+  /* Where there is little room, the notes lie over the dead wall instead of pushing it away. */
   .left {
     grid-area: left;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .wall-info,
+  .notes {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+  }
+
+  .wall-info {
+    align-self: start;
+  }
+
+  .notes {
+    z-index: 1;
+    align-self: end;
+    max-height: 100%;
+    overflow: auto;
   }
 
   .right {
     grid-area: right;
-    align-items: flex-end;
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    align-self: start;
+    justify-content: flex-end;
+  }
+
+  .heading {
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+
+  .dead-wall {
+    --tile-width: min(var(--hand-tile), calc((100cqw - var(--board)) / 2 / 7.4));
+    position: relative;
   }
 
   .board {
@@ -200,7 +339,6 @@
   }
 
   .status {
-    --tile-width: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem 0.5rem;
@@ -209,51 +347,60 @@
     font-size: 0.85rem;
   }
 
-  .note {
-    --tile-width: 1.4rem;
-    margin-top: auto;
-    overflow: auto;
+  .above {
+    position: absolute;
+    inset: auto 0 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: calc(100cqh - var(--hand-height));
+    pointer-events: none;
   }
 
-  .menu {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
+  .above > :global(*) {
+    pointer-events: auto;
   }
 
   .actions {
-    z-index: 1;
     display: flex;
+    flex: none;
     flex-wrap: wrap-reverse;
+    align-self: flex-end;
     gap: 0.5rem;
+    align-items: flex-end;
     justify-content: flex-end;
-    margin-top: auto;
+    width: max-content;
+    max-width: 100%;
   }
 
   .actions .button {
-    display: inline-flex;
-    gap: 0.5rem;
-    align-items: center;
+    gap: 0.2rem;
     padding: 0.4rem 1rem;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
   }
 
   .uses {
-    --tile-width: 1.35rem;
     display: inline-flex;
   }
 
   .own {
-    z-index: 1;
+    z-index: 2;
     grid-area: own;
     display: flex;
-    gap: calc(var(--hand-tile) * 0.4);
     align-items: flex-end;
     justify-content: center;
     padding-bottom: 0.3rem;
   }
 
+  .tray {
+    position: relative;
+    display: flex;
+    gap: calc(var(--hand-tile) * 0.4);
+    align-items: flex-end;
+    max-width: 100%;
+  }
+
   .melds {
-    --tile-width: calc(var(--hand-tile) * 0.78);
     display: flex;
     gap: 0.4rem;
     align-items: flex-end;

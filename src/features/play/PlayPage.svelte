@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { BotLevel } from '../../ai/bots';
   import { t } from '../../app/language.svelte';
-  import { route } from '../../app/router.svelte';
+  import { goTo, route } from '../../app/router.svelte';
   import { ui } from '../../content/ui';
   import { rulesFor, type MatchLength } from '../../engine/rules';
   import Choice from '../../ui/Choice.svelte';
@@ -19,7 +19,14 @@
 
 {#if isPlaying}
   <h1 class="visually-hidden">{t(ui.play)}</h1>
-  <Match {rules} {level} bind:coach finishLabel={ui.newGame} onleave={stop} onfinish={stop} />
+  <Match
+    {rules}
+    {level}
+    bind:coach
+    finishLabel={ui.returnToMenu}
+    onleave={stop}
+    onfinish={() => goTo()}
+  />
 {:else}
   <h1>{t(ui.play)}</h1>
   <div class="setup">

@@ -7,15 +7,15 @@
   import { ui } from '../../content/ui';
   import { createRng } from '../../engine/rng';
   import type { Card } from './card';
-  import { CARDS_PER_ROUND, type Drill } from './drills';
+  import type { Drill } from './drills';
   import DrillCard from './DrillCard.svelte';
 
   let { drill }: { drill: Drill } = $props();
 
   function dealCards(): Card[] {
     const rng = createRng(randomSeed());
-    return Array.from({ length: CARDS_PER_ROUND }, (_, index) =>
-      drill.makeCard(rng, index >= CARDS_PER_ROUND / 2),
+    return Array.from({ length: drill.cards }, (_, index) =>
+      drill.makeCard(rng, index >= drill.cards / 2),
     );
   }
 
@@ -25,7 +25,7 @@
   let score = $state(0);
 
   const card = $derived(cards[position]);
-  const isRepeat = $derived(position >= CARDS_PER_ROUND);
+  const isRepeat = $derived(position >= drill.cards);
 
   function next(isRight: boolean) {
     if (!isRight) cards = [...cards, card!];
@@ -51,7 +51,7 @@
 {:else}
   <section>
     <p role="status">
-      <strong>{t(ui.drillResult, { score, total: CARDS_PER_ROUND })}</strong>
+      <strong>{t(ui.drillResult, { score, total: drill.cards })}</strong>
     </p>
     <button class="button primary" type="button" onclick={restart}>{t(ui.nextRound)}</button>
     <a class="button" href={linkTo('drills')}>{t(ui.allDrills)}</a>

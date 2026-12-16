@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/dom';
+import { screen, waitFor, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -85,6 +85,35 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   expect(screen.queryByText('Chi')).not.toBeInTheDocument();
 }, 15_000);
 
+/** The sentence above the hand that tells what just happened, tiles included. */
+const story = () => screen.getByRole('status', { name: 'What just happened' });
+
+const tilesIn = (element: HTMLElement) =>
+  within(element)
+    .getAllByRole('img')
+    .map((tile) => tile.getAttribute('aria-label'));
+
+it('shows every discard and the draw that follows it', async () => {
+  await openApp('#/learn/standard/riichi');
+  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press('Continue');
+  expect(story()).toHaveTextContent(/You drew.*Now discard one/);
+
+  await press('Riichi');
+  const hand = () => screen.getByRole('list', { name: 'Your hand' });
+  const ninePin = () => within(hand()).getByRole('button', { name: '9 Pin' });
+  await userEvent.click(ninePin());
+  await userEvent.click(ninePin());
+  expect(story()).toHaveTextContent(/You discarded.*Now you draw a new one/);
+  expect(tilesIn(story())).toEqual(['9 Pin']);
+  expect(within(hand()).getAllByRole('button')).toHaveLength(13);
+
+  await waitFor(() => expect(story()).toHaveTextContent(/Exactly what was missing/), {
+    timeout: 3000,
+  });
+  expect(tilesIn(story())).toEqual([expect.stringMatching(/^[25] Sou$/)]);
+  expect(within(hand()).getAllByRole('button')).toHaveLength(14);
+}, 15_000);
+
 it('refuses a wrong move at the table and goes on after the right one', async () => {
   await openApp('#/learn/standard/ron-tsumo');
   await press('Continue');
@@ -102,6 +131,7 @@ it('refuses a wrong move at the table and goes on after the right one', async ()
 
   await twice('East');
   await userEvent.click(await screen.findByRole('button', { name: 'Ron' }, { timeout: 8000 }));
+  await press('Skip');
   expect(screen.getByRole('heading', { name: 'You: Ron on Across' })).toBeVisible();
   await press('Continue');
   expect(screen.getByText('You win by Ron. Who pays?')).toBeVisible();

@@ -258,8 +258,8 @@ interface YakuStep { term: Term; han: number; caption: Text;
 | Haitei, Houtei, Rinshan, Chankan, Tenhou, Chiihou | winning tile with its badge | – |
 | Dora, Ura, Kan Dora, Red, Kita | indicator → matching tile, marked "han, not a yaku" | – |
 
-3. `src/ui/WinBreakdown.svelte`: the hand splits into its 4 groups and pair, then each yaku plays as
-   one step with Back, Next and Replay. After that come fu chips on the groups that earned them, and
+3. `src/ui/WinBreakdown.svelte`: the hand splits into its 4 groups and pair, with the dora and ura dora
+   indicators below it. All yaku stand in a list; each one plays as a step with Back, Next and Replay. After that come fu chips on the groups that earned them, and
    finally `han + fu → points` with the matching score-table cell lit. Reduced motion shows the same
    steps without movement. Crossing out uses both a line and a dimmed tile.
 
@@ -350,17 +350,19 @@ result; title matches rank above text matches; every yaku example scores as its 
    a learner can switch at any point. Lessons are suggested in order but never locked.
 2. Screen types, one component each in `src/features/learn/screens/`:
    `say`, `pick` (3 options + explanation), `build` (tap tiles into a set), `blocks` (split a hand
-   into 5 blocks), `solo`, `table` (Phase 8), `compare` (Phase 8).
+   into 5 blocks and finish the one that lacks a tile), `solo`, `table` (Phase 8), `compare` (Phase 8).
 3. `src/engine/solo.ts`: one player, draw and discard only, no opponents and no calls. Hand sizes
    5, 8, 11 or 14. Draws are either scripted or *assisted*: every second draw is taken from the tiles
-   that improve the current hand, so **any** sensible play ends in a win. A discard that breaks a
-   finished set shows why and can be taken back.
+   that improve the current hand, so **any** sensible play ends in a win. The screen shows discard and
+   draw as two separate steps and names the tile that completed the hand.
+   `src/engine/arrangement.ts` judges how a hand is split: `BlockExercise.svelte` praises a real block that
+   strands other tiles and asks for a better split.
 4. `src/tracks/standard/`:
 
 | Stage | Lessons |
 |---|---|
 | A. One suit, alone | 1 Meet Pin · 2 Sequences · 3 Triplets · 4 The pair · 5 Mini hands (5 → 8 → 11 tiles) · 6 Five blocks: 4 sets + 1 pair, drop the sixth block · 7 First full win |
-| B. All tiles, alone | 8 Sou and Man · 9 Reading tiles without marks · 10 Simples and terminals · 11 Winds and dragons · 12 Tenpai and good or bad waits |
+| B. All tiles, alone | 8 Sou and Man · 9 Reading tiles without marks · 10 Simples and terminals · 11 Winds and dragons · 12 Tenpai: find the blocks and what is missing, good or bad waits |
 | C. Why a hand counts, alone | 13 No yaku, no win · 14 Tanyao · 15 Yakuhai · 16 Riichi and the closed hand · 17 Menzen Tsumo and Pinfu |
 
 Chi and Pon are neither shown nor mentioned as buttons before stage E.
@@ -415,12 +417,15 @@ Yakuman; a wrong recipe explains itself and consumes nothing.
    - **Beginner:** improves the hand, picks a second-best discard one time in five, rarely calls.
    - **Normal:** most useful tiles, calls only with a clear yaku, riichi when tenpai.
    - **Strong:** Normal, plus folding or pushing by hand value, distance and danger.
-3. `src/ai/coach.ts`: `advise(view): { action, reason: Text }`, one short sentence. Off by default in
-   free play, on in guided games.
+3. `src/ai/coach.ts`: `advise(view)` gives the move, one short reason, the blocks of the hand, the tiles
+   that help next, and a question that leads to the move. A hint asks that question first and names the
+   move on request. The coach, which names every move, is off by default.
 4. Bots and coach run on the main thread, because a decision takes a few milliseconds. The screen adds
    a short natural delay.
-5. `src/features/play/`: setup (length, bot level, coach), table, hand end with `WinBreakdown`, match
-   result. Tap to select, tap again to discard, full keyboard play. The table
+5. `src/features/play/`: setup (length, bot level, coach), table, win show (call, yaku one by one, total),
+   hand end with `WinBreakdown`, match result. The table shows the whole dead wall, what the hand waits for
+   with the copies left, and for each call the finished meld and the own tiles it uses. Buttons and hints
+   sit right above the own hand. Tap to select, tap again to discard, full keyboard play. The table
    fills the screen in landscape, with the hand along the bottom edge. A phone held upright shows it turned
    by 90 degrees.
    Animate only `transform` and `opacity`.
@@ -449,7 +454,7 @@ lesson 26 ends with a refused win and the reason; both languages are complete.
 
 ## Phase 9: Drills
 
-1. `src/features/drills/`: 10 cards per round, 3 answers each, explanation after **every** answer,
+1. `src/features/drills/`: 10 cards per round (Finding Blocks: 5), 3 answers each, explanation after **every** answer,
    right or wrong. Wrong cards return at the end of the round. No lives, no timers. Best score and
    mastery per drill are saved.
 2. Question makers in `src/features/drills/makers/`, each `(rng, difficulty) => Card` with
@@ -458,8 +463,9 @@ lesson 26 ends with a refused win and the reason; both languages are complete.
 | Drill | Question | Wrong answers come from |
 |---|---|---|
 | Learning Tiles | Name this tile | Neighbouring numbers, same number in another suit |
-| Reading Without Marks | Same, marks forced off, explanation shows the memory hook | Look-alikes: 6/8 Man, 6/7/8 Sou, 7/8 Pin |
-| Forming Winning Hands | Which tile completes it? Is it tenpai? What to discard? | Near-miss tiles, worse discards |
+| Reading Without Marks | Man, winds and dragons, marks forced off, explanation shows the memory hook | Neighbouring Man, other honors |
+| Finding Blocks | Sort a full hand into blocks, then finish it | No answers to pick; counts as right unless the solution was shown |
+| Forming Winning Hands | Full hands only. Which tile completes it? How many are missing? What to discard? | Near-miss tiles, worse discards |
 | Learning Yaku | Which yaku is this? Which still works when open? | Similar yaku |
 | Counting Han | How many han? | Forgot a dora, used the open value |
 | Counting Fu | How much fu? | Unrounded, missing wait or ron fu |

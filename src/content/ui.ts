@@ -1,3 +1,4 @@
+import type { ShapeKind } from '../engine/arrangement';
 import type { Level, Text } from './types';
 
 export const ui = {
@@ -59,6 +60,8 @@ export const ui = {
   next: { en: 'Next', de: 'Weiter' },
   replay: { en: 'Replay', de: 'Nochmal' },
   winBreakdown: { en: 'Why this hand won', de: 'Darum hat diese Hand gewonnen' },
+  win: { en: 'Win', de: 'Sieg' },
+  skip: { en: 'Skip', de: 'Überspringen' },
   winSteps: { en: 'What counted', de: 'Was gezählt hat' },
   winningHand: { en: 'Winning hand', de: 'Gewinnhand' },
   winningTile: { en: 'Winning tile', de: 'Gewinnstein' },
@@ -131,10 +134,51 @@ export const ui = {
     en: 'Four groups and one pair. Done!',
     de: 'Vier Gruppen und ein Paar. Geschafft!',
   },
-  blocksBlocked: {
-    en: 'The rest no longer fits. Tap a block to take it apart.',
-    de: 'Der Rest geht so nicht auf. Tippe einen Block an, um ihn aufzulösen.',
+  allBlocks: { en: 'That is all', de: 'Das ist alles' },
+  nudgeEdge: {
+    en: '{block} is a real block, well spotted! But that leaves {alone} alone. Try starting from an edge.',
+    de: '{block} ist ein echter Block, gut gesehen! Aber dann passt zu {alone} nichts mehr. Fang mal am Rand an.',
   },
+  nudgeOther: {
+    en: '{block} works. Another split brings you closer to the win.',
+    de: '{block} geht. Eine andere Aufteilung bringt dich näher an den Sieg.',
+  },
+  usedUp: {
+    en: '{block} needs {tiles}, but you already hold all four. Try another split.',
+    de: '{block} braucht {tiles}, aber alle vier hast du schon. Versuch eine andere Aufteilung.',
+  },
+  needsPair: {
+    en: 'Good blocks! But a full hand also needs a pair. Can you find one?',
+    de: 'Gute Blöcke! Aber eine ganze Hand braucht auch ein Paar. Findest du eins?',
+  },
+  needsBlock: {
+    en: 'Good blocks! But {alone} stand alone, and you need one more block. Can you start it?',
+    de: 'Gute Blöcke! Aber {alone} stehen allein, und dir fehlt noch ein Block. Findest du einen Anfang dafür?',
+  },
+  looseFit: {
+    en: 'Good so far! {tiles} still fit together.',
+    de: 'Bis hierhin gut! {tiles} passen noch zusammen.',
+  },
+  goodSplit: {
+    en: 'That works! {best} would give you even more chances: {n} tiles instead of {m}.',
+    de: 'Das geht! Mit {best} hättest du noch mehr Chancen: {n} Steine statt {m}.',
+  },
+  bestSplit: {
+    en: 'Clean split. Nothing is wasted.',
+    de: 'Saubere Aufteilung. Nichts ist verschwendet.',
+  },
+  lookAgain: { en: 'Look again', de: 'Noch mal schauen' },
+  showMe: { en: 'Show me', de: 'Zeig es mir' },
+  finishBlocks: {
+    en: 'Which tile finishes this block?',
+    de: 'Welcher Stein macht diesen Block fertig?',
+  },
+  takes: { en: '{block} takes {tiles}.', de: '{block} nimmt {tiles}.' },
+  doesNotFit: {
+    en: '{tile} does not finish {block}. Try again.',
+    de: '{tile} macht {block} nicht fertig. Versuch es noch einmal.',
+  },
+  looseGoes: { en: '{tiles} can go.', de: '{tiles} kann weg.' },
   discards: { en: 'Discards', de: 'Discards' },
   handComplete: { en: 'Your hand is complete!', de: 'Deine Hand ist fertig!' },
   oneTileAway: { en: 'One tile is missing.', de: 'Ein Stein fehlt.' },
@@ -162,8 +206,29 @@ export const ui = {
   takeBack: { en: 'Keep it', de: 'Behalten' },
   discardAnyway: { en: 'Discard anyway', de: 'Trotzdem abwerfen' },
   tapToSelect: { en: 'Tap a tile to select it.', de: 'Tippe einen Stein an, um ihn auszuwählen.' },
-  tapAgain: { en: 'Tap again to discard it.', de: 'Tippe noch einmal, um ihn abzuwerfen.' },
+  tapAgain: {
+    en: 'Tap again to discard it. Then you draw a new one.',
+    de: 'Tippe noch einmal, um ihn abzuwerfen. Dann ziehst du einen neuen.',
+  },
+  soloStory: { en: 'What just happened', de: 'Was gerade passiert ist' },
+  soloDrew: {
+    en: 'You drew {tile}. Now discard one.',
+    de: 'Du hast {tile} gezogen. Wirf jetzt einen Stein ab.',
+  },
+  soloDrawing: {
+    en: 'You discarded {tile}. Now you draw a new one.',
+    de: 'Du hast {tile} abgeworfen. Jetzt ziehst du einen neuen.',
+  },
+  soloWon: {
+    en: 'You drew {tile}. Exactly what was missing!',
+    de: 'Du hast {tile} gezogen. Genau der hat gefehlt!',
+  },
+  drawn: { en: 'Drawn', de: 'Gezogen' },
   hint: { en: 'Hint', de: 'Tipp' },
+  yourBlocks: { en: 'Your blocks', de: 'Deine Blöcke' },
+  showMove: { en: 'Show the move', de: 'Zeig den Zug' },
+  helpsNext: { en: 'These help you next', de: 'Das hilft dir als Nächstes' },
+  more: { en: 'More', de: 'Mehr' },
   continue: { en: 'Continue', de: 'Weiter' },
   continueWith: { en: 'Continue with', de: 'Weiter mit' },
   lessonProgress: { en: 'Progress', de: 'Fortschritt' },
@@ -174,9 +239,23 @@ export const ui = {
   known: { en: 'known', de: 'bekannt' },
   tilesLeft: { en: '{n} left', de: 'noch {n}' },
   discardsOf: { en: 'Discards: {name}', de: 'Discards: {name}' },
-  doraIndicators: { en: 'Dora indicator', de: 'Dora Indicator' },
+  doraIndicators: { en: 'Dora indicators', de: 'Dora Indicators' },
+  deadWall: { en: 'Dead wall', de: 'Dead Wall' },
+  replacementTiles: { en: 'Replacement tiles', de: 'Ersatzsteine' },
+  uraDora: { en: 'Ura dora', de: 'Ura Dora' },
+  enlarge: { en: 'Show larger: {name}', de: 'Größer zeigen: {name}' },
   deposits: { en: 'Deposits', de: 'Deposits' },
-  waitingFor: { en: 'You need', de: 'Du brauchst' },
+  waitingFor: { en: 'You wait for', de: 'Du wartest auf' },
+  waitsAfterDiscard: { en: 'Then you wait for', de: 'Dann wartest du auf' },
+  riichiPick: {
+    en: 'Tap a bright tile to see what you would wait for.',
+    de: 'Tippe einen hellen Stein an, um zu sehen, worauf du warten würdest.',
+  },
+  callUses: {
+    en: 'with your {tiles}, taking {tile}',
+    de: 'mit {tiles} von dir, dazu {tile}',
+  },
+  callUsesOwn: { en: 'with your {tiles}', de: 'mit {tiles} von dir' },
   coach: { en: 'Coach', de: 'Coach' },
   coachHint: { en: 'Coach explains every move', de: 'Coach erklärt jeden Zug' },
   ronOn: { en: 'Ron on {name}', de: 'Ron gegen {name}' },
@@ -202,7 +281,7 @@ export const ui = {
   botStrong: { en: 'Strong', de: 'Stark' },
   startGame: { en: 'Start', de: 'Starten' },
   nextHand: { en: 'Next hand', de: 'Nächste Hand' },
-  newGame: { en: 'New game', de: 'Neue Partie' },
+  returnToMenu: { en: 'Return to menu', de: 'Zurück zum Menü' },
   leaveGame: { en: 'Leave game', de: 'Partie verlassen' },
   toTheTable: { en: 'To the table', de: 'An den Tisch' },
   instruction: { en: 'What to do', de: 'Was zu tun ist' },
@@ -275,4 +354,13 @@ export const levelNames: Record<Level, Text> = {
   useful: { en: 'Useful', de: 'Nützlich' },
   advanced: { en: 'Advanced', de: 'Fortgeschritten' },
   niche: { en: 'Rarely needed', de: 'Selten nötig' },
+};
+
+export const kindNames: Record<ShapeKind, Text> = {
+  sequence: { en: 'Sequence', de: 'Sequence' },
+  triplet: { en: 'Triplet', de: 'Triplet' },
+  pair: { en: 'Pair', de: 'Paar' },
+  'two-sided': { en: 'Two-sided', de: 'Beidseitig' },
+  middle: { en: 'Middle', de: 'Mitte' },
+  edge: { en: 'Edge', de: 'Rand' },
 };

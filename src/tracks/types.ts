@@ -73,6 +73,7 @@ export interface BuildScreen {
 export interface BlocksScreen {
   type: 'blocks';
   text: Text;
+  /** A hand with exactly one pair that lacks at most one tile. */
   tiles: string;
 }
 

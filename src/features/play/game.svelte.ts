@@ -1,6 +1,6 @@
 import { applyAction, seatsToAct, startMatch, startNextHand } from '../../engine/match';
 import type { Rules } from '../../engine/rules';
-import type { Action, GameEvent, MatchState, Seat, Step } from '../../engine/state';
+import type { Action, GameEvent, MatchState, Seat, Step, Win } from '../../engine/state';
 import { forcedAction, viewFor, type PlayerView } from '../../engine/view';
 import type { WallScript } from '../../engine/wall';
 
@@ -40,6 +40,11 @@ function announcementIn(events: GameEvent[]): Announcement | undefined {
   return undefined;
 }
 
+function winsIn(events: GameEvent[]): Win[] | null {
+  const outcome = events.find((event) => event.type === 'hand-end')?.end.outcome;
+  return outcome?.type === 'win' ? outcome.wins : null;
+}
+
 /** Runs a match: plays the other seats and waits for the person. */
 export class Game {
   readonly viewer: Seat;
@@ -47,6 +52,8 @@ export class Game {
   announcement = $state.raw<Announcement | null>(null);
   view = $derived.by(() => viewFor(this.state, this.viewer));
   mustAct = $derived.by(() => seatsToAct(this.state).includes(this.viewer));
+  /** The wins that still have to be shown before the result. */
+  shownWins = $state.raw<Win[] | null>(null);
   /** Choices the person made so far, without moves the rules forced. */
   decisions = $state(0);
 
@@ -69,6 +76,10 @@ export class Game {
     this.#enter(startNextHand(this.state));
   }
 
+  endShow(): void {
+    this.shownWins = null;
+  }
+
   stop(): void {
     clearTimeout(this.#turnTimer);
     clearTimeout(this.#announcementTimer);
@@ -78,6 +89,7 @@ export class Game {
     clearTimeout(this.#turnTimer);
     this.state = state;
     this.#announce(events);
+    this.shownWins = winsIn(events);
     this.#options.onevents?.(events);
     this.#scheduleNext();
   }

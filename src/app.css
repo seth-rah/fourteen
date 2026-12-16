@@ -1,3 +1,10 @@
+/* Registered, so it keeps the length it had where it was set, even inside other containers. */
+@property --hand-tile {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 48px;
+}
+
 :root {
   --accent: #e9a93a;
   --on-accent: #241a05;

@@ -88,7 +88,7 @@
 <style>
   .sides {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     width: 100%;
     max-width: 52rem;
@@ -96,7 +96,6 @@
 
   section {
     min-width: 0;
-    --tile-width: clamp(1.15rem, calc((min(100vw, 26rem) - 5rem) / 17), 1.6rem);
     padding: 0.8rem 1rem;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
@@ -110,9 +109,9 @@
 
   .tiles {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     align-items: flex-end;
-    min-height: calc(1.6rem * 1.4);
   }
 
   ul {

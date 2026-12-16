@@ -7,18 +7,13 @@ import {
   mapOptions,
   sameInBoth,
   withWrongAnswers,
-  type Card,
+  type QuestionCard,
   type CardMaker,
 } from '../card';
 
 const LOOK_ALIKES: TileType[][] = [
   ['4m', '6m', '8m'],
   ['7m', '9m', '8m'],
-  ['6p', '7p', '8p'],
-  ['7p', '8p', '9p'],
-  ['2s', '3s', '4s'],
-  ['6s', '7s', '8s'],
-  ['7s', '8s', '9s'],
   ['1z', '2z', '3z'],
   ['2z', '4z', '3z'],
   ['5z', '6z', '7z'],
@@ -26,6 +21,10 @@ const LOOK_ALIKES: TileType[][] = [
 
 const numbers = TILE_TYPES.filter((type) => !isHonor(type));
 const honors = TILE_TYPES.filter(isHonor);
+
+/** Pin and Sou can be counted, so only these need to be learned by heart. */
+const mustBeRead = (tile: TileType): boolean => isHonor(tile) || suitOf(tile) === 'm';
+const READING_TYPES = TILE_TYPES.filter(mustBeRead);
 
 /** Tiles that share the suit and nearly the number, or the number in another suit. */
 const relatives = (tile: TileType): TileType[] =>
@@ -37,7 +36,7 @@ const relatives = (tile: TileType): TileType[] =>
           : rankOf(other) === rankOf(tile),
       );
 
-function tileCard(tile: TileType, wrong: TileType[]): Card {
+function tileCard(tile: TileType, wrong: TileType[]): QuestionCard {
   const answers = withWrongAnswers(tile, wrong);
   if (!answers) throw new Error(`No wrong answers for ${tile}`);
   return {
@@ -62,7 +61,8 @@ const lookAlikesOf = (rng: Rng, tile: TileType): TileType[] =>
   ).flat();
 
 export const makeReadingCard: CardMaker = (rng, isHard) => {
-  const tile = pick(rng, isHard ? [...new Set(LOOK_ALIKES.flat())] : TILE_TYPES);
-  const wrong = [...(isHard ? lookAlikesOf(rng, tile) : []), ...shuffle(rng, relatives(tile))];
+  const tile = pick(rng, isHard ? [...new Set(LOOK_ALIKES.flat())] : READING_TYPES);
+  const similar = shuffle(rng, relatives(tile).filter(mustBeRead));
+  const wrong = [...(isHard ? lookAlikesOf(rng, tile) : []), ...similar];
   return { ...tileCard(tile, wrong), marks: false };
 };

@@ -3,36 +3,29 @@
   import type { Advice } from '../../ai/coach';
   import type { Text } from '../../content/types';
   import { ui } from '../../content/ui';
-  import type { Action } from '../../engine/state';
-  import { codeOf } from '../../engine/tiles';
   import type { PlayerView } from '../../engine/view';
   import RichText from '../../ui/RichText.svelte';
+  import { moveName } from './actionOptions';
   import Note from './Note.svelte';
 
-  let { advice, view }: { advice: Advice; view: PlayerView } = $props();
-
-  const WORDS: Record<Exclude<Action['type'], 'discard'>, string> = {
-    tsumo: 'Tsumo',
-    ron: 'Ron',
-    kan: 'Kan',
-    pon: 'Pon',
-    chi: 'Chi',
-    kita: 'Kita',
-    kyuushu: 'Kyuushu Kyuuhai',
-    pass: 'Skip',
-  };
-
-  function nameOf(action: Action): string {
-    if (action.type !== 'discard') return WORDS[action.type];
-    const tile = view.hand.find(({ id }) => id === action.tileId);
-    const code = tile ? `{${codeOf(tile)}}` : '';
-    return action.riichi ? `Riichi ${code}` : `Discard ${code}`;
+  interface Props {
+    advice: Advice;
+    view: PlayerView;
+    /** The button that asks for more, to give it the focus. */
+    moreButton?: HTMLButtonElement;
+    onmore: () => void;
   }
 
+  let { advice, view, moreButton = $bindable(), onmore }: Props = $props();
+
+  const move = $derived(moveName(view, advice.action));
   const sentence = $derived<Text>({
-    en: `${nameOf(advice.action)}: ${advice.reason.en}`,
-    de: `${nameOf(advice.action)}: ${advice.reason.de}`,
+    en: `${move}: ${advice.reason.en}`,
+    de: `${move}: ${advice.reason.de}`,
   });
 </script>
 
-<Note label={t(ui.coach)}><p><RichText text={sentence} /></p></Note>
+<Note label={t(ui.coach)}>
+  <p><RichText text={sentence} /></p>
+  <button type="button" class="button" bind:this={moreButton} onclick={onmore}>{t(ui.more)}</button>
+</Note>

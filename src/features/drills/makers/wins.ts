@@ -13,7 +13,7 @@ import {
   sameInBoth,
   tryUntilFound,
   withWrongAnswers,
-  type Card,
+  type QuestionCard,
   type CardMaker,
 } from '../card';
 
@@ -25,7 +25,7 @@ interface Win {
 const MOST_COUNTED_HAN = 12;
 
 /** Random winning hands below Yakuman, made into a card as soon as one is suitable. */
-const fromRandomWin = (rng: Rng, toCard: (win: Win) => Card | null): Card =>
+const fromRandomWin = (rng: Rng, toCard: (win: Win) => QuestionCard | null): QuestionCard =>
   tryUntilFound(() => {
     const input = randomWin(rng, 4);
     const result = input && scoreWin(input);

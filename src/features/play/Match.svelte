@@ -41,16 +41,20 @@
 </script>
 
 <Stage>
-  {#if phase.type === 'handEnd' || phase.type === 'matchEnd'}
+  {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
     <HandEnd end={phase.end} state={game.state} viewer={game.viewer}>
       {#if phase.type === 'matchEnd'}
         <MatchResult standings={phase.standings} viewer={game.viewer} players={rules.players} />
-        <button type="button" class="button primary" onclick={onfinish}>{t(finishLabel)}</button>
-      {:else}
-        <button type="button" class="button primary" onclick={() => game.nextHand()}>
-          {t(ui.nextHand)}
-        </button>
       {/if}
+      {#snippet action()}
+        {#if phase.type === 'matchEnd'}
+          <button type="button" class="button primary" onclick={onfinish}>{t(finishLabel)}</button>
+        {:else}
+          <button type="button" class="button primary" onclick={() => game.nextHand()}>
+            {t(ui.nextHand)}
+          </button>
+        {/if}
+      {/snippet}
     </HandEnd>
   {:else}
     <Table {game} {coach}>
