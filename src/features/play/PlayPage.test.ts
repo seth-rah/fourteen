@@ -103,7 +103,7 @@ it('plays a whole match through to the final result', async () => {
 
   await press('Return to menu');
   expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
-}, 120_000);
+});
 
 it('plays a whole match of three with Kita and without Chi', async () => {
   let kitaCount = 0;
@@ -120,4 +120,4 @@ it('plays a whole match of three with Kita and without Chi', async () => {
   });
   expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
   expect(kitaCount).toBeGreaterThan(0);
-}, 120_000);
+});

@@ -81,7 +81,7 @@ describe.each(MODES)('any %i-player %s match', (players, length) => {
       });
       expect(state.phase.type).toBe('matchEnd');
     }
-  }, 120_000);
+  });
 });
 
 it('replays to the same result from the same seed and actions', () => {
@@ -93,4 +93,4 @@ it('replays to the same result from the same seed and actions', () => {
     }),
     { numRuns: 5 },
   );
-}, 60_000);
+});

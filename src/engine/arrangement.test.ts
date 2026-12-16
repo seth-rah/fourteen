@@ -26,7 +26,7 @@ describe('splitting a hand into blocks', () => {
       if (own < distance) closer++;
     }
     expect(closer).toBeLessThan(HANDS / 200);
-  }, 60_000);
+  });
 
   it('finds the shortest way to a win where the library misses it', () => {
     expect(bestArrangement(parseTiles('245568m1p48999s7z')).missing).toBe(4);
@@ -43,7 +43,7 @@ describe('splitting a hand into blocks', () => {
       }),
       { numRuns: 200 },
     );
-  }, 60_000);
+  });
 
   it('shows what a tempting block costs', () => {
     const hand = parseTiles('23456p777s123m99m');

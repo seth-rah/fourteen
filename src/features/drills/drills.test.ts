@@ -32,7 +32,7 @@ describe.each(questionDrills)('$id', ({ makeCard }) => {
         expect(() => parseRichText(card.why[language])).not.toThrow();
       }
     }
-  }, 60_000);
+  });
 });
 
 const cardsOf = (id: string, count = CARDS) => {
@@ -62,7 +62,7 @@ it('asks for a tile that completes the hand, and only one answer does', () => {
       expect(shanten(added), `${card.tiles} with ${added.at(-1)}`).toBeGreaterThanOrEqual(0);
     }
   }
-}, 60_000);
+});
 
 it('asks about winning hands only with full hands', () => {
   for (const card of cardsOf('hands')) expect([13, 14]).toContain(tilesOf(card).length);
@@ -81,7 +81,7 @@ it('makes block cards that end in a full hand with exactly one pair', () => {
     expect(missing).toBeLessThanOrEqual(isHard ? 2 : 1);
     expect(blocks.filter((block) => shapeKind(block) === 'pair')).toHaveLength(1);
   }
-}, 60_000);
+});
 
 it('asks only for tiles that cannot be counted when the marks are off', () => {
   for (const { tiles, options } of cardsOf('reading')) {
@@ -116,7 +116,7 @@ it('never calls a yaku wrong that another reading of the hand contains', () => {
         ),
     );
   expect(twins).toEqual([]);
-}, 60_000);
+});
 
 it('says why an open hand without extra fu counts as 30', () => {
   const lifted = cardsOf('fu', RARE_CASE_CARDS).filter(

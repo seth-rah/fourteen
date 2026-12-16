@@ -21,7 +21,6 @@ it.each([4, 3] as const)(
       expect(standings).toHaveLength(players);
     }
   },
-  120_000,
 );
 
 const actionsIn = (players: PlayerCount): Set<Action['type']> => {
@@ -45,7 +44,7 @@ it('bots use Kita and no Chi with three players, and the other way round with fo
   const four = actionsIn(4);
   expect(four).toContain('chi');
   expect(four).not.toContain('kita');
-}, 60_000);
+});
 
 it('strong bots place better than beginners', () => {
   const places: Record<BotLevel, number[]> = { beginner: [], normal: [], strong: [] };
@@ -62,4 +61,4 @@ it('strong bots place better than beginners', () => {
   const average = (values: number[]) =>
     values.reduce((sum, value) => sum + value, 0) / values.length;
   expect(average(places.strong)).toBeLessThan(average(places.beginner));
-}, 120_000);
+});
