@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/dom';
+import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,12 +74,16 @@ describe('permission to keep the progress', () => {
   const persist = vi.fn(async () => true);
   const notice = () => screen.queryByRole('region', { name: 'Keep your progress?' });
 
-  beforeEach(() => {
-    persist.mockClear();
+  const useBrowser = (userAgent: string) =>
     vi.stubGlobal('navigator', {
       ...window.navigator,
+      userAgent,
       storage: { persist, persisted: async () => false },
     });
+
+  beforeEach(() => {
+    persist.mockClear();
+    useBrowser('Mozilla/5.0 (Windows NT 10.0; rv:140.0) Gecko/20100101 Firefox/140.0');
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -95,8 +99,8 @@ describe('permission to keep the progress', () => {
   it('is explained before the browser asks', async () => {
     await finishDrill();
     await vi.waitFor(() => expect(notice()).toBeVisible());
-    expect(notice()).toHaveTextContent(/used only for that/);
-    expect(notice()).toHaveTextContent(/If you say no, everything still works/);
+    expect(notice()).toHaveTextContent(/lessons, scores and settings.*may delete/);
+    expect(notice()).toHaveTextContent(/If you say no, everything here still works/);
     expect(persist).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
@@ -117,11 +121,18 @@ describe('permission to keep the progress', () => {
     expect(persist).not.toHaveBeenCalled();
   });
 
+  it('needs no explanation in a browser that decides without asking the player', async () => {
+    useBrowser('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/140.0 Safari/537.36');
+    await finishDrill();
+    await vi.waitFor(() => expect(persist).toHaveBeenCalled());
+    expect(notice()).not.toBeInTheDocument();
+  });
+
   it('can still be given in the settings', async () => {
     await openApp('/#/settings');
     expect(await screen.findByText(/may delete this progress/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
-    expect(await screen.findByText(/Your browser keeps this progress/)).toBeVisible();
+    expect(await screen.findByText(/agreed to keep this progress/)).toBeVisible();
   });
 });
 
@@ -136,6 +147,42 @@ describe('credits', () => {
     await openApp('/#/drills');
     expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(creditsLink()).not.toBeInTheDocument();
+  });
+});
+
+describe('looking things up', () => {
+  const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }));
+  const lookUp = () => screen.queryByRole('dialog', { name: 'Look up' });
+
+  it('keeps the place in a lesson', async () => {
+    await openApp('/#/learn/standard/sequences');
+    await press('Continue');
+    const progress = screen.getByRole('progressbar').getAttribute('value');
+    await press(/^Look up/);
+    await userEvent.click(within(lookUp()!).getByRole('link', { name: /^Tenpai/ }));
+    expect(within(lookUp()!).getByRole('heading', { level: 1, name: /Tenpai/ })).toBeVisible();
+    await press('Back to the lesson');
+    await vi.waitFor(() => expect(lookUp()).not.toBeInTheDocument());
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', progress);
+    expect(progress).not.toBe('0');
+  });
+
+  it('keeps the question of a drill, also when the browser goes back', async () => {
+    await openApp('/#/drills/tiles');
+    const tile = () => screen.getAllByRole('img')[0]!.getAttribute('aria-label');
+    const asked = tile();
+    await press(/^Look up/);
+    expect(lookUp()).toBeVisible();
+    history.back();
+    await vi.waitFor(() => expect(lookUp()).not.toBeInTheDocument());
+    expect(tile()).toBe(asked);
+    expect(location.hash).toBe('#/drills/tiles');
+  });
+
+  it('leaves the list of drills as usual, because nothing is lost there', async () => {
+    await openApp('/#/drills');
+    expect(screen.queryByRole('button', { name: /^Look up/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Dictionary' })).toBeVisible();
   });
 });
 

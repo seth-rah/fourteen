@@ -13,6 +13,8 @@ export interface Drill {
   id: string;
   title: Text;
   hint: Text;
+  /** What the drill leaves out, shown during the whole round. */
+  note?: Text;
   /** Cards in one round. */
   cards: number;
   /** Whether the player picks the tiles to practise. */
@@ -43,8 +45,8 @@ export const drills: Drill[] = [
     id: 'blocks',
     title: { en: 'Finding blocks', de: 'Blöcke finden' },
     hint: {
-      en: 'Sort a full hand, then finish it.',
-      de: 'Sortiere eine ganze Hand und mach sie fertig.',
+      en: 'Sort a hand into 5 blocks, then finish what is incomplete.',
+      de: 'Sortiere eine Hand in 5 Blöcke und mach fertig, was unfertig ist.',
     },
     cards: 5,
     makeCard: makeBlockCard,
@@ -65,8 +67,15 @@ export const drills: Drill[] = [
   },
   {
     id: 'discards',
-    title: { en: 'Choosing a discard', de: 'Den Discard wählen' },
-    hint: { en: 'Which tile helps you least?', de: 'Welcher Stein hilft dir am wenigsten?' },
+    title: { en: 'Pure tile efficiency', de: 'Pure Tile Efficiency' },
+    hint: {
+      en: 'Find the discard that brings you closest to tenpai.',
+      de: 'Finde den Discard, der dich am nächsten an Tenpai bringt.',
+    },
+    note: {
+      en: 'This drill only counts how fast you reach [[tenpai]]. In a game, a better wait, more value or a safer tile can be the smarter discard.',
+      de: 'Hier zählt nur, wie schnell du [[tenpai]] erreichst. Im Spiel kann ein besserer Wait, mehr Wert oder ein sicherer Stein der klügere Discard sein.',
+    },
     cards: 10,
     makeCard: makeDiscardCard,
   },
@@ -94,7 +103,10 @@ export const drills: Drill[] = [
   {
     id: 'points',
     title: { en: 'Counting points', de: 'Punkte zählen' },
-    hint: { en: 'From han and fu to points.', de: 'Von Han und Fu zu Punkten.' },
+    hint: {
+      en: 'Count han and fu yourself, then work out the points.',
+      de: 'Zähl Han und Fu selbst und finde dann die Punkte.',
+    },
     cards: 10,
     makeCard: makeScoreCard,
   },

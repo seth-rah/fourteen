@@ -158,7 +158,6 @@
           {#if result.yakuman === 0}
             <ScoreTable
               compact
-              players={input.players}
               lit={{
                 han: result.han,
                 fu: result.fu,

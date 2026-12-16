@@ -1,4 +1,5 @@
-const parseHash = (hash: string): string[] =>
+/** The parts of an address made by `linkTo`. */
+export const parseHash = (hash: string): string[] =>
   hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
 
 let segments = $state(parseHash(location.hash));

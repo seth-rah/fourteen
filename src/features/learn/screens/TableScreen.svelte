@@ -16,6 +16,7 @@
   import { Game } from '../../play/game.svelte';
   import HandEnd from '../../play/HandEnd.svelte';
   import LeaveButton from '../../play/LeaveButton.svelte';
+  import LookUpButton from '../../reference/LookUpButton.svelte';
   import Note from '../../play/Note.svelte';
   import Stage from '../../play/Stage.svelte';
   import Table from '../../play/Table.svelte';
@@ -67,7 +68,7 @@
 <button type="button" class="button primary" onclick={start}>{t(ui.toTheTable)}</button>
 
 {#if game && phase}
-  <Stage>
+  <Stage {game}>
     {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
       <HandEnd end={phase.end} state={game.state} viewer={LEARNER}>
         {#if screen.ending}<p><RichText text={screen.ending} /></p>{/if}
@@ -75,7 +76,10 @@
       </HandEnd>
     {:else}
       <Table {game} {permits} onrefused={() => (wasRefused = true)} {suggestedId}>
-        {#snippet menu()}<LeaveButton onleave={leave} />{/snippet}
+        {#snippet menu()}
+          <LookUpButton />
+          <LeaveButton onleave={leave} />
+        {/snippet}
         {#snippet message()}
           <Note label={t(ui.instruction)}>
             {#if isOver && !game?.shownWins}

@@ -29,9 +29,9 @@ const enum Rank {
   None,
 }
 
-function titleRank(id: TermId, query: string): Rank {
-  const { jp = '', en, kanji = '' } = terms[id];
-  const names = [jp, en, kanji].map(normalize).filter(Boolean);
+function titleRank(id: TermId, query: string, language: Language): Rank {
+  const { jp = '', en, de = '', kanji = '' } = terms[id];
+  const names = [jp, en, kanji, language === 'de' ? de : ''].map(normalize).filter(Boolean);
   if (names.some((name) => name === query)) return Rank.ExactTitle;
   if (names.some((name) => name.startsWith(query))) return Rank.TitleStart;
   return names.some((name) => name.includes(query)) ? Rank.TitlePart : Rank.None;
@@ -48,7 +48,7 @@ function bodyRank(entry: DictionaryEntry, query: string, language: Language): Ra
 function bestMatch(entry: DictionaryEntry, query: string, language: Language) {
   const titles = [entry.id, ...(entry.topics ?? [])].map((title) => ({
     title,
-    rank: titleRank(title, query),
+    rank: titleRank(title, query, language),
   }));
   const best = titles.reduce((a, b) => (b.rank < a.rank ? b : a));
   if (best.rank !== Rank.None) return { entry, ...best };

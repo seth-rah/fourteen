@@ -21,7 +21,7 @@ The project folder is empty. This plan replaces the pasted guideline wherever th
 | Tracks | Standard mahjong tutorial + Minecraft track. More tracks will come, so a track is a self-contained folder |
 | Release | Nothing goes public until every phase is done |
 | 3-player | Playable, including Kita |
-| Languages | English is the default everywhere. German is a supported option for explanations **and** menus, using "du". Game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) and all terms never get a German version |
+| Languages | English is the default everywhere. German is a supported option for explanations **and** menus, using "du". Game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) and all terms stay untranslated inside texts. Every term except a yaku shows its German meaning in brackets |
 | Terms and yaku names | Always the Japanese name in the English alphabet plus the English name: "Tanyao (All Simples)". Japanese characters only ever appear next to that, as a small extra: "Tanyao 断幺九 (All Simples)" |
 | Tile marks | Number or letter only, **top right** of the tile, can be switched off. Winds `E S W N`, dragons `Wh Gr Rd` |
 | Reading tiles unaided | Own dictionary entry and own drill, with a memory hook per tile |
@@ -117,6 +117,9 @@ interface WinResult { reading: HandInterpretation; han: number; fu: number; limi
 `RichText` renders two inline markers inside any `Text`: `{123p}` draws tiles, `[[furiten]]` links a
 term and opens its dictionary entry in a popover. That is what makes the dictionary reachable
 everywhere, along with a fixed dictionary button in the header.
+
+In a game, a lesson and a drill, a "Look up" button opens Dictionary, Yaku & Han and Scoring in a window on top, and
+links to these pages open there too. A game pauses meanwhile. The craft page has no such button.
 
 Routing is hash-based (`#/learn/standard/sequences`, `#/dictionary/furiten`), because GitHub Pages
 cannot serve app routes. Language is `?lang=de` or `?lang=en` from the link, else the saved setting,
@@ -276,7 +279,7 @@ component test steps through a Riichi + Tanyao win by button name; every row is 
    `{ id, term, categories, level, topics?, aliases?, summary: Text, points?: Text[], example?, related }`.
    `topics` are grouped headings: each appears in search as its own title and opens the shared entry.
 
-Levels: 🟢 essential 🟡 useful 🟠 advanced 🔴 niche. "+" marks grouped topics.
+Levels: 🟢 essential (needed to play your own hand while ignoring the others, apart from calling their tiles) 🟡 useful 🟠 advanced 🔴 niche. "+" marks grouped topics.
 
 **FAQ** — 🟢 Yaku · 🟢 Having Yaku & No Yaku · 🟢 Winning Hand · 🟢 Furiten · 🟢 Riichi · 🟢 Yakuhai ·
 🟢 Dora & Dora Indicators · 🟠 3-Player Mahjong (Sanma) · 🟠 Kita
@@ -287,16 +290,16 @@ Levels: 🟢 essential 🟡 useful 🟠 advanced 🔴 niche. "+" marks grouped t
 🟢 Red Tiles · 🟢 Doras (same entry as FAQ) · 🟡 Kandora & Uradora (+ each) · 🟡 Dead Wall & Rinshan Tiles (+ each)
 
 **Match** — Winning Hand, Furiten, Riichi (same entries as FAQ) · 🟢 Round · 🟡 Honba · 🟡 East Only & Hanchan ·
-🟢 Dealer & Non-Dealer (+ Oya / Parent, Ko / Child) · 🟡 Renchan & Rinchan (+ each) · 🟢 Pon · 🟢 Chi ·
+🟡 Dealer & Non-Dealer (+ Oya / Parent, Ko / Child) · 🟡 Renchan & Rinchan (+ each) · 🟢 Pon · 🟢 Chi ·
 🟠 Kuikae · 🟡 Kan · 🟢 Calling Tiles (+ Fuuro) · 🟢 Tenpai · 🟢 Closed Hand (Menzenchin) · 🟢 Ron · 🟢 Tsumo ·
-🟡 Ryuukyoku (+ Exhaustive Draw) · 🔴 Nagashi Mangan · 🟠 Tochuu Ryuukyoku (Abortive Draw) · 🟢 Deal-in · 🟡 Deposit
+🟡 Ryuukyoku (+ Exhaustive Draw) · 🔴 Nagashi Mangan · 🟠 Tochuu Ryuukyoku (Abortive Draw) · 🟡 Deal-in · 🟡 Deposit
 
 **Scoring** — 🟡 Hand Scoring · 🟡 Point Payments · 🟡 Match Result · 🟠 High Score Rule
 
-**Other** — 🟠 Statistics · 🟢 Tile Efficiency · 🟠 Tesuji · 🟢 Defense · 🟡 Reading Discards · 🟡 Dama ·
+**Other** — 🟠 Statistics · 🟢 Tile Efficiency · 🟠 Tesuji · 🟡 Defense · 🟡 Reading Discards · 🟡 Dama ·
 🟠 Mawashiuchi · 🟠 Semegaeshi · 🟠 Minogashi · 🟡 Phases of a Hand (+ Early, Middle, Late Turns) ·
-🟡 Tsumogiri & Tedashi (+ each) · 🟠 Awaseuchi · 🟢 Betaori · 🟠 Zentsuppa · 🟠 Sokkou · 🟢 Genbutsu ·
-🟢 Suji Tiles · 🟡 Nakasuji · 🟠 Hikkake (+ Early Suji Trap, Late Suji Trap) · 🔴 Urasuji · 🟡 Tobi ·
+🟡 Tsumogiri & Tedashi (+ each) · 🟠 Awaseuchi · 🟡 Betaori · 🟠 Zentsuppa · 🟠 Sokkou · 🟡 Genbutsu ·
+🟡 Suji Tiles · 🟡 Nakasuji · 🟠 Hikkake (+ Early Suji Trap, Late Suji Trap) · 🔴 Urasuji · 🟡 Tobi ·
 🔴 Yakitori · 🟡 One Chance & No Chance (+ each) · 🔴 Sashikomi · 🔴 Shibori · 🟠 Nidouke · 🟡 Mentanpin ·
 🟠 Tanpin Sanshoku
 
@@ -476,11 +479,11 @@ lesson 26 ends with a refused win and the reason; both languages are complete.
 | Finding Blocks | Sort a full hand into blocks, then finish it | No answers to pick; counts as right without a wrong tile and without help. A weaker split is praised and compared with the better one |
 | Forming Winning Hands | Which 14th tile completes it? | Near-miss tiles |
 | Counting Shanten | How far away is this hand? | Other distances |
-| Choosing a Discard | Which tile do you discard? | Worse discards |
+| Pure Tile Efficiency | Which discard leads to tenpai fastest? A note says that waits, value and safety are left out. Hands that can be tenpai at once are never dealt | Slower discards |
 | Learning Yaku | Which yaku is this, or which is the most valuable? Which still works when open? Every yaku that depends on the tiles comes up; first 1 to 2 han, then up to Yakuman | Look-alikes the hand does not have |
 | Counting Han | How many han? | Forgot a dora, used the open value |
 | Counting Fu | How much fu? | Unrounded, missing wait or ron fu |
-| Counting Score | How many points? | Neighbouring table cells, dealer / non-dealer swapped |
+| Counting Points | How many points? Han and fu are named only with the result; the first half of a round has at most 4 han and 40 fu | Neighbouring table cells, dealer / non-dealer swapped |
 
 Hands for yaku are built from one recipe per yaku in `makers/yakuHands.ts`, the others come from
 `src/engine/randomWins.ts`. Answers come only from `scoreWin`. Explanations
@@ -501,13 +504,13 @@ replacement tile, ron on a Kita, the 1-man → 9-man dora step, and two-payer Ts
 ## Phase 11: Finish and release
 
 1. Progress export and import as a code or a file, with a confirmation before overwriting.
-   Invalid input changes nothing. After the first progress the app explains what persistent storage
-   is for and what happens without it, and asks the browser only if the player agrees.
+   Invalid input changes nothing. After the first progress the app asks the browser for persistent storage.
+   Only Firefox puts that question to the player, so only there a notice first explains it.
 2. Offline support with `vite-plugin-pwa`. `craft/` is excluded from the app fallback. Show an
    "Add to Home Screen" hint on iPhone, only in the main app.
 3. Credits: tile art, libraries (with 1Computer1's scorer), riichi.wiki as further reading, Riichi City and Mahjong Soul as
    places to play online, the Minecraft notice, and "not affiliated" for all of them.
-4. Full German read-through: no German term equivalents, "du" throughout. Keyboard and screen-reader
+4. Full German read-through: no German term equivalents inside texts, "du" throughout. Keyboard and screen-reader
    pass. First load at most 200 KB of compressed script.
 5. `e2e/smoke.spec.ts` (Playwright, own build only, phone and desktop): prank link to reveal, one
    lesson, one drill round, dictionary search, one East game, reload while offline.

@@ -19,7 +19,7 @@ export const scoringPages: ScoringPage[] = [
       de: 'Zähl die Han aller [[yaku]] und aller Bonus-Steine zusammen.',
     },
     facts: [
-      { label: same('1–4 han'), value: { en: 'fu decides too', de: 'Fu entscheidet mit' } },
+      { label: same('1–4 han'), value: { en: 'Fu decides too', de: 'Fu entscheidet mit' } },
       { label: same('5 han'), value: same('Mangan') },
       { label: same('6–7 han'), value: same('Haneman') },
       { label: same('8–10 han'), value: same('Baiman') },

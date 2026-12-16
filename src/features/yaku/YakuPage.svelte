@@ -1,11 +1,13 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
-  import { linkTo, route } from '../../app/router.svelte';
+  import { linkTo } from '../../app/router.svelte';
   import { ui } from '../../content/ui';
   import { yakuEntries, type YakuTab } from '../../content/yaku';
   import RichText from '../../ui/RichText.svelte';
   import Tabs from '../../ui/Tabs.svelte';
   import YakuCard from './YakuCard.svelte';
+
+  let { path }: { path: string[] } = $props();
 
   const tabs: { id: YakuTab; label: string }[] = $derived([
     { id: '1', label: '1 Han' },
@@ -16,7 +18,7 @@
     { id: 'bonus', label: `1 Han (${t(ui.noYakuTab)})` },
     { id: 'ryuukyoku', label: 'Ryuukyoku' },
   ]);
-  const current = $derived(tabs.find(({ id }) => id === route.path[0])?.id ?? '1');
+  const current = $derived(tabs.find(({ id }) => id === path[0])?.id ?? '1');
   const entries = $derived(yakuEntries.filter(({ tab }) => tab === current));
 </script>
 

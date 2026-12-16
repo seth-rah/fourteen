@@ -80,6 +80,15 @@ export class Game {
     this.shownWins = null;
   }
 
+  /** The others wait until `resume`, so that the player misses nothing. */
+  pause(): void {
+    clearTimeout(this.#turnTimer);
+  }
+
+  resume(): void {
+    this.#scheduleNext();
+  }
+
   stop(): void {
     clearTimeout(this.#turnTimer);
     clearTimeout(this.#announcementTimer);

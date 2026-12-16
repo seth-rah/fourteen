@@ -36,8 +36,8 @@ export const otherEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['ukeire', 'efficiency', 'what to discard', 'nanikiru'],
     summary: {
-      en: 'Discard the tile that leaves the most useful draws.',
-      de: 'Wirf den Stein ab, nach dem dir die meisten Steine weiterhelfen.',
+      en: 'Discard the tile that leaves the most draws towards [[tenpai]]. Waits, value and safety do not count here.',
+      de: 'Wirf den Stein ab, nach dem dich die meisten Steine näher an [[tenpai]] bringen. Waits, Wert und Sicherheit zählen dabei nicht.',
     },
     points: [
       {
@@ -81,7 +81,7 @@ export const otherEntries: DictionaryEntry[] = [
   {
     id: 'defense',
     categories: ['other'],
-    level: 'essential',
+    level: 'useful',
     aliases: ['defence', 'safe', 'push or fold', 'folding'],
     summary: {
       en: 'When someone else is ahead, stop building and discard safe tiles.',
@@ -295,7 +295,7 @@ export const otherEntries: DictionaryEntry[] = [
   {
     id: 'betaori',
     categories: ['other'],
-    level: 'essential',
+    level: 'useful',
     aliases: ['fold', 'folding', 'full defense'],
     summary: {
       en: 'Giving up the hand completely and discarding only the safest tiles.',
@@ -359,7 +359,7 @@ export const otherEntries: DictionaryEntry[] = [
   {
     id: 'genbutsu',
     categories: ['other'],
-    level: 'essential',
+    level: 'useful',
     aliases: ['genbutsu tiles', 'safe tile', '100% safe'],
     summary: {
       en: 'Tiles a player has already discarded. Because of [[furiten]], they can never Ron them.',
@@ -377,7 +377,7 @@ export const otherEntries: DictionaryEntry[] = [
   {
     id: 'suji',
     categories: ['other'],
-    level: 'essential',
+    level: 'useful',
     aliases: ['sujis', '1-4-7', '2-5-8', '3-6-9', 'lines'],
     summary: {
       en: 'If a player discarded {4p}, they cannot Ron {1p} or {7p} with a two-sided wait.',

@@ -54,6 +54,10 @@ export const ui = {
   reducedMotion: { en: 'Less movement', de: 'Weniger Bewegung' },
   preview: { en: 'Preview', de: 'Vorschau' },
   openInDictionary: { en: 'Open in dictionary', de: 'Im Wörterbuch öffnen' },
+  lookUp: { en: 'Look up', de: 'Nachschlagen' },
+  backToLesson: { en: 'Back to the lesson', de: 'Zurück zur Lektion' },
+  backToDrill: { en: 'Back to the drill', de: 'Zurück zur Übung' },
+  backToGame: { en: 'Back to the game', de: 'Zurück zum Spiel' },
   close: { en: 'Close', de: 'Schließen' },
   faceDownTile: { en: 'Face-down tile', de: 'Verdeckter Stein' },
   back: { en: 'Back', de: 'Zurück' },
@@ -118,6 +122,10 @@ export const ui = {
     en: 'Top line: Ron. Bottom line: Tsumo, paid by everyone (non-dealers / dealer).',
     de: 'Obere Zeile: Ron. Untere Zeile: Tsumo, da zahlen alle (Non-Dealer / Dealer).',
   },
+  tableForThree: {
+    en: 'With 3 players, each payment is the same. Tsumo just has one payer fewer.',
+    de: 'Zu dritt ist jede Zahlung gleich hoch. Bei Tsumo zahlt nur einer weniger.',
+  },
   fromAll: { en: '{points} all', de: '{points} alle' },
   limits: { en: 'From 5 han', de: 'Ab 5 Han' },
   answers: { en: 'Answers', de: 'Antworten' },
@@ -159,8 +167,27 @@ export const ui = {
     de: 'Bis hierhin gut! {tiles} passen noch zusammen.',
   },
   goodSplit: {
-    en: 'Well done, that works! {best} would be stronger.',
-    de: 'Gut gemacht, das geht! Stärker wäre {best}.',
+    en: 'Well done, that works!',
+    de: 'Gut gemacht, das geht!',
+  },
+  hasBetterSplit: {
+    en: 'There is an even stronger split.',
+    de: 'Es gibt eine noch stärkere Aufteilung.',
+  },
+  leftUnfinished: { en: 'You left unfinished:', de: 'Bei dir bleibt unfertig:' },
+  strongerUnfinished: {
+    en: 'Stronger to leave unfinished:',
+    de: 'Stärker ist es, das unfertig zu lassen:',
+  },
+  strongerSplit: { en: 'The stronger split', de: 'Die stärkere Aufteilung' },
+  unfinished: { en: 'unfinished', de: 'unfertig' },
+  oneBlockUnfinished: {
+    en: 'Make 5 blocks: 4 groups and 1 pair. One group stays unfinished, because one tile is missing.',
+    de: 'Bilde 5 Blöcke: 4 Gruppen und 1 Paar. Eine Gruppe bleibt unfertig, weil ein Stein fehlt.',
+  },
+  twoBlocksUnfinished: {
+    en: 'Make 5 blocks: 4 groups and 1 pair. Two groups stay unfinished, and one tile is left over.',
+    de: 'Bilde 5 Blöcke: 4 Gruppen und 1 Paar. Zwei Gruppen bleiben unfertig, und ein Stein bleibt übrig.',
   },
   noBetterSplit: {
     en: 'This hand has no better split.',
@@ -342,22 +369,22 @@ export const ui = {
   roundProgress: { en: 'Progress in this round', de: 'Fortschritt in dieser Runde' },
   keepTitle: { en: 'Keep your progress?', de: 'Fortschritt behalten?' },
   keepPurpose: {
-    en: 'Fourteen saves your lessons, drill scores and settings in this browser. If you agree, your browser may ask for persistent storage. It is used only for that.',
-    de: 'Fourteen speichert Lektionen, Bestwerte und Einstellungen in diesem Browser. Wenn du zustimmst, fragt dein Browser vielleicht nach dauerhaftem Speicher. Er wird nur dafür genutzt.',
+    en: 'Your lessons, scores and settings are saved in this browser. When your device is almost full, the browser may delete the data of sites you have not used for a while.',
+    de: 'Deine Lektionen, Bestwerte und Einstellungen sind in diesem Browser gespeichert. Ist dein Gerät fast voll, darf er Daten von Seiten löschen, die du länger nicht benutzt hast.',
   },
   keepDeclined: {
-    en: 'If you say no, everything still works and is still saved. But your browser may delete it when space runs low.',
-    de: 'Wenn du ablehnst, funktioniert trotzdem alles und wird weiter gespeichert. Dein Browser darf es aber löschen, wenn der Platz knapp wird.',
+    en: 'To prevent that, your browser will ask you to allow permanent storage. If you say no, everything here still works the same.',
+    de: 'Damit das nicht passiert, fragt dich dein Browser gleich nach dauerhaftem Speicher. Auch wenn du ablehnst, funktioniert hier alles wie bisher.',
   },
   keepIt: { en: 'Keep it', de: 'Behalten' },
   notNow: { en: 'Not now', de: 'Jetzt nicht' },
   isKept: {
-    en: 'Your browser keeps this progress, even when space runs low.',
-    de: 'Dein Browser behält diesen Fortschritt, auch wenn der Platz knapp wird.',
+    en: 'Your browser has agreed to keep this progress. Clearing your browser data still deletes it.',
+    de: 'Dein Browser hat zugesagt, diesen Fortschritt zu behalten. Wenn du deine Browserdaten löschst, ist er trotzdem weg.',
   },
   isNotKept: {
-    en: 'Your browser may delete this progress when space runs low.',
-    de: 'Dein Browser darf diesen Fortschritt löschen, wenn der Platz knapp wird.',
+    en: 'Your browser may delete this progress when your device is almost full or after a long time without a visit.',
+    de: 'Dein Browser darf diesen Fortschritt löschen, wenn dein Gerät fast voll ist oder du lange nicht hier warst.',
   },
   keepRefused: {
     en: 'Your browser did not agree. Save the code to be safe.',
@@ -367,7 +394,11 @@ export const ui = {
     en: 'This one comes back at the end.',
     de: 'Die kommt am Ende noch einmal.',
   },
-  tilesToPractise: { en: 'Tiles to practise', de: 'Steine zum Üben' },
+  tilesToPractise: {
+    en: 'Which tiles do you want to practise?',
+    de: 'Welche Steine willst du üben?',
+  },
+  otherTiles: { en: 'Choose other tiles', de: 'Andere Steine wählen' },
   onceMore: { en: 'Once more: you missed this one.', de: 'Noch einmal: Die war eben falsch.' },
   drillResult: {
     en: '{score} of {total} right at the first try.',
@@ -455,8 +486,8 @@ export const blockOutlooks: Record<BlockOutlook, Text> = {
     de: '{block} liegt am Rand: nur {tiles}, noch {n}.',
   },
   pair: {
-    en: '{block} can become a Triplet: only {tiles}, {n} left.',
-    de: '{block} kann ein Triplet werden: nur {tiles}, noch {n}.',
+    en: 'One of the pairs {block} has to become a Triplet: {tiles}, {n} left.',
+    de: 'Eins der Paare {block} muss ein Triplet werden: {tiles}, noch {n}.',
   },
 };
 

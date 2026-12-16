@@ -1,10 +1,11 @@
 import { basicPoints, paymentFor, type LimitName, type Payment } from './points';
-import type { PlayerCount } from './tiles';
+
+/** Each payment is the same with three players; only the number of payers differs. */
+const PLAYERS = 4;
 
 export interface TableWinner {
   by: 'ron' | 'tsumo';
   dealer: boolean;
-  players: PlayerCount;
 }
 
 export const TABLE_HAN = [1, 2, 3, 4] as const;
@@ -33,8 +34,8 @@ export interface TableCell {
 export function tableCell(han: number, fu: number, winner: TableWinner): TableCell | null {
   if (!isPossible(han, fu, winner.by)) return null;
   const { basic, limit } = basicPoints(han, fu);
-  return { payment: paymentFor(basic, winner, winner.players), limit };
+  return { payment: paymentFor(basic, winner, PLAYERS), limit };
 }
 
 export const limitPayment = (han: number, winner: TableWinner): Payment =>
-  paymentFor(basicPoints(han, 30).basic, winner, winner.players);
+  paymentFor(basicPoints(han, 30).basic, winner, PLAYERS);

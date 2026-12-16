@@ -43,6 +43,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+async function returnToGame() {
+  await press('Back to the game');
+  await vi.advanceTimersByTimeAsync(100);
+}
+
 const notice = () => screen.queryByRole('region', { name: /tool for learning, not for pro/ });
 
 it('says before and during a game which help is only there for learning', async () => {
@@ -54,6 +59,75 @@ it('says before and during a game which help is only there for learning', async 
   expect(notice()).toHaveTextContent(/Where else a tile lies/);
   await press('Close');
   expect(notice()).not.toBeInTheDocument();
+});
+
+it('lets the player look things up and return to the same game', async () => {
+  await press('Start');
+  await reachOwnTurn();
+  const tiles = () => handTiles().map((tile) => tile.getAttribute('aria-label'));
+  const before = tiles();
+  const lookUp = () => screen.queryByRole('dialog', { name: 'Look up' });
+  const follow = (name: string | RegExp) =>
+    user.click(within(lookUp()!).getByRole('link', { name }));
+  const heading = (name: RegExp) => within(lookUp()!).getByRole('heading', { level: 1, name });
+
+  await press(/^Look up/);
+  expect(heading(/Dictionary/)).toBeVisible();
+  await follow(/^Furiten/);
+  expect(heading(/Furiten/)).toBeVisible();
+  await follow('Yaku & Han');
+  await follow('2 Han');
+  expect(within(lookUp()!).getByRole('heading', { name: /Chiitoitsu/ })).toBeVisible();
+  await follow('Scoring');
+  await follow('Score table');
+  expect(within(lookUp()!).getByRole('table', { name: 'Score table' })).toBeVisible();
+
+  await returnToGame();
+  expect(lookUp()).not.toBeInTheDocument();
+  expect(tiles()).toEqual(before);
+  expect(location.hash).toBe('#/play');
+
+  await press(/^Look up/);
+  expect(within(lookUp()!).getByRole('table', { name: 'Score table' })).toBeVisible();
+  await user.keyboard('{Escape}');
+  await vi.advanceTimersByTimeAsync(100);
+  expect(lookUp()).not.toBeInTheDocument();
+  await user.click(tappable()[0]!);
+  expect(screen.getByText(/On the table: /)).toBeVisible();
+});
+
+it('makes the others wait while the player looks something up', async () => {
+  await press('Start');
+  await reachOwnTurn();
+  const discarded = () => within(screen.getByRole('main')).queryAllByRole('img', { hidden: true });
+  const [tile] = tappable();
+  await user.click(tile!);
+  await user.click(tile!);
+  await press(/^Look up/);
+  const shown = discarded().length;
+  await settle();
+  expect(discarded()).toHaveLength(shown);
+
+  await returnToGame();
+  await reachOwnTurn();
+  expect(handTiles()).toHaveLength(14);
+});
+
+it('opens a term from the table on top of the game', async () => {
+  await press('Start');
+  await reachOwnTurn();
+  await press('Dead wall');
+  HTMLElement.prototype.hidePopover ??= () => {};
+  await user.click(
+    screen
+      .getAllByRole('link', { hidden: true })
+      .find((link) => link.getAttribute('href') === '#/dictionary/dead-wall')!,
+  );
+  const lookUp = screen.getByRole('dialog', { name: 'Look up' });
+  expect(within(lookUp).getByRole('heading', { level: 1, name: /Dead Wall/ })).toBeVisible();
+  await returnToGame();
+  expect(hand()).toBeVisible();
+  expect(location.hash).toBe('#/play');
 });
 
 it('labels a hint as a learning aid', async () => {

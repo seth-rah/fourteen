@@ -126,9 +126,38 @@ it('praises a weaker split and explains to the end why another one is stronger',
   await finishWith('9 Man');
   await finishWith('3 Pin');
   expect(feedback()).toHaveTextContent(/Four groups and one pair. Done!/);
-  expect(feedback()).toHaveTextContent(/Well done, that works!.*would be stronger/);
-  expect(feedback()).toHaveTextContent(/open on both sides: .* 8 left/);
-  expect(feedback()).toHaveTextContent(/can become a Triplet: only .* 2 left/);
+  expect(feedback()).toHaveTextContent(/Well done, that works!.*stronger split/);
+  expect(feedback()).toHaveTextContent(/You left unfinished.*One of the pairs .* 4 left/);
+  expect(feedback()).toHaveTextContent(/Stronger to leave unfinished.*both sides: .* 8 left/);
+});
+
+it('shows the whole stronger split and which of its blocks is unfinished', async () => {
+  solveWith('444m99p56677888s');
+  await makeBlock('4 Man', '4 Man', '4 Man');
+  await makeBlock('9 Pin', '9 Pin');
+  await makeBlock('5 Sou', '6 Sou', '7 Sou');
+  await makeBlock('6 Sou', '7 Sou', '8 Sou');
+  await makeBlock('8 Sou', '8 Sou');
+  expect(feedback()).toHaveTextContent(/^Well done, that works!$/);
+  await finishWith('9 Pin');
+  const stronger = within(feedback()).getByRole('list', { name: 'The stronger split' });
+  const blocks = within(stronger).getAllByRole('listitem');
+  expect(blocks).toHaveLength(5);
+  const unfinished = blocks.filter((block) => /unfinished/.test(block.textContent!));
+  expect(unfinished.map(namesIn)).toEqual([['6 Sou', '7 Sou']]);
+  expect(feedback()).toHaveTextContent(/One of the pairs .* 3 left/);
+  expect(feedback()).toHaveTextContent(/both sides: .* 4 left/);
+});
+
+it('labels the block that is unfinished until its tile is found', async () => {
+  start();
+  await makeTheOtherBlocks();
+  await makeBlock('2 Pin', '3 Pin', '4 Pin');
+  await makeBlock('5 Pin', '6 Pin');
+  const made = within(screen.getByRole('group', { name: 'Blocks' }));
+  expect(made.getByRole('button', { name: /unfinished/ })).toHaveTextContent('Two-sided');
+  await finishWith('7 Pin');
+  expect(made.queryByRole('button', { name: /unfinished/ })).not.toBeInTheDocument();
 });
 
 it('says when a hand has no better split than one with a gap', async () => {
@@ -138,7 +167,8 @@ it('says when a hand has no better split than one with a gap', async () => {
   await makeBlock('1 Sou', '2 Sou', '3 Sou');
   await makeBlock('6 Pin', '6 Pin');
   await makeBlock('1 Man', '2 Man');
-  expect(feedback()).toHaveTextContent(/at the edge: only .* no better split/);
+  await finishWith('3 Man');
+  expect(feedback()).toHaveTextContent(/no better split.*at the edge: only/);
 });
 
 it('asks for a pair instead of accepting a split that has none', async () => {

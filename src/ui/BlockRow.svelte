@@ -10,18 +10,21 @@
     blocks: TileCode[][];
     /** Tiles that belong to no block. */
     loose: TileCode[];
+    /** Those of the blocks that are pointed out as unfinished. */
+    unfinished?: TileCode[][];
   }
 
-  let { label, blocks, loose }: Props = $props();
+  let { label, blocks, loose, unfinished = [] }: Props = $props();
 
   function nameOf(block: TileCode[]): string {
     const kind = shapeKind(block);
-    return t(kind ? kindNames[kind] : ui.quad);
+    const name = t(kind ? kindNames[kind] : ui.quad);
+    return unfinished.includes(block) ? `${name}, ${t(ui.unfinished)}` : name;
   }
 </script>
 
 {#snippet part(tiles: TileCode[], name: string, isLoose = false)}
-  <li class:loose={isLoose}>
+  <li class:loose={isLoose} class:unfinished={unfinished.includes(tiles)}>
     <span class="tiles">
       {#each tiles as tile, index (index)}<Tile {tile} />{/each}
     </span>
@@ -52,6 +55,10 @@
     border: 2px solid var(--line);
     border-radius: 0.5rem;
     background: var(--background);
+  }
+
+  .unfinished {
+    border-color: var(--accent);
   }
 
   .loose {

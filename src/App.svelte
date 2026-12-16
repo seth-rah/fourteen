@@ -9,12 +9,21 @@
   import DrillsPage from './features/drills/DrillsPage.svelte';
   import Home from './features/home/Home.svelte';
   import LearnPage from './features/learn/LearnPage.svelte';
+  import LookUpButton from './features/reference/LookUpButton.svelte';
+  import ReferenceHost from './features/reference/ReferenceHost.svelte';
   import PlayPage from './features/play/PlayPage.svelte';
   import ScoringPage from './features/scoring/ScoringPage.svelte';
   import SettingsPage from './features/settings/SettingsPage.svelte';
   import StorageNotice from './features/settings/StorageNotice.svelte';
   import YakuPage from './features/yaku/YakuPage.svelte';
   import Choice from './ui/Choice.svelte';
+
+  /** Lessons and drills lose their state when the player leaves them. A game has its own host. */
+  const backLabel = $derived.by(() => {
+    if (route.section === 'learn' && route.path.length > 1) return ui.backToLesson;
+    if (route.section === 'drills' && route.path.length > 0) return ui.backToDrill;
+    return null;
+  });
 
   $effect(() => {
     const root = document.documentElement;
@@ -24,47 +33,58 @@
   });
 </script>
 
-<header>
-  <div class="brand">
-    <a href={linkTo()} aria-label={t(ui.home)}>Fourteen</a>
-    <span class="tag">{t(learningNotice.appTag)}</span>
-  </div>
-  <a href={linkTo('dictionary')}>{t(ui.dictionary)}</a>
-  <a class="settings" href={linkTo('settings')} aria-label={t(ui.settings)} title={t(ui.settings)}>
-    ⚙
-  </a>
-  <Choice
-    label={t(ui.language)}
-    hideLabel
-    bind:value={settings.language}
-    options={[
-      { value: 'en', label: 'EN', title: 'English' },
-      { value: 'de', label: 'DE', title: 'Deutsch' },
-    ]}
-  />
-</header>
+<ReferenceHost {backLabel}>
+  <header>
+    <div class="brand">
+      <a href={linkTo()} aria-label={t(ui.home)}>Fourteen</a>
+      <span class="tag">{t(learningNotice.appTag)}</span>
+    </div>
+    {#if backLabel}
+      <LookUpButton />
+    {:else}
+      <a href={linkTo('dictionary')}>{t(ui.dictionary)}</a>
+    {/if}
+    <a
+      class="settings"
+      href={linkTo('settings')}
+      aria-label={t(ui.settings)}
+      title={t(ui.settings)}
+    >
+      ⚙
+    </a>
+    <Choice
+      label={t(ui.language)}
+      hideLabel
+      bind:value={settings.language}
+      options={[
+        { value: 'en', label: 'EN', title: 'English' },
+        { value: 'de', label: 'DE', title: 'Deutsch' },
+      ]}
+    />
+  </header>
 
-<main>
-  {#if route.section === 'settings'}
-    <SettingsPage />
-  {:else if route.section === 'learn'}
-    <LearnPage />
-  {:else if route.section === 'play'}
-    <PlayPage />
-  {:else if route.section === 'yaku'}
-    <YakuPage />
-  {:else if route.section === 'scoring'}
-    <ScoringPage />
-  {:else if route.section === 'dictionary'}
-    <DictionaryPage />
-  {:else if route.section === 'drills'}
-    <DrillsPage />
-  {:else if route.section === 'credits'}
-    <CreditsPage />
-  {:else}
-    <Home />
-  {/if}
-</main>
+  <main>
+    {#if route.section === 'settings'}
+      <SettingsPage />
+    {:else if route.section === 'learn'}
+      <LearnPage />
+    {:else if route.section === 'play'}
+      <PlayPage />
+    {:else if route.section === 'yaku'}
+      <YakuPage path={route.path} />
+    {:else if route.section === 'scoring'}
+      <ScoringPage path={route.path} />
+    {:else if route.section === 'dictionary'}
+      <DictionaryPage path={route.path} />
+    {:else if route.section === 'drills'}
+      <DrillsPage />
+    {:else if route.section === 'credits'}
+      <CreditsPage />
+    {:else}
+      <Home />
+    {/if}
+  </main>
+</ReferenceHost>
 
 {#if keepOffer.isOpen}<StorageNotice />{/if}
 

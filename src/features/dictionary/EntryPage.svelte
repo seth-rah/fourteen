@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
-  import { linkTo, route } from '../../app/router.svelte';
+  import { linkTo } from '../../app/router.svelte';
   import { entryFor, type DictionaryEntry } from '../../content/dictionary';
   import { terms } from '../../content/terms';
   import { ui } from '../../content/ui';
@@ -12,10 +12,16 @@
   import YakuFacts from '../yaku/YakuFacts.svelte';
   import ReadingHooks from './ReadingHooks.svelte';
 
-  let { entry }: { entry: DictionaryEntry } = $props();
+  interface Props {
+    entry: DictionaryEntry;
+    /** The topic of this entry that was asked for. */
+    openedTopic?: string;
+    showsTryIt: boolean;
+  }
+
+  let { entry, openedTopic, showsTryIt }: Props = $props();
 
   const yaku = $derived(yakuEntry(entry.id));
-  const openedTopic = $derived(route.path[0]);
 </script>
 
 <p class="back"><a href={linkTo('dictionary')}>← {t(ui.allTerms)}</a></p>
@@ -46,7 +52,7 @@
   {/if}
   {#if yaku}<YakuFacts entry={yaku} />{/if}
 
-  {#if entry.tryIt}<p>
+  {#if entry.tryIt && showsTryIt}<p>
       <a class="button" href={linkTo(...entry.tryIt.path)}>{t(entry.tryIt.label)}</a>
     </p>{/if}
 

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
   import { ui } from '../../content/ui';
+  import { bestArrangement } from '../../engine/arrangement';
+  import type { TileCode } from '../../engine/tiles';
   import BlockExercise from '../../ui/BlockExercise.svelte';
   import WinBreakdown from '../../ui/WinBreakdown.svelte';
   import type { Card } from './card';
@@ -15,10 +17,14 @@
   let { card, onnext }: Props = $props();
 
   let isRight = $state<boolean | null>(null);
+
+  const goalFor = (tiles: TileCode[]) =>
+    bestArrangement(tiles).missing === 1 ? ui.oneBlockUnfinished : ui.twoBlocksUnfinished;
 </script>
 
 <section>
   {#if 'blocks' in card}
+    <p class="goal">{t(goalFor(card.blocks))}</p>
     <BlockExercise tiles={card.blocks} onsolved={(right) => (isRight = right)} />
   {:else}
     <QuestionCard {card} onanswer={(right) => (isRight = right)} />
@@ -45,6 +51,11 @@
   p {
     margin: 0;
     font-weight: 600;
+  }
+
+  .goal {
+    max-width: 38rem;
+    text-align: center;
   }
 
   .button {

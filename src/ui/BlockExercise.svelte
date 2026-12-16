@@ -23,6 +23,7 @@
     typeOf,
     type TileCode,
   } from '../engine/tiles';
+  import BlockRow from './BlockRow.svelte';
   import Hand from './Hand.svelte';
   import RichText from './RichText.svelte';
   import Tile from './Tile.svelte';
@@ -37,6 +38,16 @@
 
   let { tiles, onsolved }: Props = $props();
 
+  interface Verdict {
+    praise: Text;
+    /** How it compares with other splits. */
+    comparison: Text | null;
+    /** What is special about the blocks this split leaves unfinished. */
+    own: Text[];
+    /** The same for a stronger split, if there is one. */
+    stronger: Text[];
+  }
+
   const LARGEST_BLOCK = 3;
   const PLAYERS = 4;
 
@@ -50,8 +61,8 @@
   /** The position of the block that should be taken apart again. */
   let blockInTheWay = $state<number | null>(null);
   let isRight = $state(true);
-  /** What this split is worth. Stays visible to the end. */
-  let verdict = $state.raw<Text[]>([]);
+  /** What this split is worth. The details would give the missing tile away, so they come last. */
+  let verdict = $state.raw<Verdict | null>(null);
   /** The tiles that finished a block, by the position of that block. */
   let added = $state.raw<Record<number, TileCode>>({});
   let chosenTarget = $state<number | null>(null);
@@ -59,6 +70,7 @@
   const best = $derived(bestArrangement(tiles));
   const pickedCodes = $derived(picked.map((index) => loose[index]!));
   const open = $derived(unfinishedBlocks(blocks));
+  const blocksToMake = $derived(Math.ceil(tiles.length / LARGEST_BLOCK));
   const target = $derived(
     chosenTarget !== null && open.includes(blocks[chosenTarget]!)
       ? chosenTarget
@@ -101,28 +113,42 @@
     return kind === 'two-sided' && isOneSided ? 'one-side-left' : kind;
   }
 
-  function outlookOf(block: TileCode[]): Text {
-    const types = availableTypes(block, tiles);
-    return fill(blockOutlooks[outlookKind(block)], {
-      block: marker(block),
+  /** What can finish these blocks. They are alternatives when they are pairs. */
+  function outlookOf(group: TileCode[][]): Text {
+    const types = group.flatMap((block) => availableTypes(block, tiles));
+    return fill(blockOutlooks[outlookKind(group[0]!)], {
+      block: group.map(marker).join(' '),
       tiles: alternatives(types),
       n: types.reduce((sum, type) => sum + copiesOutside(type, tiles), 0),
     });
   }
 
-  function verdictOn(chances: number): Text[] {
+  /** One line for each unfinished block, and one for all pairs, as only one of them has to grow. */
+  function outlooksOf(unfinished: TileCode[][]): Text[] {
+    const isPair = (block: TileCode[]) => shapeKind(block) === 'pair';
+    const pairs = unfinished.filter(isPair);
+    const others = unfinished.filter((block) => !isPair(block)).map((block) => [block]);
+    return [...others, ...(pairs.length > 0 ? [pairs] : [])].map(outlookOf);
+  }
+
+  function verdictOn(chances: number): Verdict {
     const own = unfinishedBlocks(blocks);
     if (chances < best.chances) {
-      const better = differing(unfinishedBlocks(best.blocks), own);
-      return [
-        fill(ui.goodSplit, { best: better.map(marker).join(' ') }),
-        ...[...better, ...differing(own, best.blocks)].map(outlookOf),
-      ];
+      const better = unfinishedBlocks(best.blocks);
+      return {
+        praise: ui.goodSplit,
+        comparison: ui.hasBetterSplit,
+        own: outlooksOf(differing(own, better)),
+        stronger: outlooksOf(differing(better, own)),
+      };
     }
-    const narrow = own.filter((block) => outlookKind(block) !== 'two-sided');
-    return narrow.length > 0
-      ? [ui.bestSplit, ...narrow.map(outlookOf), ui.noBetterSplit]
-      : [ui.bestSplit];
+    const narrow = outlooksOf(own.filter((block) => outlookKind(block) !== 'two-sided'));
+    return {
+      praise: ui.bestSplit,
+      comparison: narrow.length > 0 ? ui.noBetterSplit : null,
+      own: narrow,
+      stronger: [],
+    };
   }
 
   const differing = (from: TileCode[][], others: TileCode[][]): TileCode[][] => {
@@ -265,11 +291,28 @@
     else if (open.includes(blocks[index]!)) chosenTarget = index;
   }
 
+  /** With two pairs only one has to grow, so just the one in question is called unfinished. */
+  const isLabelled = (index: number): boolean =>
+    index === target || shapeKind(blocks[index]!) !== 'pair';
+
   const stateOf = (block: number) => (tile: number) =>
     added[block] !== undefined && blocks[block]!.indexOf(added[block]) === tile
       ? 'highlight'
       : 'normal';
 </script>
+
+{#snippet lines(texts: Text[])}
+  {#each texts as text, index (index)}<p><RichText {text} /></p>{/each}
+{/snippet}
+
+{#snippet outlooks(title: Text, texts: Text[])}
+  {#if texts.length > 0}
+    <div class="outlooks">
+      <p class="title">{t(title)}</p>
+      {@render lines(texts)}
+    </div>
+  {/if}
+{/snippet}
 
 <div class="exercise">
   <div class="blocks" role="group" aria-label={t(ui.blocks)}>
@@ -295,9 +338,20 @@
             <Hand tiles={block} stateOf={stateOf(index)} />
           {/if}
         </span>
-        {#if !themed.skin}<span class="kind">{t(kindNames[shapeKind(block)!])}</span>{/if}
+        {#if !themed.skin}
+          <span class="kind">
+            {t(kindNames[shapeKind(block)!])}{#if isOpen && isLabelled(index)}, {t(
+                ui.unfinished,
+              )}{/if}
+          </span>
+        {/if}
       </button>
     {/each}
+    {#if phase === 'sort'}
+      {#each { length: Math.max(0, blocksToMake - blocks.length) }, index (index)}
+        <span class="slot" aria-hidden="true">{blocks.length + index + 1}</span>
+      {/each}
+    {/if}
   </div>
 
   {#if phase === 'sort'}
@@ -312,9 +366,21 @@
   {/if}
 
   <div class="feedback" role="status">
-    {#each [...(phase === 'sort' ? [] : verdict), ...feedback] as text, index (index)}
-      <p><RichText {text} /></p>
-    {/each}
+    {#if phase !== 'sort' && verdict}{@render lines([verdict.praise])}{/if}
+    {@render lines(feedback)}
+    {#if phase === 'done' && verdict?.comparison}
+      {@render lines([verdict.comparison])}
+      {@render outlooks(ui.leftUnfinished, verdict.own)}
+      {@render outlooks(ui.strongerUnfinished, verdict.stronger)}
+      {#if verdict.stronger.length > 0}
+        <BlockRow
+          label={t(ui.strongerSplit)}
+          blocks={best.blocks}
+          loose={best.loose}
+          unfinished={unfinishedBlocks(best.blocks)}
+        />
+      {/if}
+    {/if}
   </div>
 
   {#if phase === 'sort'}
@@ -386,6 +452,16 @@
     color: var(--text);
   }
 
+  .slot {
+    display: grid;
+    place-items: center;
+    width: calc(var(--hand-tile) * 2);
+    min-height: calc(var(--hand-tile) * 1.36 + 2.4rem);
+    border: 1px dashed var(--muted);
+    border-radius: 0.5rem;
+    color: var(--muted);
+  }
+
   @keyframes gather {
     from {
       opacity: 0;
@@ -420,10 +496,25 @@
   .feedback {
     display: grid;
     gap: 0.4rem;
-    max-width: 38rem;
+    justify-items: center;
+    max-width: 44rem;
     min-height: 1.5rem;
     font-weight: 600;
     text-align: center;
+  }
+
+  .feedback :global(ul) {
+    justify-content: center;
+  }
+
+  .outlooks {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .title {
+    color: var(--muted);
+    font-weight: 400;
   }
 
   .actions {

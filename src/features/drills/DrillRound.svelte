@@ -6,6 +6,7 @@
   import { recordDrillScore, settings } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
   import { createRng } from '../../engine/rng';
+  import RichText from '../../ui/RichText.svelte';
   import type { Card } from './card';
   import type { Drill } from './drills';
   import DrillCard from './DrillCard.svelte';
@@ -22,6 +23,8 @@
   let score = $state(0);
   let round = $state(0);
 
+  let isChoosing = $state(untrack(() => drill.hasTileChoice === true));
+
   const card = $derived(cards[position]);
   const isRepeat = $derived(position >= drill.cards);
 
@@ -37,15 +40,23 @@
     position = 0;
     score = 0;
     round++;
+    isChoosing = false;
   }
 </script>
 
 <p class="back"><a href={linkTo('drills')}>← {t(ui.drills)}</a></p>
 <h1>{t(drill.title)}</h1>
-<progress max={cards.length} value={position} aria-label={t(ui.roundProgress)}></progress>
-{#if drill.hasTileChoice}<TileKindChoice onchange={restart} />{/if}
+{#if drill.note}<p class="note"><RichText text={drill.note} /></p>{/if}
+{#if !isChoosing}
+  <progress max={cards.length} value={position} aria-label={t(ui.roundProgress)}></progress>
+{/if}
 
-{#if card}
+{#if isChoosing}
+  <section>
+    <TileKindChoice />
+    <button class="button primary" type="button" onclick={restart}>{t(ui.startGame)}</button>
+  </section>
+{:else if card}
   {#if isRepeat}<p class="repeat">{t(ui.onceMore)}</p>{/if}
   {#key `${round}-${position}`}<DrillCard {card} onnext={next} />{/key}
 {:else}
@@ -54,6 +65,11 @@
       <strong>{t(ui.drillResult, { score, total: drill.cards })}</strong>
     </p>
     <button class="button primary" type="button" onclick={restart}>{t(ui.nextRound)}</button>
+    {#if drill.hasTileChoice}
+      <button class="button" type="button" onclick={() => (isChoosing = true)}>
+        {t(ui.otherTiles)}
+      </button>
+    {/if}
     <a class="button" href={linkTo('drills')}>{t(ui.allDrills)}</a>
   </section>
 {/if}
@@ -66,6 +82,11 @@
   h1 {
     margin: 0 0 0.6rem;
     font-size: 1.5rem;
+  }
+
+  .note {
+    max-width: 44rem;
+    margin: 0 0 0.8rem;
   }
 
   progress {

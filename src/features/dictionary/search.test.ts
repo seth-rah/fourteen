@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dictionary, entryFor } from '../../content/dictionary';
 import { parseRichText } from '../../content/richText';
 import { terms, type TermId } from '../../content/terms';
+import { yakuEntries } from '../../content/yaku';
 import { searchEntries } from './search';
 
 const titles = (query: string) =>
@@ -17,6 +18,12 @@ describe('search', () => {
       const found = terms[first!.title];
       expect([found.jp, found.en]).toContain(name);
     }
+  });
+
+  it.each(allTerms.filter((id) => terms[id].de))('finds %s by its German meaning', (id) => {
+    const { de } = terms[id];
+    const [first] = searchEntries(de!, 'de');
+    expect(terms[first!.title].de).toBe(de);
   });
 
   it.each([
@@ -63,6 +70,29 @@ describe('search', () => {
     expect(german).toContain('wind-tiles');
     expect(searchEntries('Zugreihenfolge', 'en')).toEqual([]);
   });
+});
+
+describe('German meanings', () => {
+  const yaku = new Set<string>(
+    yakuEntries.filter(({ tab }) => tab !== 'bonus' && tab !== 'ryuukyoku').map(({ id }) => id),
+  );
+
+  it('exist for every term except the yaku', () => {
+    const translated = allTerms.filter((id) => terms[id].de);
+    expect(allTerms.filter((id) => !translated.includes(id)).sort()).toEqual([...yaku].sort());
+  });
+});
+
+describe('levels', () => {
+  it.each(['defense', 'betaori', 'genbutsu', 'suji', 'deal-in', 'dealer-non-dealer'] as const)(
+    'call %s useful, because a first game works without it',
+    (id) => expect(entryFor(id)!.level).toBe('useful'),
+  );
+
+  it.each(['tenpai', 'yaku', 'riichi', 'pon', 'chi', 'ron', 'tsumo', 'blocks'] as const)(
+    'call %s essential',
+    (id) => expect(entryFor(id)!.level).toBe('essential'),
+  );
 });
 
 describe('entries', () => {

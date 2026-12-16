@@ -12,6 +12,7 @@
   import { Game } from './game.svelte';
   import HandEnd from './HandEnd.svelte';
   import LeaveButton from './LeaveButton.svelte';
+  import LookUpButton from '../reference/LookUpButton.svelte';
   import MatchResult from './MatchResult.svelte';
   import Stage from './Stage.svelte';
   import Table from './Table.svelte';
@@ -49,7 +50,7 @@
   onDestroy(() => game.stop());
 </script>
 
-<Stage>
+<Stage {game}>
   {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
     <HandEnd end={phase.end} state={game.state} viewer={game.viewer}>
       {#if phase.type === 'matchEnd'}
@@ -58,12 +59,15 @@
       {/if}
       {#snippet action()}
         {#if phase.type === 'matchEnd'}
-          <button type="button" class="button primary" onclick={onfinish}>{t(finishLabel)}</button>
+          <button type="button" class="button primary" onclick={onfinish}>
+            {t(finishLabel)}
+          </button>
         {:else}
           <button type="button" class="button primary" onclick={startNextHand}>
             {t(ui.nextHand)}
           </button>
         {/if}
+        <LookUpButton />
       {/snippet}
     </HandEnd>
   {:else}
@@ -74,6 +78,7 @@
           {t(learningNotice.tableTag)}
         </button>
         <label><input type="checkbox" bind:checked={coach} /> {t(ui.coach)}</label>
+        <LookUpButton />
         <LeaveButton {onleave} />
       {/snippet}
     </Table>

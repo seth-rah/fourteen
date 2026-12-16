@@ -15,7 +15,7 @@ const cellsOf = (row: HTMLElement) =>
     .map((cell) => cell.textContent!.replace(/\s+/g, ' ').trim());
 
 it('shows dealer and non-dealer, Ron and Tsumo at once', () => {
-  render(ScoreTable, { players: 4 });
+  render(ScoreTable);
   const [ron, tsumo] = rowsOf(/^30 fu/);
   expect(cellsOf(ron!)).toEqual(
     ['11,600', '5,800', '2,900', '1,500', '1,000', '2,000', '3,900', '7,700'].map(
@@ -43,13 +43,12 @@ it.each([
   { lit: { han: 3, fu: 40, by: 'ron', dealer: true }, value: '7,700' },
   { lit: { han: 7, fu: 30, by: 'ron', dealer: false }, value: '12,000' },
 ] as const)('points out only $value for the win it belongs to', ({ lit, value }) => {
-  render(ScoreTable, { players: 4, lit });
+  render(ScoreTable, { lit });
   expect(screen.getByRole('cell', { current: true })).toHaveTextContent(value);
 });
 
 it('still shows a win with more fu than the table lists', () => {
   render(ScoreTable, {
-    players: 4,
     lit: { han: 4, fu: 120, by: 'ron', dealer: false },
     compact: true,
   });

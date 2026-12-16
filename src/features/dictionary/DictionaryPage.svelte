@@ -1,14 +1,21 @@
 <script lang="ts">
-  import { route } from '../../app/router.svelte';
   import { entryFor } from '../../content/dictionary';
   import EntryList from './EntryList.svelte';
   import EntryPage from './EntryPage.svelte';
 
-  const entry = $derived(route.path[0] ? entryFor(route.path[0]) : undefined);
+  interface Props {
+    path: string[];
+    /** Whether entries offer to leave for another part of the app. */
+    showsTryIt?: boolean;
+  }
+
+  let { path, showsTryIt = true }: Props = $props();
+
+  const entry = $derived(path[0] ? entryFor(path[0]) : undefined);
 </script>
 
 {#if entry}
-  <EntryPage {entry} />
+  <EntryPage {entry} openedTopic={path[0]} {showsTryIt} />
 {:else}
   <EntryList />
 {/if}

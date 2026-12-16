@@ -359,7 +359,8 @@
   .right {
     grid-area: right;
     display: flex;
-    gap: 0.4rem;
+    flex-wrap: wrap-reverse;
+    gap: 0.1rem 0.4rem;
     align-items: center;
     align-self: start;
     justify-content: flex-end;

@@ -139,6 +139,43 @@ it.each([[['pin']], [['dragons']], [['man', 'winds']], [['sou', 'dragons']]] as 
   },
 );
 
+it('asks for the discard that leads to tenpai fastest, and never ranks finished waits', () => {
+  for (const card of cardsOf('discards', 100)) {
+    const hand = tilesOf(card);
+    const speeds = new Map(
+      [...new Set(hand)].map((tile) => {
+        const rest = hand.toSpliced(hand.indexOf(tile), 1);
+        const distance = shanten(rest);
+        const helpful = TILE_TYPES.filter(
+          (type) => hand.filter((held) => held === type).length < 4,
+        ).filter((type) => shanten([...rest, type]) < distance);
+        const copies = helpful.reduce(
+          (sum, type) => sum + 4 - hand.filter((held) => held === type).length,
+          0,
+        );
+        return [tile, { distance, copies }];
+      }),
+    );
+    const [right] = card.options.map((option) => 'tiles' in option && option.tiles);
+    const best = speeds.get(right as TileCode)!;
+    expect(best.distance).toBeGreaterThan(0);
+    expect(card.why.en).toContain(`closer to tenpai: ${best.copies}.`);
+    for (const [tile, { distance, copies }] of speeds) {
+      if (tile === right) continue;
+      const isSlower =
+        distance > best.distance || (distance === best.distance && copies < best.copies);
+      expect(isSlower, `${card.tiles}: ${tile}`).toBe(true);
+    }
+  }
+});
+
+it('says that pure tile efficiency is only about speed', async () => {
+  await openDrill('discards');
+  expect(screen.getByRole('heading', { name: 'Pure tile efficiency' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: /tenpai fastest/ })).toBeVisible();
+  expect(screen.getByText(/only counts how fast you reach/)).toBeVisible();
+});
+
 it('counts shanten correctly', () => {
   for (const card of cardsOf('shanten')) {
     const distance = shanten(tilesOf(card));
@@ -221,6 +258,25 @@ it('never calls a yaku wrong that another reading of the hand contains', () => {
   expect(twins).toEqual([]);
 });
 
+it('asks for points without giving han and fu away, and names them with the result', async () => {
+  await openDrill('points');
+  expect(screen.getByRole('heading', { name: 'How many points?' })).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/\d+ (han|fu)\b/);
+  const answers = within(screen.getByRole('group', { name: 'Answers' })).getAllByRole('button');
+  await userEvent.click(answers[0]!);
+  expect(screen.getByText(/\d+ han, \d+ fu, .*(Ron|Tsumo)/)).toBeVisible();
+});
+
+it('starts counting points with hands of few han and fu', () => {
+  const rng = createRng(5);
+  const { makeCard } = drills.find(({ id }) => id === 'points')!;
+  for (let index = 0; index < 100; index++) {
+    const { win } = makeCard(rng, false, TILE_KINDS) as QuestionCard;
+    expect(win!.han).toBeLessThanOrEqual(4);
+    expect(win!.fu).toBeLessThanOrEqual(40);
+  }
+});
+
 it('says why an open hand without extra fu counts as 30', () => {
   const lifted = cardsOf('fu', RARE_CASE_CARDS).filter(
     ({ win }) => win!.fu === 30 && win!.reading.rawFu === 20,
@@ -260,17 +316,28 @@ describe('reading without marks', () => {
       .getAllByRole('button')
       .map((option) => option.textContent.trim());
 
-  it('lets the player choose the tiles and remembers the choice', async () => {
+  const start = () => userEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+  it('asks for the tiles before the first question and remembers the choice', async () => {
     await openDrill('reading');
+    expect(screen.queryByRole('group', { name: 'Answers' })).not.toBeInTheDocument();
     for (const name of ['Pin', 'Man', 'Winds', 'Dragons']) await userEvent.click(choice(name));
     expect(choice('Pin')).toBeDisabled();
+    await start();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     for (const name of answers()) expect(name).toMatch(/ Pin$/);
 
     await openDrill('reading');
     expect(choice('Pin')).toBeChecked();
     expect(choice('Man')).not.toBeChecked();
+    await start();
     for (const name of answers()) expect(name).toMatch(/ Pin$/);
   });
+});
+
+it('says before sorting that one of the five blocks stays unfinished', async () => {
+  await openDrill('blocks');
+  expect(screen.getByText(/Make 5 blocks.*One group stays unfinished/)).toBeVisible();
 });
 
 describe('a round', () => {

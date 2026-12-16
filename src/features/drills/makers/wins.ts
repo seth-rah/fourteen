@@ -250,6 +250,7 @@ const DEALER = 0;
 export const makeScoreCard: CardMaker = (rng, isHard) =>
   fromRandomWin(rng, ({ result }) => {
     const { han, fu, limit, input } = result;
+    if (!isHard && (han > EASY_HAN || fu > EASY_FU)) return null;
     const isDealer = input.seatWind === DEALER;
     const worth = (countedHan: number, dealer = isDealer): Text =>
       paymentText(paymentFor(basicPoints(countedHan, fu).basic, { by: input.by, dealer }, 4));
@@ -265,11 +266,8 @@ export const makeScoreCard: CardMaker = (rng, isHard) =>
       texts.map(({ en }) => en),
     );
     if (!answers) return null;
-    const given = `${han} han, ${fu} fu`;
     return {
-      question: isHard
-        ? { en: 'How many points?', de: 'Wie viele Punkte?' }
-        : { en: `${given}. How many points?`, de: `${given}. Wie viele Punkte?` },
+      question: { en: 'How many points?', de: 'Wie viele Punkte?' },
       win: result,
       options: mapOptions(answers, (answer) => ({
         label: texts.find(({ en }) => en === answer)!,
@@ -277,7 +275,7 @@ export const makeScoreCard: CardMaker = (rng, isHard) =>
       why: inBothLanguages((language) => {
         const role = isDealer ? 'Dealer' : language === 'en' ? 'Non-dealer' : 'Kein Dealer';
         const size = limit ? `${limitNames[limit]}, ` : '';
-        return `${given}, ${role}, ${input.by === 'ron' ? 'Ron' : 'Tsumo'}: ${size}${right[language]}`;
+        return `${han} han, ${fu} fu, ${role}, ${input.by === 'ron' ? 'Ron' : 'Tsumo'}: ${size}${right[language]}`;
       }),
     };
   });

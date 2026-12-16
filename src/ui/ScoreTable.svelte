@@ -11,17 +11,15 @@
     tableCell,
     type TableWinner,
   } from '../engine/scoreTable';
-  import type { PlayerCount } from '../engine/tiles';
 
   interface Props {
-    players: PlayerCount;
     /** The win to light up. */
-    lit?: Omit<TableWinner, 'players'> & { han: number; fu: number };
+    lit?: TableWinner & { han: number; fu: number };
     /** Shows only the rows around the lit win. */
     compact?: boolean;
   }
 
-  let { players, lit, compact = false }: Props = $props();
+  let { lit, compact = false }: Props = $props();
 
   const LINES = ['ron', 'tsumo'] as const;
   const COLUMNS = [
@@ -65,7 +63,7 @@
 
 {#snippet fuCells(by: Line, fu: number, columns: Column[])}
   {#each columns as { han, dealer } (han)}
-    {@const cell = tableCell(han, fu, { by, dealer, players })}
+    {@const cell = tableCell(han, fu, { by, dealer })}
     {@render value(
       by,
       cell ? describe(cell.payment) : '–',
@@ -78,7 +76,7 @@
 {#snippet limitCell(by: Line, row: LimitRow, dealer: boolean)}
   {@render value(
     by,
-    describe(limitPayment(row.han, { by, dealer, players })),
+    describe(limitPayment(row.han, { by, dealer })),
     isLitSide(by, dealer) && isLitLimit(row),
   )}
 {/snippet}

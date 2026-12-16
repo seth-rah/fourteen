@@ -1,10 +1,21 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { ui } from '../../content/ui';
+  import ReferenceHost from '../reference/ReferenceHost.svelte';
+  import type { Game } from './game.svelte';
 
-  let { children }: { children: Snippet } = $props();
+  let { game, children }: { game: Game; children: Snippet } = $props();
 </script>
 
-<div class="stage">{@render children()}</div>
+<div class="stage">
+  <ReferenceHost
+    backLabel={ui.backToGame}
+    onopen={() => game.pause()}
+    onclose={() => game.resume()}
+  >
+    <div class="game">{@render children()}</div>
+  </ReferenceHost>
+</div>
 
 <style>
   .stage {
@@ -12,8 +23,14 @@
     inset: 0;
     z-index: 10;
     container: stage / size;
-    overflow: auto;
     background: var(--background);
+  }
+
+  .game {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    isolation: isolate;
   }
 
   /* A phone held upright shows the table sideways, so it always gets the long edge. */

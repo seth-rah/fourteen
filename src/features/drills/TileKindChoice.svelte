@@ -4,8 +4,6 @@
   import { ui } from '../../content/ui';
   import { TILE_KINDS, type TileKind } from '../../engine/tiles';
 
-  let { onchange }: { onchange: () => void } = $props();
-
   const NAMES: Record<TileKind, string> = {
     man: 'Man',
     pin: 'Pin',
@@ -27,7 +25,6 @@
         value={kind}
         disabled={isOnlyOne(kind)}
         bind:group={settings.readingKinds}
-        {onchange}
       />
       {NAMES[kind]}
     </label>
@@ -39,10 +36,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.1rem;
-    margin: 0.9rem 0 0;
+    margin: 0;
     padding: 0.4rem 0.9rem;
     border: 1px solid var(--line);
     border-radius: 0.6rem;
+    font-size: 1rem;
   }
 
   label {

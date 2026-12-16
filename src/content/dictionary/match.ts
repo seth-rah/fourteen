@@ -274,7 +274,7 @@ export const matchEntries: DictionaryEntry[] = [
   {
     id: 'dealer-non-dealer',
     categories: ['match'],
-    level: 'essential',
+    level: 'useful',
     topics: ['dealer', 'non-dealer'],
     aliases: ['parent', 'child', 'east player'],
     summary: {
@@ -567,7 +567,7 @@ export const matchEntries: DictionaryEntry[] = [
   {
     id: 'deal-in',
     categories: ['match'],
-    level: 'essential',
+    level: 'useful',
     aliases: ['dealing in', 'hoju', 'play into'],
     summary: {
       en: 'Your discard completes someone’s hand. You pay for it alone.',

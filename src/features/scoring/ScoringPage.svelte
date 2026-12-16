@@ -1,16 +1,18 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
-  import { linkTo, route } from '../../app/router.svelte';
+  import { linkTo } from '../../app/router.svelte';
   import { scoringPages } from '../../content/scoringPages';
   import { ui } from '../../content/ui';
   import RichText from '../../ui/RichText.svelte';
   import Tabs from '../../ui/Tabs.svelte';
   import ScoreTablePage from './ScoreTablePage.svelte';
 
+  let { path }: { path: string[] } = $props();
+
   const TABLE = 'table';
   const current = $derived(
-    scoringPages.find(({ id }) => id === route.path[0]) ??
-      (route.path[0] === TABLE ? undefined : scoringPages[0]),
+    scoringPages.find(({ id }) => id === path[0]) ??
+      (path[0] === TABLE ? undefined : scoringPages[0]),
   );
   const tabs = $derived([
     ...scoringPages.map(({ id, title }) => ({ id, label: t(title) })),

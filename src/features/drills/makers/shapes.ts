@@ -187,7 +187,7 @@ const isEquallyGood = (a: Discard, b: Discard): boolean =>
 export const makeDiscardCard: CardMaker = (rng) =>
   tryUntilFound((): QuestionCard | null => {
     const hand = disturbed(rng, finishedHand(rng), 2);
-    if (!hand || shanten(hand) < 0) return null;
+    if (!hand || shanten(hand) < 1) return null;
     const [best, ...rest] = rankDiscards(hand);
     if (!best || rest.length < 2 || isEquallyGood(best, rest[0]!)) return null;
     const answers = withWrongAnswers(
@@ -197,12 +197,15 @@ export const makeDiscardCard: CardMaker = (rng) =>
     if (!answers) return null;
     return {
       topic: notation(hand),
-      question: { en: 'Which tile do you discard?', de: 'Welchen Stein wirfst du ab?' },
+      question: {
+        en: 'Which discard leads to tenpai fastest?',
+        de: 'Welcher Discard führt am schnellsten zu Tenpai?',
+      },
       tiles: [notation(hand)],
       options: mapOptions(answers, (type) => ({ tiles: type })),
       why: {
-        en: `Helpful tiles without {${best.type}}: ${best.helpful}. No other discard that keeps you this close leaves more.`,
-        de: `Hilfreiche Steine ohne {${best.type}}: ${best.helpful}. Kein anderer Discard, der dich gleich nah lässt, lässt mehr übrig.`,
+        en: `Without {${best.type}} you are ${distanceName(best.shanten + 1)}. Tiles that bring you closer to tenpai: ${best.helpful}. Every other discard is slower.`,
+        de: `Ohne {${best.type}} bist du ${distanceName(best.shanten + 1)}. Steine, die dich näher an Tenpai bringen: ${best.helpful}. Jeder andere Discard ist langsamer.`,
       },
     };
   });

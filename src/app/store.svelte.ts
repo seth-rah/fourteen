@@ -20,7 +20,10 @@ export const canBeKept = (): boolean => navigator.storage?.persist !== undefined
 export const isKept = async (): Promise<boolean> =>
   (await navigator.storage?.persisted?.()) ?? false;
 
-/** Asks the browser not to clear the progress when space runs low. It may ask the player itself. */
+/** Firefox puts the question to the player. All other browsers decide on their own. */
+const asksPlayer = (): boolean => navigator.userAgent.includes('Firefox/');
+
+/** Asks the browser not to clear the progress by itself. */
 export async function keepProgress(): Promise<boolean> {
   declineToKeep();
   return navigator.storage.persist();
@@ -32,8 +35,9 @@ export function declineToKeep(): void {
 }
 
 async function offerToKeep(): Promise<void> {
-  if (settings.askedToKeep || !canBeKept() || (await isKept())) return;
-  keepOffer.isOpen = true;
+  if (!canBeKept() || (await isKept())) return;
+  if (!asksPlayer()) await navigator.storage.persist();
+  else if (!settings.askedToKeep) keepOffer.isOpen = true;
 }
 
 export function completeLesson(lessonId: string, skills: string[]): void {

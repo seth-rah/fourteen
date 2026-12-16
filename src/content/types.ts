@@ -12,6 +12,8 @@ export interface Term {
   /** Japanese name in the English alphabet. Absent when players only use the English name. */
   jp?: string;
   en: string;
+  /** German meaning, shown next to the name. Yaku have none. */
+  de?: string;
   kanji?: string;
 }
 

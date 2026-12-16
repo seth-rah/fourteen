@@ -47,6 +47,10 @@ Drill cards come from seeded makers in `src/features/drills/makers/`. The first 
 always the right one; the screen shuffles them. Each card names its `topic`, so that a round does not repeat it.
 Hands for the yaku drill come from one recipe per yaku in `makers/yakuHands.ts`.
 
+Dictionary, yaku and scoring open in a window on top of a game, lesson or drill (`src/features/reference/`), because
+leaving the page would end it. `ReferenceHost` sends every link to these pages there, so they take their `path` as a
+prop and never read `route`. `craft/` has no such window.
+
 A push to `main` runs all checks. It publishes to GitHub Pages only while the repository is public.
 
 `craft/index.html` is a second page, shared as a prank link. Nothing on it, including its link preview,
@@ -62,8 +66,11 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
 ## Content rules
 
 - Every text is a `Text` with `en` and `de`. English is the default. German uses "du".
-- Terms, yaku names and game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) never
-  get a German version. They live in `src/content/terms.ts`.
+- Terms, yaku names and game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) are never
+  translated inside a text. They live in `src/content/terms.ts`, where every term except a yaku also has
+  a German meaning (`de`) that is shown in brackets after its name.
+- A dictionary entry is `essential` only if a player needs it to play their own hand while ignoring the others,
+  apart from calling their tiles. Everything about safety and reading opponents is `useful` at most.
 - A lesson screen has at most 2 short sentences. A dictionary summary has at most 2 sentences plus up
   to 4 bullets.
 - Inline markers: `{123p}` draws tiles, `[[furiten]]` links a term.
