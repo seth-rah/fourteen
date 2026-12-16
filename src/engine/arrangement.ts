@@ -68,7 +68,8 @@ export function unfinishedBlocks(blocks: TileCode[][]): TileCode[][] {
   return blocks.filter((block) => block.length < GROUP_SIZE && (hasSparePair || !isPair(block)));
 }
 
-const copiesOutside = (type: TileType, hand: TileCode[]): number =>
+/** Copies of a tile that are not in the hand. */
+export const copiesOutside = (type: TileType, hand: TileCode[]): number =>
   COPIES - hand.filter((code) => typeOf(code) === type).length;
 
 /** Types that finish this block and are not all in the hand already. */

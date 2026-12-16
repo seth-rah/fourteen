@@ -2,9 +2,11 @@ import { expect, it } from 'vitest';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
 import { rulesFor } from '../engine/rules';
 import type { Action } from '../engine/state';
-import { codeOf } from '../engine/tiles';
+import { codeOf, typeOf } from '../engine/tiles';
 import { viewFor, type PlayerView } from '../engine/view';
 import type { WallScript } from '../engine/wall';
+import { discardOptions } from './analysis';
+import { playBotMatch } from './botMatches.testkit';
 import { advise, compareDiscard } from './coach';
 
 const LEARNER = 0;
@@ -125,5 +127,75 @@ it('only calls another discard just as good when it keeps the same value', () =>
     ({ id }) => 'tileId' in advice.action && id === advice.action.tileId,
   );
   const [other] = [idOf(view, '1z'), idOf(view, '5z')].filter((id) => id !== advised!.id);
-  expect(compareDiscard(view, advice, other!)!.en).toMatch(/worth more/);
+  expect(compareDiscard(view, advice, other!)!.en).toBe('{1z} is a dora.');
+});
+
+/** Every own turn in several matches between strong bots, as the player in turn sees it. */
+function turnsOfBotMatches(matches: number): PlayerView[] {
+  const turns: PlayerView[] = [];
+  for (let seed = 1; seed <= matches; seed++) {
+    playBotMatch({
+      players: 4,
+      length: 'east',
+      seed,
+      levels: Array(4).fill('strong'),
+      onAction: (state, seat) => turns.push(viewFor(state, seat)),
+    });
+  }
+  return turns.filter(({ offered }) => !offered);
+}
+
+it('asks only questions whose answer is the advised move, and gives true reasons', () => {
+  const seen = { loose: 0, extra: 0, fastest: 0 };
+  for (const view of turnsOfBotMatches(4)) {
+    const { action, nudge, blocks, reason } = advise(view);
+    if (action.type !== 'discard' || !nudge) continue;
+    const discard = codeOf(view.hand.find(({ id }) => id === action.tileId)!);
+    if (/belongs? to no block/.test(nudge.en)) {
+      seen.loose++;
+      expect(blocks!.loose.map(typeOf)).toContain(typeOf(discard));
+    }
+    if (/need only/.test(nudge.en)) {
+      seen.extra++;
+      const unfinished = blocks!.blocks.filter(({ length }) => length < 3).flat();
+      expect(unfinished.map(typeOf)).toContain(typeOf(discard));
+    }
+    if (/more than after any other/.test(reason.en)) {
+      seen.fastest++;
+      const [first, second] = discardOptions(view);
+      expect(typeOf(codeOf(first!.tile))).toBe(typeOf(discard));
+      if (second!.shanten === first!.shanten) {
+        expect(second!.usefulCount).toBeLessThan(first!.usefulCount);
+      }
+    }
+  }
+  expect(Math.min(...Object.values(seen))).toBeGreaterThan(20);
+});
+
+it('explains a weak block by what could still finish it', () => {
+  const view = firstTurn('12p67p79p567s79s44z', '5s');
+  const { action, nudge, reason } = advise(view);
+  expect(nudge!.en).toBe('You have 6 blocks but need only 5. Which one is the weakest?');
+  const discard = codeOf(view.hand.find(({ id }) => 'tileId' in action && id === action.tileId)!);
+  expect(reason.en).toContain(discard.charAt(0));
+  expect(reason.en).toMatch(/so \{\d+[ps]\} can go|is the weakest: only/);
+});
+
+it('asks what four equal tiles are good for when a Kan is advised', () => {
+  const { action, nudge, blocks } = advise(firstTurn('234p345p678s1111z', '9m'));
+  expect(action.type).toBe('kan');
+  expect(nudge!.en).toBe('You hold all four {1z}. What can you do with them?');
+  expect(blocks!.blocks).toContainEqual(['1z', '1z', '1z', '1z']);
+});
+
+it('says why a possible Kan is not advised', () => {
+  const needed = advise(firstTurn('333345p678s789m1z', '2z'));
+  expect(needed.action.type).toBe('discard');
+  expect(needed.aside!.en).toMatch(/Kan with \{3p\} is possible, but you need/);
+
+  const risky = playUntil(
+    { hands: ['234p345p678s1111z', '234p345p678s56s99m'], draws: '9m5z9m9p1p2m' },
+    ({ players, turn }) => turn === LEARNER && players[1]!.riichi,
+  );
+  expect(advise(risky).aside!.en).toMatch(/a new dora could help Right too/);
 });

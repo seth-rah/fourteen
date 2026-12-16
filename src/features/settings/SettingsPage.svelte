@@ -35,6 +35,11 @@
   </label>
   <p id="marks-hint">{t(ui.tileMarksHint)}</p>
   <label class="toggle">
+    <input type="checkbox" bind:checked={settings.readyNotice} aria-describedby="ready-hint" />
+    {t(ui.readyNotice)}
+  </label>
+  <p id="ready-hint">{t(ui.readyNoticeHint)}</p>
+  <label class="toggle">
     <input type="checkbox" bind:checked={settings.reducedMotion} />
     {t(ui.reducedMotion)}
   </label>
@@ -70,7 +75,7 @@
     accent-color: var(--accent);
   }
 
-  #marks-hint {
+  .toggle + p {
     margin: -1.25rem 0 0 2.15rem;
     color: var(--muted);
   }

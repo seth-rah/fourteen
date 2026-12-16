@@ -55,6 +55,22 @@ export const isTerminal = (type: TileType): boolean =>
 export const isTerminalOrHonor = (type: TileType): boolean => isHonor(type) || isTerminal(type);
 export const isWind = (type: TileType): boolean => isHonor(type) && rankOf(type) <= 4;
 
+export const startsSequence = (type: TileType): boolean => !isHonor(type) && rankOf(type) <= 7;
+/** The sequence that starts with this tile. */
+export const sequenceFrom = (type: TileType): TileType[] =>
+  [0, 1, 2].map((step) => `${rankOf(type) + step}${suitOf(type)}` as TileType);
+
+export const TILE_KINDS = ['man', 'pin', 'sou', 'winds', 'dragons'] as const;
+export type TileKind = (typeof TILE_KINDS)[number];
+
+const KIND_OF_SUIT: Record<Suit, TileKind> = { m: 'man', p: 'pin', s: 'sou' };
+
+export function tileKindOf(type: TileType): TileKind {
+  const suit = suitOf(type);
+  if (suit !== 'z') return KIND_OF_SUIT[suit];
+  return isWind(type) ? 'winds' : 'dragons';
+}
+
 export const NORTH: TileType = '4z';
 
 /** Three-player mahjong removes 2-8 of Man. */

@@ -2,9 +2,25 @@ import { coachTexts } from '../content/coach';
 import { fill } from '../content/fill';
 import type { Text } from '../content/types';
 import type { Action } from '../engine/state';
-import { bestArrangement, type Arrangement } from '../engine/arrangement';
-import { codeOf, formatTiles, isHonor, type Tile, type TileCode } from '../engine/tiles';
-import type { PlayerView } from '../engine/view';
+import {
+  arrangementOf,
+  bestArrangement,
+  finishingTypes,
+  unfinishedBlocks,
+  type Arrangement,
+} from '../engine/arrangement';
+import {
+  codeOf,
+  formatTiles,
+  isHonor,
+  rankOf,
+  suitOf,
+  typeOf,
+  type Tile,
+  type TileCode,
+  type TileType,
+} from '../engine/tiles';
+import type { PlayerView, PublicPlayer } from '../engine/view';
 import { positionNames, positionOf } from '../content/positions';
 import {
   dangerOf,
@@ -13,6 +29,7 @@ import {
   shantenOf,
   threatsIn,
   unseenTiles,
+  type DiscardOption,
   type Safety,
   type UsefulTile,
 } from './analysis';
@@ -24,7 +41,10 @@ import {
   planDiscard,
   riskOf,
   discardableTiles,
-  keepValue,
+  kanKeepsPace,
+  ownKans,
+  reasonToKeep,
+  type ActionOf,
 } from './bots';
 
 export interface Advice {
@@ -34,6 +54,8 @@ export interface Advice {
   /** How the hand splits up, or null when blocks do not matter now. */
   blocks: Arrangement | null;
   reason: Text;
+  /** Why another move that looks tempting is not advised. */
+  aside: Text | null;
   /** Tiles that bring the hand closer after the move. */
   helpful: UsefulTile[];
 }
@@ -65,7 +87,94 @@ const lacksYaku = (view: PlayerView): boolean =>
 const copies = (view: PlayerView, tile: Tile): number =>
   view.hand.filter(({ type }) => type === tile.type).length;
 
-function discardReason(view: PlayerView, action: Extract<Action, { type: 'discard' }>): Text {
+const marker = (codes: TileCode[]): string => `{${formatTiles(codes)}}`;
+
+const join = (...sentences: Text[]): Text => ({
+  en: sentences.map(({ en }) => en).join(' '),
+  de: sentences.map(({ de }) => de).join(' '),
+});
+
+const blocksWanted = (handSize: number): number => Math.ceil(handSize / 3);
+
+/** How the hand splits up around a discard, and whether that tile is loose or part of a spare block. */
+interface DiscardBlocks {
+  arrangement: Arrangement;
+  spare: TileCode[] | null;
+}
+
+/** Shows the hand so that the discard is what the split itself suggests giving away. */
+function blocksAround(hand: TileCode[], discard: TileCode): DiscardBlocks {
+  const holdsDiscard = (codes: TileCode[]) =>
+    codes.some((code) => typeOf(code) === typeOf(discard));
+  const best = bestArrangement(hand);
+  if (holdsDiscard(best.loose)) return { arrangement: best, spare: null };
+  const spare = unfinishedBlocks(best.blocks).find(holdsDiscard);
+  if (spare && best.blocks.length > blocksWanted(hand.length)) return { arrangement: best, spare };
+  const { blocks, loose } = bestArrangement(hand.toSpliced(hand.indexOf(discard), 1));
+  return { arrangement: arrangementOf(blocks, [...loose, discard]), spare: null };
+}
+
+const copiesLeft = (view: PlayerView, types: TileType[]): number => {
+  const unseen = unseenTiles(view);
+  return types.reduce((sum, type) => sum + (unseen.get(type) ?? 0), 0);
+};
+
+const isNeighbour = (type: TileType, other: TileType): boolean =>
+  type !== other &&
+  !isHonor(type) &&
+  suitOf(type) === suitOf(other) &&
+  Math.abs(rankOf(type) - rankOf(other)) <= 2;
+
+/** What this tile does, or rather does not do, for the hand. */
+function whyThisTile(view: PlayerView, tile: Tile): Text {
+  const { why } = coachTexts;
+  const hand = view.hand.map(codeOf);
+  const { arrangement, spare } = blocksAround(hand, codeOf(tile));
+  if (spare) {
+    const left = copiesLeft(view, finishingTypes(spare));
+    const isWeakest = unfinishedBlocks(arrangement.blocks).every(
+      (block) => block === spare || copiesLeft(view, finishingTypes(block)) > left,
+    );
+    return fill(isWeakest ? why.weakestBlock : why.spareBlock, {
+      wanted: blocksWanted(hand.length),
+      n: arrangement.blocks.length,
+      block: marker(spare),
+      tiles: marker(finishingTypes(spare)),
+      left,
+    });
+  }
+  const isAlone = copies(view, tile) === 1;
+  if (isHonor(tile.type) && isAlone) return why.loneHonor;
+  const hasNeighbours = view.hand.some(({ type }) => isNeighbour(tile.type, type));
+  const reason = hasNeighbours ? why.neighboursBusy : isAlone ? why.isolated : why.tooManyCopies;
+  return fill(reason, { tile: marker([codeOf(tile)]) });
+}
+
+/** How many tiles still help after this discard, and why it is worth it when others leave more. */
+function whyThisSpeed(view: PlayerView, option: DiscardOption): Text {
+  const { speed, keep } = coachTexts;
+  const others = discardOptions(view, discardableTiles(view)).filter(
+    ({ tile, shanten }) => tile.type !== option.tile.type && shanten === option.shanten,
+  );
+  const fastest = others[0];
+  const n = option.usefulCount;
+  if (!fastest || fastest.usefulCount < n) return fill(speed.most, { n });
+  if (fastest.usefulCount === n) return fill(speed.tied, { n });
+
+  const tile = marker([codeOf(option.tile)]);
+  const other = marker([codeOf(fastest.tile)]);
+  const threat = mainThreat(view);
+  if (threat && riskOf(fastest.tile, view) > riskOf(option.tile, view)) {
+    return fill(speed.safer, { other, tile, who: nameOf(threat, view) });
+  }
+  const counts = { other, n, best: fastest.usefulCount };
+  const reason = reasonToKeep(fastest.tile, option.tile, view);
+  return reason
+    ? fill(speed.worthIt, { ...counts, why: fill(keep[reason], { tile: other }) })
+    : fill(speed.close, counts);
+}
+
+function discardReason(view: PlayerView, action: ActionOf<'discard'>): Text {
   const tile = view.hand.find(({ id }) => id === action.tileId)!;
   const { option, isFolding } = planDiscard(view);
   if (action.riichi) return fill(coachTexts.riichi, { n: option.usefulCount });
@@ -73,8 +182,8 @@ function discardReason(view: PlayerView, action: Extract<Action, { type: 'discar
   if (isFolding) return coachTexts.fold[safetyOf(tile, view)];
   if (lacksYaku(view)) return coachTexts.noYaku;
   if (option.shanten === 0) return fill(coachTexts.tenpai, { n: option.usefulCount });
-  if (isHonor(tile.type) && copies(view, tile) === 1) return coachTexts.loneHonor;
-  return fill(coachTexts.efficient, { n: option.usefulCount });
+  if (!blocksOf(view)) return whyThisSpeed(view, option);
+  return join(whyThisTile(view, tile), whyThisSpeed(view, option));
 }
 
 function passReason(view: PlayerView): Text {
@@ -111,8 +220,6 @@ function reasonFor(view: PlayerView, action: Action): Text {
   }
 }
 
-const marker = (codes: TileCode[]): string => `{${formatTiles(codes)}}`;
-
 const PAIRS_WANTED = 7;
 /** At most this far away, Seven Pairs or Thirteen Orphans are worth talking about. */
 const NEAR = 2;
@@ -128,26 +235,60 @@ function blocksOf(view: PlayerView): Arrangement | null {
   return distance <= NEAR && distance < arrangement.missing - 1 ? null : arrangement;
 }
 
-function nudgeAboutBlocks(view: PlayerView, blocks: Arrangement | null): Text {
+/** A question about the weakest part of the hand, with the split it refers to. */
+function questionAbout(view: PlayerView, discard: Tile): Pick<Advice, 'nudge' | 'blocks'> {
   const { nudge } = coachTexts;
-  if (lacksYaku(view)) return nudge.noYaku;
+  const blocks = blocksOf(view);
+  if (lacksYaku(view)) return { nudge: nudge.noYaku, blocks };
   if (!blocks) {
     const missingPairs = PAIRS_WANTED - pairsIn(view);
-    return missingPairs === shantenOf(view.hand) + 1 ? nudge.pairs : nudge.orphans;
+    const isNearPairs = missingPairs === shantenOf(view.hand) + 1;
+    return { nudge: isNearPairs ? nudge.pairs : nudge.orphans, blocks };
   }
-  const { loose } = blocks;
-  if (loose.length > 0) {
-    return fill(loose.length === 1 ? nudge.looseOne : nudge.loose, { tiles: marker(loose) });
+  const hand = view.hand.map(codeOf);
+  const { arrangement, spare } = blocksAround(hand, codeOf(discard));
+  if (spare) {
+    const counts = { n: arrangement.blocks.length, wanted: blocksWanted(hand.length) };
+    return { nudge: fill(nudge.extra, counts), blocks: arrangement };
   }
-  const wanted = Math.ceil(view.hand.length / 3);
-  return blocks.blocks.length > wanted ? nudge.tooMany : nudge.break;
+  const { loose } = arrangement;
+  return {
+    nudge: fill(loose.length === 1 ? nudge.looseOne : nudge.loose, { tiles: marker(loose) }),
+    blocks: arrangement,
+  };
 }
 
-function nudgeAboutThreat(view: PlayerView): Text {
+/** The opponent most likely to win soon. */
+function mainThreat(view: PlayerView): PublicPlayer | null {
   const [first, ...others] = threatsIn(view);
-  const { opponent } = others.reduce((a, b) => (b.weight > a.weight ? b : a), first!);
-  const position = positionOf(opponent.seat, view.seat, view.playerCount);
-  return fill(coachTexts.nudge.fold, { who: positionNames[position] });
+  return first ? others.reduce((a, b) => (b.weight > a.weight ? b : a), first).opponent : null;
+}
+
+const nameOf = ({ seat }: PublicPlayer, view: PlayerView): Text =>
+  positionNames[positionOf(seat, view.seat, view.playerCount)];
+
+/** The hand with the four tiles of a Kan as one finished block. */
+function kanQuestion(view: PlayerView, { kind, tileIds }: ActionOf<'kan'>) {
+  const used = view.hand.filter(({ id }) => tileIds.includes(id)).map(codeOf);
+  const { blocks, loose, ...distance } = bestArrangement(
+    view.hand.filter(({ id }) => !tileIds.includes(id)).map(codeOf),
+  );
+  const quad = Array.from({ length: 4 }, (_, index) => used[index] ?? typeOf(used[0]!));
+  const { fourAlike, fitsPon } = coachTexts.nudge;
+  return {
+    nudge: fill(kind === 'ankan' ? fourAlike : fitsPon, { tile: marker([typeOf(used[0]!)]) }),
+    blocks: { ...distance, loose, blocks: [quad, ...blocks] },
+  };
+}
+
+/** Why a possible Kan is better left alone. */
+function asideAboutKan(view: PlayerView, action: Action): Text | null {
+  const [kan] = ownKans(view);
+  if (!kan || action.type !== 'discard') return null;
+  const tile = marker(view.hand.filter(({ id }) => id === kan.tileIds[0]).map(({ type }) => type));
+  if (!kanKeepsPace(view, kan)) return fill(coachTexts.kanNeeded, { tile });
+  const threat = mainThreat(view);
+  return threat && fill(coachTexts.kanRisky, { tile, who: nameOf(threat, view) });
 }
 
 type Lesson = Pick<Advice, 'nudge' | 'blocks' | 'helpful'>;
@@ -161,11 +302,13 @@ function lessonFor(view: PlayerView, action: Action): Lesson {
       return { ...plain, nudge: nudge.win };
     case 'discard': {
       const { option, isFolding } = planDiscard(view);
-      if (isFolding) return { ...plain, nudge: nudgeAboutThreat(view) };
-      const blocks = blocksOf(view);
+      if (isFolding) {
+        return { ...plain, nudge: fill(nudge.fold, { who: nameOf(mainThreat(view)!, view) }) };
+      }
+      const question = questionAbout(view, option.tile);
       return {
-        nudge: action.riichi ? nudge.riichi : nudgeAboutBlocks(view, blocks),
-        blocks,
+        ...question,
+        nudge: action.riichi ? nudge.riichi : question.nudge,
         helpful: option.useful,
       };
     }
@@ -178,6 +321,7 @@ function lessonFor(view: PlayerView, action: Action): Lesson {
         blocks: blocksOf(view),
       };
     case 'kan':
+      return { ...plain, ...kanQuestion(view, action) };
     case 'kita':
     case 'kyuushu':
       return plain;
@@ -187,39 +331,59 @@ function lessonFor(view: PlayerView, action: Action): Lesson {
 /** The move a strong player would make, with a question that leads there and one short reason. */
 export function advise(view: PlayerView): Advice {
   const action = chooseAction(view, 'strong', 0);
-  return { action, reason: reasonFor(view, action), ...lessonFor(view, action) };
+  return {
+    action,
+    reason: reasonFor(view, action),
+    aside: asideAboutKan(view, action),
+    ...lessonFor(view, action),
+  };
 }
 
+/** More lost tiles than this are only counted, not named. */
+const LOST_NAMED = 4;
+
+const optionFor = (options: DiscardOption[], type: TileType | undefined) =>
+  options.find(({ tile }) => tile.type === type);
+
 /**
- * How another discard compares with the advised one, by default the best of the others.
+ * How another discard compares with the advised one: by default a loose tile the hint points at,
+ * or else the best of the others.
  * Null when the advice is no discard or the tiles are of the same kind.
  */
 export function compareDiscard(
   view: PlayerView,
-  { action }: Advice,
+  { action, blocks }: Advice,
   tileId: number | null,
 ): Text | null {
   if (action.type !== 'discard') return null;
   const typeOfTile = (id: number) => view.hand.find((tile) => tile.id === id)?.type;
   const options = discardOptions(view, discardableTiles(view));
-  const advised = options.find(({ tile }) => tile.type === typeOfTile(action.tileId))!;
+  const advised = optionFor(options, typeOfTile(action.tileId))!;
+  const others = options.filter((option) => option !== advised);
+  const looseTypes = blocks?.loose.map(typeOf) ?? [];
   const other =
     tileId === null
-      ? options.find((option) => option !== advised)
-      : options.find(({ tile }) => tile.type === typeOfTile(tileId));
+      ? (others.find(({ tile }) => looseTypes.includes(tile.type)) ?? others[0])
+      : optionFor(options, typeOfTile(tileId));
   if (!other || other === advised) return null;
 
-  const { compare } = coachTexts;
+  const { compare, keep } = coachTexts;
   const tile = marker([codeOf(other.tile)]);
   const isRiskier = riskOf(other.tile, view) > riskOf(advised.tile, view);
   if (planDiscard(view).isFolding && isRiskier) return fill(compare.riskier, { tile });
   if (other.shanten > advised.shanten) return fill(compare.slower, { tile });
   if (other.usefulCount < advised.usefulCount) {
-    return fill(compare.fewer, { tile, n: other.usefulCount, best: advised.usefulCount });
+    const lost = advised.useful
+      .map(({ type }) => type)
+      .filter((type) => !other.useful.some((useful) => useful.type === type));
+    const counts = { tile, n: other.usefulCount, best: advised.usefulCount };
+    return lost.length > LOST_NAMED
+      ? fill(compare.fewer, counts)
+      : fill(compare.loses, { ...counts, lost: marker(lost) });
   }
   if (isRiskier) return fill(compare.riskier, { tile });
-  if (keepValue(other.tile, view) > keepValue(advised.tile, view)) {
-    return fill(compare.worthMore, { tile });
-  }
-  return fill(compare.equal, { tile });
+  const reason = reasonToKeep(other.tile, advised.tile, view);
+  return reason
+    ? fill({ en: `${keep[reason].en}.`, de: `${keep[reason].de}.` }, { tile })
+    : fill(compare.equal, { tile });
 }

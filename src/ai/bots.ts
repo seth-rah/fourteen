@@ -24,7 +24,7 @@ import {
 
 export type BotLevel = 'beginner' | 'normal' | 'strong';
 
-type ActionOf<Type extends Action['type']> = Extract<Action, { type: Type }>;
+export type ActionOf<Type extends Action['type']> = Extract<Action, { type: Type }>;
 type CallAction = ActionOf<'chi' | 'pon'>;
 
 const KOKUSHI_KINDS = 10;
@@ -126,13 +126,31 @@ export function bestCall(view: PlayerView): CallOutcome | null {
   return worthwhile.sort((a, b) => a.after - b.after || b.usefulCount - a.usefulCount)[0] ?? null;
 }
 
+/** What makes a tile worth keeping, the strongest reason first. */
+const KEEP_REASONS = ['dora', 'red', 'yaku', 'connects'] as const;
+export type KeepReason = (typeof KEEP_REASONS)[number];
+
+const keepWeights = ({ type, red }: Tile, view: PlayerView): Record<KeepReason, number> => ({
+  dora: doraTypes(view).includes(type) ? 6 : 0,
+  red: red ? 6 : 0,
+  yaku: isValueType(type, { view }) ? 2 : 0,
+  connects: isHonor(type) ? 0 : isTerminalOrHonor(type) ? 1 : 3,
+});
+
 /** Breaks ties between equally fast discards: lone honors go first, dora and red fives last. */
-export function keepValue(tile: Tile, view: PlayerView): number {
-  const { type, red } = tile;
-  const dora = doraTypes(view).includes(type) ? 6 : 0;
-  const value = isValueType(type, { view }) ? 2 : 0;
-  const centre = isHonor(type) ? 0 : isTerminalOrHonor(type) ? 1 : 3;
-  return dora + (red ? 6 : 0) + value + centre;
+export const keepValue = (tile: Tile, view: PlayerView): number =>
+  Object.values(keepWeights(tile, view)).reduce((sum, weight) => sum + weight, 0);
+
+const canBeTriplet = ({ type }: Tile, view: PlayerView): boolean =>
+  countType(view.hand, type) + (unseenTiles(view).get(type) ?? 0) >= 3;
+
+/** Why one tile should rather stay than another, or undefined when it should not. */
+export function reasonToKeep(tile: Tile, over: Tile, view: PlayerView): KeepReason | undefined {
+  if (keepValue(tile, view) <= keepValue(over, view)) return undefined;
+  const [own, other] = [keepWeights(tile, view), keepWeights(over, view)];
+  return KEEP_REASONS.find(
+    (reason) => own[reason] > other[reason] && (reason !== 'yaku' || canBeTriplet(tile, view)),
+  );
 }
 
 const speedScore = (option: DiscardOption, view: PlayerView): number =>
@@ -220,15 +238,17 @@ const wantsKokushi = (view: PlayerView): boolean => terminalKinds(view.hand) >= 
 const keepsNorth = (view: PlayerView): boolean =>
   wantsKokushi(view) || countType(view.hand, NORTH) === 3;
 
-function worthwhileKan(view: PlayerView, isThreatened: boolean): Action | undefined {
-  const before = shantenOf(view.hand);
-  return actionsOf(view, 'kan').find(({ kind, tileIds }) => {
-    if (kind === 'daiminkan') return false;
-    const rest = view.hand.filter(({ id }) => !tileIds.includes(id));
-    const keepsPace = shantenOf(rest) <= before;
-    return keepsPace && (!isThreatened || view.players[view.seat]!.riichi);
-  });
-}
+/** A Kan from the own hand, as opposed to one that takes a discard. */
+export const ownKans = (view: PlayerView): ActionOf<'kan'>[] =>
+  actionsOf(view, 'kan').filter(({ kind }) => kind !== 'daiminkan');
+
+export const kanKeepsPace = (view: PlayerView, { tileIds }: ActionOf<'kan'>): boolean =>
+  shantenOf(view.hand.filter(({ id }) => !tileIds.includes(id))) <= shantenOf(view.hand);
+
+const worthwhileKan = (view: PlayerView, isThreatened: boolean): Action | undefined =>
+  ownKans(view).find(
+    (kan) => kanKeepsPace(view, kan) && (!isThreatened || view.players[view.seat]!.riichi),
+  );
 
 const winningAction = (view: PlayerView): Action | undefined => actionsOf(view, 'tsumo', 'ron')[0];
 

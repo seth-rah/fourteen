@@ -19,12 +19,13 @@
 
 <section>
   {#if 'blocks' in card}
-    <BlockExercise tiles={card.blocks} onsolved={(wasShown) => (isRight = !wasShown)} />
+    <BlockExercise tiles={card.blocks} onsolved={(right) => (isRight = right)} />
   {:else}
     <QuestionCard {card} onanswer={(right) => (isRight = right)} />
   {/if}
   {#if isRight !== null}
     {@const answer = isRight}
+    {#if !answer}<p>{t(ui.comesBack)}</p>{/if}
     <button class="button primary" type="button" onclick={() => onnext(answer)}>
       {t(ui.continue)}
     </button>
@@ -39,6 +40,11 @@
     gap: 1.25rem;
     justify-items: center;
     padding-block: 1.25rem;
+  }
+
+  p {
+    margin: 0;
+    font-weight: 600;
   }
 
   .button {

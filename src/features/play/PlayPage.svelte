@@ -5,6 +5,7 @@
   import { ui } from '../../content/ui';
   import { rulesFor, type MatchLength } from '../../engine/rules';
   import Choice from '../../ui/Choice.svelte';
+  import LearningNotice from '../../ui/LearningNotice.svelte';
   import Match from './Match.svelte';
 
   let players = $state<'4' | '3'>(route.path[0] === '3' ? '3' : '4');
@@ -56,6 +57,7 @@
       ]}
     />
     <label><input type="checkbox" bind:checked={coach} /> {t(ui.coachHint)}</label>
+    <LearningNotice listsAids />
     <button type="button" class="button primary" onclick={() => (isPlaying = true)}>
       {t(ui.startGame)}
     </button>

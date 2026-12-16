@@ -2,9 +2,12 @@ import { pick, randomInt, shuffle, type Rng } from './rng';
 import type { MeldKind, WinInput } from './score';
 import {
   codeOf,
+  compareCodes,
   isHonor,
   isTerminalOrHonor,
   rankOf,
+  sequenceFrom,
+  startsSequence,
   suitOf,
   tileSet,
   typesInPlay,
@@ -54,13 +57,9 @@ class TilePool {
   }
 }
 
-const sequenceFrom = (type: TileType): TileType[] =>
-  [0, 1, 2].map((step) => `${rankOf(type) + step}${suitOf(type)}` as TileType);
-
 function randomGroup(rng: Rng, types: TileType[], allowed: Filter, sequenceChance: number) {
   const start = pick(rng, types);
-  const canStartSequence = !isHonor(start) && rankOf(start) <= 7;
-  if (canStartSequence && rng() < sequenceChance) {
+  if (startsSequence(start) && rng() < sequenceChance) {
     const sequence = sequenceFrom(start);
     if (sequence.every((type) => types.includes(type) && allowed(type))) return sequence;
   }
@@ -118,7 +117,7 @@ export function randomWin(rng: Rng, players: PlayerCount): WinInput | null {
   pool.take(new Array<TileType>(kita).fill('4z'));
 
   return {
-    concealed,
+    concealed: concealed.sort(compareCodes),
     melds,
     winTile: winTile!,
     by: rng() < 0.5 ? 'tsumo' : 'ron',

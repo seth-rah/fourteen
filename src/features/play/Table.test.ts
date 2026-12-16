@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/dom';
 import { render } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { settings } from '../../app/store.svelte';
 import { rulesFor } from '../../engine/rules';
 import type { Action } from '../../engine/state';
 import type { PlayerCount } from '../../engine/tiles';
@@ -94,6 +95,42 @@ it('shows what a Riichi would wait for and how many copies are left', async () =
   expect(within(waits()).getByText('(7 left)')).toBeVisible();
 });
 
+const choices = () => screen.queryByRole('region', { name: 'You can be ready' });
+
+it('says which discard leaves one tile missing, then what it would wait for', async () => {
+  sitDown(4, '234p345p678s56s99m', '1z1p1p1p');
+  expect(choices()).toHaveTextContent('Waiting tiles: 7');
+
+  await user.click(within(choices()!).getByRole('button', { name: 'East' }));
+  expect(ownTile('East')).toHaveAttribute('aria-pressed', 'true');
+  expect(faceUpIn(waits())).toEqual(expect.arrayContaining(['4 Sou', '7 Sou']));
+  expect(waits()).toHaveTextContent(/Yaku: Pinfu/);
+});
+
+it('leaves the ready notice out when the settings say so', () => {
+  settings.readyNotice = false;
+  sitDown(4, '234p345p678s56s99m', '1z1p1p1p');
+  expect(choices()).not.toBeInTheDocument();
+  settings.readyNotice = true;
+});
+
+it('says when a closed hand could only win with Riichi or Tsumo', async () => {
+  sitDown(4, '123p345p678s46s99m', '1z1p1p1p');
+  await user.click(ownTile('East'));
+  expect(waits()).toHaveTextContent(/No yaku yet, so no Ron. Declare Riichi or win by Tsumo/);
+});
+
+it('shows an open hand which yaku it can still reach', async () => {
+  sitDown(4, '13p345p68s23s55m19m', '1z9m9m2p');
+  await discard('East');
+  await vi.advanceTimersByTimeAsync(10_000);
+  await user.click(screen.getByRole('button', { name: /^Chi with your 1 Pin, 3 Pin/ }));
+  await vi.advanceTimersByTimeAsync(2000);
+  const outlook = screen.getByRole('region', { name: 'Yaku' });
+  expect(outlook).toHaveTextContent(/No yaku/);
+  expect(outlook).not.toHaveTextContent(/Riichi|Tanyao/);
+});
+
 it('warns when the wait was already discarded', async () => {
   sitDown(4, '234p345p678s56s99m', '4s1p1p1p1z');
   await discard('4 Sou');
@@ -140,15 +177,25 @@ it('shows who won, then each yaku in turn, then the points', async () => {
   await vi.advanceTimersByTimeAsync(1600);
   const yaku = () => within(winShow()!).getAllByRole('listitem');
   expect(yaku()).toHaveLength(1);
-  await vi.advanceTimersByTimeAsync(2000);
+  await vi.advanceTimersByTimeAsync(2700);
   expect(yaku().length).toBeGreaterThanOrEqual(3);
 
-  await vi.advanceTimersByTimeAsync(3000);
+  await vi.advanceTimersByTimeAsync(3500);
   expect(within(winShow()!).getByText(/han \+ 20 fu/)).toBeVisible();
   expect(within(winShow()!).getByText(/points/)).toBeVisible();
 
   await vi.advanceTimersByTimeAsync(5000);
   expect(winShow()).not.toBeInTheDocument();
+});
+
+it('points out the tiles of each yaku while it is named', async () => {
+  await win();
+  await vi.advanceTimersByTimeAsync(1600);
+  expect(within(winShow()!).getByTitle('Menzen Tsumo')).toBeVisible();
+  expect(within(winShow()!).queryByTitle('Tanyao')).not.toBeInTheDocument();
+
+  await vi.advanceTimersByTimeAsync(1300);
+  expect(within(winShow()!).queryByTitle('Menzen Tsumo')).not.toBeInTheDocument();
 });
 
 it('lets the player skip the win show', async () => {
@@ -198,4 +245,29 @@ it('returns the keyboard focus after an enlarged view is closed', async () => {
   await user.click(enlarge);
   await user.keyboard('{Escape}');
   expect(enlarge).toHaveFocus();
+});
+
+it('names the dora only where the dead wall is enlarged', async () => {
+  sitDown(4, '234p345p678s56s99m', '1z1p1p1p');
+  expect(screen.queryByRole('group', { name: 'Dora' })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Show larger: Dead wall' }));
+  const closeUp = screen.getByRole('dialog', { name: 'Dead wall' });
+  expect(within(closeUp).getByRole('group', { name: 'Dora' })).toHaveTextContent('points at');
+});
+
+it('marks red fives in the own hand as dora', () => {
+  sitDown(4, '234p340p678s56s99m', '1z1p1p1p');
+  expect(ownTile('5 Pin, red')).toHaveAccessibleDescription('Dora');
+  expect(ownTile('6 Sou')).not.toHaveAccessibleDescription();
+});
+
+it('tells where the other copies of a selected tile are', async () => {
+  sitDown(4, '234p345p678s56s99m', '1z2p9p9p1s');
+  await discard('East');
+  await vi.advanceTimersByTimeAsync(10_000);
+  await user.click(ownTile('2 Pin'));
+  expect(screen.getByRole('status', { name: 'Where is 2 Pin?' })).toHaveTextContent(
+    'On the table: 1. Not seen yet: 2.',
+  );
 });

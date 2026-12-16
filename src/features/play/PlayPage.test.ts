@@ -43,6 +43,26 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const notice = () => screen.queryByRole('region', { name: /tool for learning, not for pro/ });
+
+it('says before and during a game which help is only there for learning', async () => {
+  expect(notice()).toHaveTextContent(/Hints and a coach/);
+  await press('Start');
+  expect(notice()).not.toBeInTheDocument();
+
+  await press('Learning table');
+  expect(notice()).toHaveTextContent(/Where else a tile lies/);
+  await press('Close');
+  expect(notice()).not.toBeInTheDocument();
+});
+
+it('labels a hint as a learning aid', async () => {
+  await press('Start');
+  await reachOwnTurn();
+  await press('Hint');
+  expect(screen.getByRole('region', { name: 'Hint' })).toHaveTextContent('Learning aid');
+});
+
 it('discards a tile on the second tap and lets the others play', async () => {
   await press('Start');
   await reachOwnTurn();
@@ -72,6 +92,11 @@ it('answers a hint with a question first and names the move on request', async (
 
   await press('Show the move');
   expect(hint).toHaveTextContent(/Discard|Riichi/);
+  const copies = within(within(hint).getByRole('list', { name: 'These help you next' }))
+    .getAllByText(/^× /)
+    .map((count) => Number(count.textContent!.slice(2)));
+  const total = copies.reduce((sum, count) => sum + count, 0);
+  expect(hint).toHaveTextContent(new RegExp(`Helpful tiles left: ${total}\\b`));
 
   await press('Close');
   expect(hint).not.toBeInTheDocument();
@@ -99,6 +124,7 @@ it('plays a whole match through to the final result', async () => {
   await press('Start');
   await playToTheEnd();
   expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
+  expect(screen.getByText(/You played with learning aids/)).toBeInTheDocument();
   expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(4);
 
   await press('Return to menu');

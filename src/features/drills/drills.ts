@@ -1,6 +1,11 @@
 import type { Text } from '../../content/types';
 import type { Card, CardMaker } from './card';
-import { makeBlockCard, makeShapeCard } from './makers/shapes';
+import {
+  makeBlockCard,
+  makeCompletionCard,
+  makeDiscardCard,
+  makeDistanceCard,
+} from './makers/shapes';
 import { makeReadingCard, makeTileCard } from './makers/tiles';
 import { makeFuCard, makeHanCard, makeScoreCard, makeYakuCard } from './makers/wins';
 
@@ -10,6 +15,8 @@ export interface Drill {
   hint: Text;
   /** Cards in one round. */
   cards: number;
+  /** Whether the player picks the tiles to practise. */
+  hasTileChoice?: boolean;
   makeCard: CardMaker<Card>;
 }
 
@@ -24,8 +31,12 @@ export const drills: Drill[] = [
   {
     id: 'reading',
     title: { en: 'Reading without marks', de: 'Lesen ohne Eckzeichen' },
-    hint: { en: 'Man, winds and dragons.', de: 'Man, Winds und Dragons.' },
+    hint: {
+      en: 'Choose the tiles you want to practise.',
+      de: 'Wähle die Steine, die du üben willst.',
+    },
     cards: 10,
+    hasTileChoice: true,
     makeCard: makeReadingCard,
   },
   {
@@ -41,9 +52,23 @@ export const drills: Drill[] = [
   {
     id: 'hands',
     title: { en: 'Forming winning hands', de: 'Gewinnhände bauen' },
-    hint: { en: 'What is missing, what can go?', de: 'Was fehlt, was kann weg?' },
+    hint: { en: 'Which tile completes the hand?', de: 'Welcher Stein macht die Hand fertig?' },
     cards: 10,
-    makeCard: makeShapeCard,
+    makeCard: makeCompletionCard,
+  },
+  {
+    id: 'shanten',
+    title: { en: 'Counting shanten', de: 'Shanten zählen' },
+    hint: { en: 'How far away is the hand?', de: 'Wie weit ist die Hand noch weg?' },
+    cards: 10,
+    makeCard: makeDistanceCard,
+  },
+  {
+    id: 'discards',
+    title: { en: 'Choosing a discard', de: 'Den Discard wählen' },
+    hint: { en: 'Which tile helps you least?', de: 'Welcher Stein hilft dir am wenigsten?' },
+    cards: 10,
+    makeCard: makeDiscardCard,
   },
   {
     id: 'yaku',

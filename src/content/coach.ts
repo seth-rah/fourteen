@@ -1,4 +1,4 @@
-import type { OpenPlan } from '../ai/bots';
+import type { KeepReason, OpenPlan } from '../ai/bots';
 import type { Safety } from '../ai/analysis';
 import type { Text } from './types';
 
@@ -24,13 +24,17 @@ export const coachTexts = {
       en: '{tiles} belongs to no block. Do you still need it?',
       de: '{tiles} gehört zu keinem Block. Brauchst du ihn noch?',
     },
-    tooMany: {
-      en: 'You have more blocks than you need. Which one is the weakest?',
-      de: 'Du hast mehr Blöcke, als du brauchst. Welcher ist am schwächsten?',
+    extra: {
+      en: 'You have {n} blocks but need only {wanted}. Which one is the weakest?',
+      de: 'Du hast {n} Blöcke, brauchst aber nur {wanted}. Welcher ist am schwächsten?',
     },
-    break: {
-      en: 'Every tile has a job. Which one gives you the fewest chances?',
-      de: 'Jeder Stein hat eine Aufgabe. Welcher bringt dir die wenigsten Chancen?',
+    fourAlike: {
+      en: 'You hold all four {tile}. What can you do with them?',
+      de: 'Du hast alle vier {tile}. Was kannst du damit machen?',
+    },
+    fitsPon: {
+      en: '{tile} fits your Pon. What can you do with it?',
+      de: '{tile} passt zu deinem Pon. Was kannst du damit machen?',
     },
     noYaku: {
       en: 'Your hand is complete, but without a yaku you may not win. Which tile could bring you one?',
@@ -54,17 +58,26 @@ export const coachTexts = {
       en: '{tile} would take you one step further away.',
       de: '{tile} würde dich einen Schritt weiter wegbringen.',
     },
+    loses: {
+      en: 'After {tile}, {lost} no longer helps: {n} tiles instead of {best}.',
+      de: 'Nach {tile} hilft {lost} nicht mehr: {n} Steine statt {best}.',
+    },
     fewer: {
       en: 'After {tile}, fewer tiles help you: {n} instead of {best}.',
       de: 'Nach {tile} helfen dir weniger Steine: {n} statt {best}.',
     },
     equal: { en: '{tile} is just as good here.', de: '{tile} ist hier genauso gut.' },
-    worthMore: {
-      en: '{tile} is worth more in your hand.',
-      de: '{tile} ist in deiner Hand mehr wert.',
-    },
     riskier: { en: '{tile} is riskier right now.', de: '{tile} ist gerade riskanter.' },
   },
+  keep: {
+    dora: { en: '{tile} is a dora', de: '{tile} ist eine Dora' },
+    red: { en: '{tile} is a red five', de: '{tile} ist eine rote Fünf' },
+    yaku: { en: '{tile} could still become a yaku', de: '{tile} könnte noch ein Yaku werden' },
+    connects: {
+      en: '{tile} connects with more tiles',
+      de: '{tile} passt zu mehr Steinen',
+    },
+  } satisfies Record<KeepReason, Text>,
   win: { en: 'You can win. Take it.', de: 'Du kannst gewinnen. Nimm es.' },
   riichi: {
     en: 'One tile is missing and {n} can still come. Declare Riichi.',
@@ -75,20 +88,60 @@ export const coachTexts = {
     de: 'Nach Riichi wirfst du ab, was du ziehst.',
   },
   tenpai: {
-    en: 'Ready. {n} tiles complete your hand.',
-    de: 'Bereit. {n} Steine vollenden deine Hand.',
+    en: 'Ready. Tiles left that complete your hand: {n}.',
+    de: 'Bereit. Steine, die deine Hand vollenden: noch {n}.',
   },
   noYaku: {
     en: 'Complete, but without a yaku it is no win. Keep changing the hand until it has one.',
     de: 'Fertig, aber ohne Yaku ist es kein Sieg. Bau die Hand um, bis sie einen hat.',
   },
-  loneHonor: {
-    en: 'This honor stands alone and fits into no sequence.',
-    de: 'Dieser Honor steht allein und passt in keine Sequence.',
+  why: {
+    weakestBlock: {
+      en: 'You need {wanted} blocks and have {n}. {block} is the weakest: only {tiles} can finish it, {left} left.',
+      de: 'Du brauchst {wanted} Blöcke und hast {n}. {block} ist am schwächsten: Nur {tiles} hilft hier, und davon gibt es noch {left}.',
+    },
+    spareBlock: {
+      en: 'You need {wanted} blocks and have {n}, so {block} can go.',
+      de: 'Du brauchst {wanted} Blöcke und hast {n}, also kann {block} weg.',
+    },
+    loneHonor: {
+      en: 'This honor stands alone and fits into no sequence.',
+      de: 'Dieser Honor steht allein und passt in keine Sequence.',
+    },
+    isolated: {
+      en: '{tile} connects with nothing in your hand.',
+      de: '{tile} passt zu nichts in deiner Hand.',
+    },
+    tooManyCopies: {
+      en: 'You do not need every {tile}.',
+      de: 'Du brauchst nicht jeden {tile}.',
+    },
+    neighboursBusy: {
+      en: 'The tiles around {tile} do more in other blocks.',
+      de: 'Die Steine um {tile} bringen in anderen Blöcken mehr.',
+    },
   },
-  efficient: {
-    en: 'Without it, {n} tiles still help you. No other discard leaves a better hand.',
-    de: 'Ohne ihn helfen dir noch {n} Steine. Kein anderer Discard lässt eine bessere Hand übrig.',
+  speed: {
+    most: {
+      en: 'Helpful tiles left: {n}, more than after any other discard that keeps you this close.',
+      de: 'Hilfreiche Steine: noch {n}, mehr als nach jedem anderen Discard, der dich gleich nah lässt.',
+    },
+    tied: {
+      en: 'Helpful tiles left: {n}. No other discard that keeps you this close leaves more.',
+      de: 'Hilfreiche Steine: noch {n}. Kein anderer Discard, der dich gleich nah lässt, lässt mehr übrig.',
+    },
+    close: {
+      en: 'Helpful tiles left: {n}. Without {other} it would be {best}.',
+      de: 'Hilfreiche Steine: noch {n}. Ohne {other} wären es {best}.',
+    },
+    safer: {
+      en: '{other} would be faster, but {tile} is safer against {who}.',
+      de: '{other} wäre schneller, aber {tile} ist sicherer gegen {who}.',
+    },
+    worthIt: {
+      en: 'Without {other}, {best} tiles would help instead of {n}, but {why}.',
+      de: 'Ohne {other} würden {best} statt {n} Steine helfen, aber {why}.',
+    },
   },
   callValue: {
     en: 'Three of these are a yaku on their own.',
@@ -129,8 +182,16 @@ export const coachTexts = {
     de: 'Dieses Kan öffnet deine Hand und gibt allen eine neue Dora.',
   },
   kan: {
-    en: 'It costs no speed and reveals another dora.',
-    de: 'Das kostet kein Tempo und deckt eine weitere Dora auf.',
+    en: 'The four count as one block. You draw an extra tile, and a new dora opens.',
+    de: 'Die vier zählen als ein Block. Du ziehst einen Stein extra, und eine neue Dora wird aufgedeckt.',
+  },
+  kanRisky: {
+    en: 'Kan with {tile} is possible, but a new dora could help {who} too.',
+    de: 'Kan mit {tile} geht, aber eine neue Dora könnte auch {who} helfen.',
+  },
+  kanNeeded: {
+    en: 'Kan with {tile} is possible, but you need {tile} in another block.',
+    de: 'Kan mit {tile} geht, aber du brauchst {tile} in einem anderen Block.',
   },
   kita: {
     en: 'Set North aside: 1 han and a new tile.',

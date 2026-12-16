@@ -3,12 +3,11 @@
   import { t } from '../../app/language.svelte';
   import { compareDiscard, type Advice } from '../../ai/coach';
   import { ui } from '../../content/ui';
-  import { partsOf } from '../../engine/arrangement';
-  import { formatTiles } from '../../engine/tiles';
   import type { PlayerView } from '../../engine/view';
+  import BlockRow from '../../ui/BlockRow.svelte';
   import RichText from '../../ui/RichText.svelte';
   import Tile from '../../ui/Tile.svelte';
-  import TileRows from '../../ui/TileRows.svelte';
+  import AidTag from './AidTag.svelte';
   import { moveName } from './actionOptions';
 
   interface Props {
@@ -22,8 +21,6 @@
 
   let { advice, view, selectedId, showsAnswer = $bindable(), onclose }: Props = $props();
 
-  const MOST_HELPFUL = 6;
-
   let panel = $state<HTMLElement>();
 
   const focusPanel = () => panel?.focus({ preventScroll: true });
@@ -34,16 +31,14 @@
     focusPanel();
   }
 
-  const { blocks } = $derived(advice);
+  const { blocks, helpful } = $derived(advice);
   const move = $derived(moveName(view, advice.action));
-  const helpful = $derived(
-    advice.helpful.toSorted((a, b) => b.left - a.left).slice(0, MOST_HELPFUL),
-  );
   const comparison = $derived(compareDiscard(view, advice, selectedId));
 </script>
 
 <section bind:this={panel} tabindex="-1" aria-label={t(ui.hint)}>
   <div class="content">
+    <AidTag />
     {#if showsAnswer || !advice.nudge}
       <p>
         <strong><RichText text={{ en: move, de: move }} /></strong>
@@ -59,6 +54,7 @@
           </ul>
         </div>
       {/if}
+      {#if advice.aside}<p><RichText text={advice.aside} /></p>{/if}
       {#if comparison}<p role="status"><RichText text={comparison} /></p>{/if}
     {:else}
       <div class="question">
@@ -74,7 +70,7 @@
           {/if}
           {t(ui.yourBlocks)}:
         </p>
-        <TileRows rows={[partsOf(blocks).map(formatTiles).join('|')]} />
+        <BlockRow label={t(ui.yourBlocks)} blocks={blocks.blocks} loose={blocks.loose} />
       {/if}
     {/if}
   </div>
@@ -83,6 +79,7 @@
 
 <style>
   section {
+    --tile-scale: 0.8;
     display: flex;
     gap: 0.5rem;
     align-items: flex-start;

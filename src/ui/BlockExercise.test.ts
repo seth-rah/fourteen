@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { parseTiles } from '../engine/tiles';
 import BlockExercise from './BlockExercise.svelte';
 
-const onsolved = vi.fn<(wasShown: boolean) => void>();
+const onsolved = vi.fn<(isRight: boolean) => void>();
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 const loose = () => screen.getByRole('list', { name: 'Your tiles' });
@@ -30,11 +30,13 @@ const namesIn = (element: HTMLElement) =>
     .getAllByRole('img')
     .map((tile) => tile.getAttribute('aria-label'));
 
-/** Five tiles in a row: 234 + 56 and 23 + 456 both work, 345 strands the two ends. */
-function start() {
+const solveWith = (tiles: string) => {
   onsolved.mockClear();
-  render(BlockExercise, { tiles: parseTiles('23456p777s123m99m'), onsolved });
-}
+  render(BlockExercise, { tiles: parseTiles(tiles), onsolved });
+};
+
+/** Five tiles in a row: 234 + 56 and 23 + 456 both work, 345 strands the two ends. */
+const start = () => solveWith('23456p777s123m99m');
 
 async function makeTheOtherBlocks() {
   await makeBlock('1 Man', '2 Man', '3 Man');
@@ -85,6 +87,17 @@ it.each([
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
 
+it('counts a split finished without a wrong tile as right', async () => {
+  start();
+  await makeTheOtherBlocks();
+  await makeBlock('2 Pin', '3 Pin', '4 Pin');
+  await makeBlock('5 Pin', '6 Pin');
+  expect(screen.getAllByRole('img', { name: 'Missing tile' })).toHaveLength(2);
+  await finishWith('7 Pin');
+  expect(feedback()).toHaveTextContent(/whole hand is waiting for/);
+  expect(onsolved).toHaveBeenCalledExactlyOnceWith(true);
+});
+
 it('points out loose tiles that still fit together', async () => {
   start();
   await makeTheOtherBlocks();
@@ -99,25 +112,34 @@ it('shows a good split on request and reports that it did', async () => {
   await makeBlock('3 Pin', '4 Pin', '5 Pin');
   await press('Show me');
   await finishWith('4 Pin');
-  expect(onsolved).toHaveBeenCalledExactlyOnceWith(true);
+  expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
 
-it('accepts a split with fewer chances but names the better one', async () => {
-  render(BlockExercise, { tiles: parseTiles('12778p123m456s99m'), onsolved });
+it('praises a weaker split and explains to the end why another one is stronger', async () => {
+  solveWith('12778p123m456s99m');
   await makeBlock('1 Man', '2 Man', '3 Man');
   await makeBlock('4 Sou', '5 Sou', '6 Sou');
   await makeBlock('9 Man', '9 Man');
   await makeBlock('1 Pin', '2 Pin');
   await makeBlock('7 Pin', '7 Pin');
   await press('That is all');
-  expect(feedback()).toHaveTextContent(/That works!.*even more chances/);
-  expect(namesIn(feedback())).toEqual(['7 Pin', '8 Pin']);
+  await finishWith('9 Man');
+  await finishWith('3 Pin');
+  expect(feedback()).toHaveTextContent(/Four groups and one pair. Done!/);
+  expect(feedback()).toHaveTextContent(/Well done, that works!.*would be stronger/);
+  expect(feedback()).toHaveTextContent(/open on both sides: .* 8 left/);
+  expect(feedback()).toHaveTextContent(/can become a Triplet: only .* 2 left/);
 });
 
-const solveWith = (tiles: string) => {
-  onsolved.mockClear();
-  render(BlockExercise, { tiles: parseTiles(tiles), onsolved });
-};
+it('says when a hand has no better split than one with a gap', async () => {
+  solveWith('11112234m123s66p');
+  await makeBlock('1 Man', '1 Man', '1 Man');
+  await makeBlock('2 Man', '3 Man', '4 Man');
+  await makeBlock('1 Sou', '2 Sou', '3 Sou');
+  await makeBlock('6 Pin', '6 Pin');
+  await makeBlock('1 Man', '2 Man');
+  expect(feedback()).toHaveTextContent(/at the edge: only .* no better split/);
+});
 
 it('asks for a pair instead of accepting a split that has none', async () => {
   solveWith('3455m567p678s333z');
@@ -130,7 +152,7 @@ it('asks for a pair instead of accepting a split that has none', async () => {
 
   await press('Show me');
   await finishWith('2 Man');
-  expect(onsolved).toHaveBeenCalledExactlyOnceWith(true);
+  expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
 
 it('asks for another block when too many tiles are left alone', async () => {

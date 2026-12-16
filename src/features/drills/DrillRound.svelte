@@ -3,26 +3,24 @@
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
   import { randomSeed } from '../../app/seed';
-  import { recordDrillScore } from '../../app/store.svelte';
+  import { recordDrillScore, settings } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
   import { createRng } from '../../engine/rng';
   import type { Card } from './card';
   import type { Drill } from './drills';
   import DrillCard from './DrillCard.svelte';
+  import { dealRound } from './round';
+  import TileKindChoice from './TileKindChoice.svelte';
 
   let { drill }: { drill: Drill } = $props();
 
-  function dealCards(): Card[] {
-    const rng = createRng(randomSeed());
-    return Array.from({ length: drill.cards }, (_, index) =>
-      drill.makeCard(rng, index >= drill.cards / 2),
-    );
-  }
+  const dealCards = (): Card[] => dealRound(drill, createRng(randomSeed()), settings.readingKinds);
 
   /** Missed cards are added again at the end. */
   let cards = $state.raw(untrack(dealCards));
   let position = $state(0);
   let score = $state(0);
+  let round = $state(0);
 
   const card = $derived(cards[position]);
   const isRepeat = $derived(position >= drill.cards);
@@ -38,16 +36,18 @@
     cards = dealCards();
     position = 0;
     score = 0;
+    round++;
   }
 </script>
 
 <p class="back"><a href={linkTo('drills')}>← {t(ui.drills)}</a></p>
 <h1>{t(drill.title)}</h1>
 <progress max={cards.length} value={position} aria-label={t(ui.roundProgress)}></progress>
+{#if drill.hasTileChoice}<TileKindChoice onchange={restart} />{/if}
 
 {#if card}
   {#if isRepeat}<p class="repeat">{t(ui.onceMore)}</p>{/if}
-  {#key position}<DrillCard {card} onnext={next} />{/key}
+  {#key `${round}-${position}`}<DrillCard {card} onnext={next} />{/key}
 {:else}
   <section>
     <p role="status">

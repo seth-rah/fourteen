@@ -4,6 +4,7 @@ import {
   codeOf,
   doraFor,
   isHonor,
+  isRedFive,
   isTerminalOrHonor,
   NORTH,
   rankOf,
@@ -11,6 +12,7 @@ import {
   typeOf,
   typesInPlay,
   type Tile,
+  type TileCode,
   type TileType,
 } from '../engine/tiles';
 import type { PlayerView, PublicPlayer } from '../engine/view';
@@ -19,17 +21,22 @@ const COPIES = 4;
 
 export type TileCounts = ReadonlyMap<TileType, number>;
 
+/** Every tile that lies open for all to see; a claimed discard counts once, as part of the meld. */
+const typesOnTable = (view: PlayerView): TileType[] => [
+  ...view.doraIndicators.map(typeOf),
+  ...view.players.flatMap(({ melds, river, kita }) => [
+    ...melds.flatMap(({ tiles }) => tiles.map(({ type }) => type)),
+    ...river.filter(({ called }) => !called).map(({ tile }) => tile.type),
+    ...Array<TileType>(kita).fill(NORTH),
+  ]),
+];
+
+export const copiesOnTable = (view: PlayerView, type: TileType): number =>
+  typesOnTable(view).filter((other) => other === type).length;
+
 /** How many copies of each type could still turn up, judged by everything this player can see. */
 export function unseenTiles(view: PlayerView): TileCounts {
-  const seen: TileType[] = [
-    ...view.hand.map(({ type }) => type),
-    ...view.doraIndicators.map(typeOf),
-    ...view.players.flatMap(({ melds, river, kita }) => [
-      ...melds.flatMap(({ tiles }) => tiles.map(({ type }) => type)),
-      ...river.filter(({ called }) => !called).map(({ tile }) => tile.type),
-      ...Array<TileType>(kita).fill(NORTH),
-    ]),
-  ];
+  const seen = [...view.hand.map(({ type }) => type), ...typesOnTable(view)];
   return new Map(
     typesInPlay(view.playerCount).map((type) => [
       type,
@@ -51,7 +58,8 @@ export interface DiscardOption {
   usefulCount: number;
 }
 
-const withoutTile = (hand: Tile[], id: number): Tile[] => hand.filter((tile) => tile.id !== id);
+export const withoutTile = (hand: Tile[], id: number | null): Tile[] =>
+  hand.filter((tile) => tile.id !== id);
 
 export const shantenOf = (hand: Tile[]): number => shanten(hand.map(codeOf));
 
@@ -70,7 +78,7 @@ export interface Waits {
 
 /** What the hand waits for after this discard, or right now when there is none. */
 export function waitsAfter(view: PlayerView, discardId: number | null): Waits {
-  const rest = withoutTile(view.hand, discardId ?? view.drawnId ?? -1);
+  const rest = withoutTile(view.hand, discardId ?? view.drawnId);
   const unseen = unseenTiles(view);
   const waits = winningTypes(rest.map(codeOf), view.playerCount).map((type) => ({
     type,
@@ -115,6 +123,10 @@ export const isValueType = (type: TileType, { view }: { view: PlayerView }): boo
 
 export const doraTypes = (view: PlayerView): TileType[] =>
   view.doraIndicators.map((indicator) => doraFor(indicator, view.playerCount));
+
+/** Worth an extra han: a dora or a red five. */
+export const isDora = (tile: TileCode, view: PlayerView): boolean =>
+  isRedFive(tile) || doraTypes(view).includes(typeOf(tile));
 
 export const doraCount = (tiles: Tile[], view: PlayerView): number => {
   const doras = doraTypes(view);

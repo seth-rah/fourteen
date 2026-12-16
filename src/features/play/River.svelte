@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { RiverTile } from '../../engine/state';
-  import { codeOf } from '../../engine/tiles';
+  import { codeOf, type TileType } from '../../engine/tiles';
   import Tile from '../../ui/Tile.svelte';
 
   interface Props {
@@ -8,9 +8,11 @@
     label: string;
     /** The tile that can be claimed right now. */
     offeredId: number | null;
+    /** Points out every tile of this type. */
+    pointedType?: TileType | null;
   }
 
-  let { tiles, label, offeredId }: Props = $props();
+  let { tiles, label, offeredId, pointedType = null }: Props = $props();
 
   const PER_ROW = 6;
   const FULL_ROWS = 2;
@@ -29,7 +31,11 @@
     <li class="row">
       {#each row as { tile, tsumogiri, riichi, called } (tile.id)}
         <span class="discard" class:tsumogiri class:called class:offered={tile.id === offeredId}>
-          <Tile tile={codeOf(tile)} sideways={riichi} />
+          <Tile
+            tile={codeOf(tile)}
+            sideways={riichi}
+            state={tile.type === pointedType && !called ? 'highlight' : 'normal'}
+          />
         </span>
       {/each}
     </li>

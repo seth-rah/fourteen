@@ -1,7 +1,7 @@
 {
   "name": "Fourteen",
   "short_name": "Fourteen",
-  "description": "Learn riichi mahjong in small steps.",
+  "description": "A learning tool for riichi mahjong, in small steps. Not for professional play.",
   "lang": "en",
   "start_url": ".",
   "scope": ".",

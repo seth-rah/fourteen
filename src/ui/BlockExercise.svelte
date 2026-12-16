@@ -3,16 +3,18 @@
   import { t } from '../app/language.svelte';
   import { fill } from '../content/fill';
   import type { Text } from '../content/types';
-  import { kindNames, ui } from '../content/ui';
+  import { blockOutlooks, kindNames, ui, type BlockOutlook } from '../content/ui';
   import {
     arrangementOf,
     availableTypes,
     bestArrangement,
+    copiesOutside,
     finishingTypes,
     isFinishable,
     shapeKind,
     unfinishedBlocks,
   } from '../engine/arrangement';
+  import { waits } from '../engine/shape';
   import {
     compareCodes,
     formatTiles,
@@ -23,18 +25,20 @@
   } from '../engine/tiles';
   import Hand from './Hand.svelte';
   import RichText from './RichText.svelte';
+  import Tile from './Tile.svelte';
   import { useTileSkin } from './tileSkin';
 
   interface Props {
     /** A hand whose best split has exactly one pair and may lack a few tiles. */
     tiles: TileCode[];
-    /** Called once every block is finished, with whether the solution was shown. */
-    onsolved: (wasShown: boolean) => void;
+    /** Called once every block is finished; right means without a wrong tile and without help. */
+    onsolved: (isRight: boolean) => void;
   }
 
   let { tiles, onsolved }: Props = $props();
 
   const LARGEST_BLOCK = 3;
+  const PLAYERS = 4;
 
   const themed = useTileSkin();
 
@@ -45,7 +49,9 @@
   let feedback = $state.raw<Text[]>([]);
   /** The position of the block that should be taken apart again. */
   let blockInTheWay = $state<number | null>(null);
-  let wasShown = $state(false);
+  let isRight = $state(true);
+  /** What this split is worth. Stays visible to the end. */
+  let verdict = $state.raw<Text[]>([]);
   /** The tiles that finished a block, by the position of that block. */
   let added = $state.raw<Record<number, TileCode>>({});
   let chosenTarget = $state<number | null>(null);
@@ -77,6 +83,46 @@
       if (index >= 0) rest.splice(index, 1);
     }
     return rest;
+  }
+
+  const alternatives = (types: TileCode[]): string =>
+    types.map((type) => marker([type])).join(' / ');
+
+  /** The tiles of an unfinished block and the places where one is missing, in order. */
+  const placesOf = (block: TileCode[]) =>
+    [
+      ...block.map((tile) => ({ tile, isMissing: false })),
+      ...availableTypes(block, tiles).map((tile) => ({ tile, isMissing: true })),
+    ].sort((a, b) => compareCodes(a.tile, b.tile));
+
+  function outlookKind(block: TileCode[]): BlockOutlook {
+    const isOneSided = availableTypes(block, tiles).length === 1;
+    const kind = shapeKind(block) as BlockOutlook;
+    return kind === 'two-sided' && isOneSided ? 'one-side-left' : kind;
+  }
+
+  function outlookOf(block: TileCode[]): Text {
+    const types = availableTypes(block, tiles);
+    return fill(blockOutlooks[outlookKind(block)], {
+      block: marker(block),
+      tiles: alternatives(types),
+      n: types.reduce((sum, type) => sum + copiesOutside(type, tiles), 0),
+    });
+  }
+
+  function verdictOn(chances: number): Text[] {
+    const own = unfinishedBlocks(blocks);
+    if (chances < best.chances) {
+      const better = differing(unfinishedBlocks(best.blocks), own);
+      return [
+        fill(ui.goodSplit, { best: better.map(marker).join(' ') }),
+        ...[...better, ...differing(own, best.blocks)].map(outlookOf),
+      ];
+    }
+    const narrow = own.filter((block) => outlookKind(block) !== 'two-sided');
+    return narrow.length > 0
+      ? [ui.bestSplit, ...narrow.map(outlookOf), ui.noBetterSplit]
+      : [ui.bestSplit];
   }
 
   const differing = (from: TileCode[][], others: TileCode[][]): TileCode[][] => {
@@ -138,8 +184,10 @@
       (block) => availableTypes(block, tiles).length === 0,
     );
     if (usedUp) {
-      const needed = finishingTypes(usedUp).map((type) => marker([type]));
-      return fill(ui.usedUp, { block: marker(usedUp), tiles: needed.join(' / ') });
+      return fill(ui.usedUp, {
+        block: marker(usedUp),
+        tiles: alternatives(finishingTypes(usedUp)),
+      });
     }
     if (!blocks.some((block) => shapeKind(block) === 'pair')) return ui.needsPair;
     if (loose.length > 1) return fill(ui.needsBlock, { alone: marker(loose) });
@@ -164,16 +212,8 @@
       feedback = [obstacle()];
       return;
     }
-    const better = differing(unfinishedBlocks(best.blocks), blocks);
-    feedback = [
-      chosen.chances < best.chances
-        ? fill(ui.goodSplit, {
-            best: better.map(marker).join(' '),
-            n: best.chances,
-            m: chosen.chances,
-          })
-        : ui.bestSplit,
-    ];
+    verdict = verdictOn(chosen.chances);
+    feedback = [];
     phase = 'finish';
   }
 
@@ -181,7 +221,7 @@
     ({ blocks, loose } = best);
     picked = [];
     blockInTheWay = null;
-    wasShown = true;
+    isRight = false;
     settle();
   }
 
@@ -190,6 +230,7 @@
     const tile = choices[choice]!;
     const fitting = availableTypes(block, [...blocks.flat(), ...loose]);
     if (!fitting.some((type) => type === tile)) {
+      isRight = false;
       feedback = [fill(ui.doesNotFit, { tile: marker([tile]), block: marker(block) })];
       return;
     }
@@ -198,17 +239,25 @@
     chosenTarget = null;
     const takes = fill(ui.takes, {
       block: marker(block),
-      tiles: fitting.map((type) => marker([type])).join(' / '),
+      tiles: alternatives(fitting),
     });
     if (unfinishedBlocks(blocks).length > 0) feedback = [takes];
-    else finish([takes]);
+    else finish([takes, ...wholeHand(fitting.length)]);
+  }
+
+  /** Another split of the same tiles can win with more than the block just finished. */
+  function wholeHand(taken: number): Text[] {
+    const waiting = best.missing === 1 ? waits(tiles, PLAYERS) : [];
+    return waiting.length > taken
+      ? [fill(ui.wholeHandWaits, { tiles: alternatives(waiting) })]
+      : [];
   }
 
   function finish(remarks: Text[]) {
     phase = 'done';
     const goodbye = loose.length > 0 ? [fill(ui.looseGoes, { tiles: marker(loose) })] : [];
     feedback = [...remarks, ...goodbye, ui.blocksDone];
-    onsolved(wasShown);
+    onsolved(isRight);
   }
 
   function press(index: number) {
@@ -234,8 +283,17 @@
         onclick={() => press(index)}
       >
         <span class="tiles">
-          <Hand tiles={block} stateOf={stateOf(index)} />
-          {#if isOpen}<span class="place"></span>{/if}
+          {#if isOpen}
+            {#each placesOf(block) as { tile, isMissing }, position (position)}
+              {#if isMissing}
+                <span class="place" role="img" aria-label={t(ui.missingTile)}></span>
+              {:else}
+                <Tile {tile} />
+              {/if}
+            {/each}
+          {:else}
+            <Hand tiles={block} stateOf={stateOf(index)} />
+          {/if}
         </span>
         {#if !themed.skin}<span class="kind">{t(kindNames[shapeKind(block)!])}</span>{/if}
       </button>
@@ -254,7 +312,9 @@
   {/if}
 
   <div class="feedback" role="status">
-    {#each feedback as text (text.en)}<p><RichText {text} /></p>{/each}
+    {#each [...(phase === 'sort' ? [] : verdict), ...feedback] as text, index (index)}
+      <p><RichText {text} /></p>
+    {/each}
   </div>
 
   {#if phase === 'sort'}

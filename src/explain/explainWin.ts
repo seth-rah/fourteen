@@ -1,4 +1,5 @@
 import type { FuReason } from 'riichi-score';
+import type { TermId } from '../content/terms';
 import type { Text } from '../content/types';
 import { bonusCaptions, fuCaptions } from '../content/winCaptions';
 import type { WinResult } from '../engine/score';
@@ -109,3 +110,9 @@ export function explainWin(result: WinResult): Explanation {
     fuRounding: fuRounding(result),
   };
 }
+
+/** Every yaku of a win once, without bonus tiles such as dora. */
+export const yakuIn = (result: WinResult): TermId[] => {
+  const hand = splitHand(result);
+  return [...new Set(result.reading.yaku.map((listing) => yakuStep(listing, result, hand).term))];
+};

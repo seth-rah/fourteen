@@ -8,6 +8,9 @@ reachable through a link that looks like a pure crafting puzzle and only later r
 player has been learning mahjong. Around that sit a standard tutorial, a yaku list, scoring pages,
 a searchable dictionary, Duolingo-style drills, and full games against bots (4-player and 3-player).
 
+It is a tool for learning, not for professional play, and says so on the front page, in the header, before
+and after every game and at the table. Its help exists to make learning effective and may be missing elsewhere.
+
 The project folder is empty. This plan replaces the pasted guideline wherever the two differ.
 
 ## Decisions
@@ -260,7 +263,8 @@ interface YakuStep { term: Term; han: number; caption: Text;
 
 3. `src/ui/WinBreakdown.svelte`: the hand splits into its 4 groups and pair, with the dora and ura dora
    indicators below it. All yaku stand in a list; each one plays as a step with Back, Next and Replay. After that come fu chips on the groups that earned them, and
-   finally `han + fu → points` with the matching score-table cell lit. Reduced motion shows the same
+   finally `han + fu → points` with the matching cell of the score table lit. The win show at the table marks
+   the tiles of each yaku in the same way. Reduced motion shows the same
    steps without movement. Crossing out uses both a line and a dimmed tile.
 
 **Done when:** one test per yaku row checks `explainWin` for the right tiles and crossings; a
@@ -337,8 +341,9 @@ Levels: 🟢 essential 🟡 useful 🟠 advanced 🔴 niche. "+" marks grouped t
    - **Yakuman:** Kokushi, Suuankou, Daisangen, Shousuushii, Tsuuiisou, Chinroutou, Ryuuiisou, Chuuren, Suukantsu, Tenhou, Chiihou, Counted Yakuman
    - **Double Yakuman:** Kokushi 13-wait, Suuankou Tanki, Junsei Chuuren, Daisuushii
    - **Ryuukyoku:** Exhaustive Draw, Nagashi Mangan, Kyuushu Kyuuhai, four winds, four riichi, four kans
-7. `src/features/scoring/`: three short pages (Han, Fu, Payments) and the score table with dealer /
-   non-dealer and ron / tsumo switches. The table is computed from `src/engine/points.ts`.
+7. `src/features/scoring/`: three short pages (Han, Fu, Payments) and a double-sided score table:
+   dealer on the left, non-dealer on the right, Ron above Tsumo in every cell. It is computed from
+   `src/engine/points.ts`.
 
 **Done when:** every topic above, grouped ones included, is found by its own name as a top title
 result; title matches rank above text matches; every yaku example scores as its tab says via `scoreWin`.
@@ -419,12 +424,15 @@ Yakuman; a wrong recipe explains itself and consumes nothing.
    - **Strong:** Normal, plus folding or pushing by hand value, distance and danger.
 3. `src/ai/coach.ts`: `advise(view)` gives the move, one short reason, the blocks of the hand, the tiles
    that help next, and a question that leads to the move. A hint asks that question first and names the
-   move on request. The coach, which names every move, is off by default.
+   move on request. The question, the blocks shown and the reason always point to the same tile. A Kan that is
+   possible but not advised is explained. The coach, which names every move, is off by default.
+   `src/ai/readiness.ts` tells which discards leave one tile missing, which waits have a yaku, and which yaku an
+   open hand can still reach. This notice can be switched off in the settings.
 4. Bots and coach run on the main thread, because a decision takes a few milliseconds. The screen adds
    a short natural delay.
 5. `src/features/play/`: setup (length, bot level, coach), table, win show (call, yaku one by one, total),
    hand end with `WinBreakdown`, match result. The table shows the whole dead wall, what the hand waits for
-   with the copies left, and for each call the finished meld and the own tiles it uses. Buttons and hints
+   with the copies left, where other copies of the selected tile lie, dora as shiny tiles, and for each call the finished meld and the own tiles it uses. Buttons and hints
    sit right above the own hand. Tap to select, tap again to discard, full keyboard play. The table
    fills the screen in landscape, with the hand along the bottom edge. A phone held upright shows it turned
    by 90 degrees.
@@ -455,7 +463,8 @@ lesson 26 ends with a refused win and the reason; both languages are complete.
 ## Phase 9: Drills
 
 1. `src/features/drills/`: 10 cards per round (Finding Blocks: 5), 3 answers each, explanation after **every** answer,
-   right or wrong. Wrong cards return at the end of the round. No lives, no timers. Best score and
+   right or wrong. Wrong cards return at the end of the round, and the app says so. A round never asks about the
+   same thing twice, as long as there is enough to ask. No lives, no timers. Best score and
    mastery per drill are saved.
 2. Question makers in `src/features/drills/makers/`, each `(rng, difficulty) => Card` with
    `{ prompt, hand?, options: 3, correct, explanation }`:
@@ -463,15 +472,18 @@ lesson 26 ends with a refused win and the reason; both languages are complete.
 | Drill | Question | Wrong answers come from |
 |---|---|---|
 | Learning Tiles | Name this tile | Neighbouring numbers, same number in another suit |
-| Reading Without Marks | Man, winds and dragons, marks forced off, explanation shows the memory hook | Neighbouring Man, other honors |
-| Finding Blocks | Sort a full hand into blocks, then finish it | No answers to pick; counts as right unless the solution was shown |
-| Forming Winning Hands | Full hands only. Which tile completes it? How many are missing? What to discard? | Near-miss tiles, worse discards |
-| Learning Yaku | Which yaku is this? Which still works when open? | Similar yaku |
+| Reading Without Marks | Name this tile, marks forced off; the player picks the tiles to practise, and the choice is saved | Look-alikes and neighbours among the chosen tiles |
+| Finding Blocks | Sort a full hand into blocks, then finish it | No answers to pick; counts as right without a wrong tile and without help. A weaker split is praised and compared with the better one |
+| Forming Winning Hands | Which 14th tile completes it? | Near-miss tiles |
+| Counting Shanten | How far away is this hand? | Other distances |
+| Choosing a Discard | Which tile do you discard? | Worse discards |
+| Learning Yaku | Which yaku is this, or which is the most valuable? Which still works when open? Every yaku that depends on the tiles comes up; first 1 to 2 han, then up to Yakuman | Look-alikes the hand does not have |
 | Counting Han | How many han? | Forgot a dora, used the open value |
 | Counting Fu | How much fu? | Unrounded, missing wait or ron fu |
 | Counting Score | How many points? | Neighbouring table cells, dealer / non-dealer swapped |
 
-Hands come from `src/engine/randomWins.ts`, answers only from `scoreWin`. Explanations
+Hands for yaku are built from one recipe per yaku in `makers/yakuHands.ts`, the others come from
+`src/engine/randomWins.ts`. Answers come only from `scoreWin`. Explanations
 reuse the Phase 3 breakdown.
 
 **Done when:** over 1,000 cards per drill, each has exactly 3 different answers and exactly one
@@ -489,7 +501,8 @@ replacement tile, ron on a Kita, the 1-man → 9-man dora step, and two-payer Ts
 ## Phase 11: Finish and release
 
 1. Progress export and import as a code or a file, with a confirmation before overwriting.
-   Invalid input changes nothing. Request persistent storage on first save.
+   Invalid input changes nothing. After the first progress the app explains what persistent storage
+   is for and what happens without it, and asks the browser only if the player agrees.
 2. Offline support with `vite-plugin-pwa`. `craft/` is excluded from the app fallback. Show an
    "Add to Home Screen" hint on iPhone, only in the main app.
 3. Credits: tile art, libraries (with 1Computer1's scorer), riichi.wiki as further reading, Riichi City and Mahjong Soul as

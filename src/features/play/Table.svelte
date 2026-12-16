@@ -2,20 +2,23 @@
   import { tick, type Snippet } from 'svelte';
   import { t } from '../../app/language.svelte';
   import { advise } from '../../ai/coach';
-  import { doraTypes } from '../../ai/analysis';
+  import { isDora } from '../../ai/analysis';
   import { tileName } from '../../content/tileNames';
   import { ui } from '../../content/ui';
   import type { Action, Seat } from '../../engine/state';
-  import { codeOf } from '../../engine/tiles';
+  import { codeOf, NORTH, type TileCode } from '../../engine/tiles';
   import { forcedAction } from '../../engine/view';
   import DeadWall from '../../ui/DeadWall.svelte';
+  import DoraPointer from '../../ui/DoraPointer.svelte';
   import PlayableHand from '../../ui/PlayableHand.svelte';
   import TermPopover from '../../ui/TermPopover.svelte';
   import Tile from '../../ui/Tile.svelte';
   import { actionOptions, type ActionOption } from './actionOptions';
+  import AidTag from './AidTag.svelte';
   import AdviceLine from './AdviceLine.svelte';
   import Board from './Board.svelte';
   import CloseUp from './CloseUp.svelte';
+  import CopiesNote from './CopiesNote.svelte';
   import EnlargeButton from './EnlargeButton.svelte';
   import HintPanel from './HintPanel.svelte';
   import OpenMeld from './OpenMeld.svelte';
@@ -68,7 +71,8 @@
     view.legal.some((action) => action.type === 'discard' && action.riichi),
   );
   const isOwnTurn = $derived(view.turn === view.seat);
-  const canBeAdvised = $derived(game.mustAct && !message && !own.riichi);
+  const hasChoice = $derived(!own.riichi || options.length > 0);
+  const canBeAdvised = $derived(game.mustAct && !message && hasChoice);
   const advice = $derived(canBeAdvised && (coach || isHintOpen) ? advise(view) : null);
   const advisedId = $derived(
     (coach || showsAnswer) && advice?.action.type === 'discard' ? advice.action.tileId : null,
@@ -82,6 +86,8 @@
     ...[suggestedId ?? advisedId].filter((id) => id !== null),
     ...pointedOut.flatMap(({ ownTileIds }) => ownTileIds),
   ]);
+  const selectedType = $derived(view.hand.find(({ id }) => id === selectedId)?.type ?? null);
+  const isWorthHan = (tile: TileCode) => isDora(tile, view);
   const ownMeldTiles = $derived(own.kita + own.melds.flatMap(({ tiles }) => tiles).length);
 
   function perform(action: Action) {
@@ -136,10 +142,11 @@
     indicators={view.doraIndicators}
     replacementsTaken={view.replacementsTaken}
     {captions}
+    pointedType={selectedType}
   />
 {/snippet}
 
-<div class="table" style:--tray-tiles={view.hand.length + ownMeldTiles + 2.5}>
+<div class="table" style:--tray-tiles={view.hand.length + ownMeldTiles * 0.8 + 3}>
   <div class="left">
     <div class="wall-info">
       <span class="heading"><TermPopover id="dead-wall" label={t(ui.deadWall)} /></span>
@@ -147,25 +154,40 @@
         {@render deadWall()}
         <EnlargeButton name={t(ui.deadWall)} onclick={() => (enlarged = 'dead-wall')} />
       </div>
-      <div class="status" role="group" aria-label="Dora">
-        <TermPopover id="dora" />
-        {#each doraTypes(view) as dora, index (index)}<Tile tile={dora} />{/each}
-        {#if view.honba > 0}<span>Honba {view.honba}</span>{/if}
-        {#if view.deposits > 0}<span>{t(ui.deposits)} {view.deposits}</span>{/if}
-      </div>
+      {#if view.honba > 0 || view.deposits > 0}
+        <div class="status">
+          {#if view.honba > 0}<span>Honba {view.honba}</span>{/if}
+          {#if view.deposits > 0}<span>{t(ui.deposits)} {view.deposits}</span>{/if}
+        </div>
+      {/if}
     </div>
     <div class="notes">
-      <WaitsPanel {view} {selectedId} isDeclaringRiichi={declares} />
+      <AidTag />
+      <WaitsPanel
+        {view}
+        {selectedId}
+        isDeclaringRiichi={declares}
+        isPlain={message !== undefined}
+        onselect={(id) => (selectedId = id)}
+      />
       {#if message}
         {@render message()}
-      {:else if advice && coach && !isHintOpen}
-        <AdviceLine {advice} {view} bind:moreButton onmore={() => openHint(true)} />
+      {:else}
+        {#if selectedType}<CopiesNote {view} type={selectedType} />{/if}
+        {#if advice && coach && !isHintOpen}
+          <AdviceLine {advice} {view} bind:moreButton onmore={() => openHint(true)} />
+        {/if}
       {/if}
     </div>
   </div>
 
   <div class="board">
-    <Board {view} announcement={game.announcement} onenlarge={(seat) => (enlarged = seat)} />
+    <Board
+      {view}
+      announcement={game.announcement}
+      pointedType={selectedType}
+      onenlarge={(seat) => (enlarged = seat)}
+    />
   </div>
 
   <div class="right">{@render menu?.()}</div>
@@ -193,6 +215,7 @@
               type="button"
               class="button"
               class:primary={option.isWin}
+              class:quiet={option.action.type === 'pass'}
               onclick={() => perform(option.action)}
               onpointerenter={() => (focusedOption = option)}
               onpointerleave={() => (focusedOption = null)}
@@ -208,6 +231,7 @@
                     owner={view.seat}
                     players={view.playerCount}
                     isOffer={!isOwnTurn}
+                    isDora={isWorthHan}
                   />
                 </span>
               {/if}
@@ -232,13 +256,20 @@
         bind:selectedId
         allowed={isAllowed}
         {highlightedIds}
+        isDora={(tile) => isWorthHan(codeOf(tile))}
         disabled={!isOwnTurn || forcedAction(view) !== undefined}
         ondiscard={discard}
       />
       <div class="melds">
-        {#each { length: own.kita } as _, index (index)}<Tile tile="4z" />{/each}
+        {#each { length: own.kita } as _, index (index)}<Tile tile={NORTH} isDora />{/each}
         {#each own.melds as meld, index (index)}
-          <OpenMeld {meld} owner={view.seat} players={view.playerCount} />
+          <OpenMeld
+            {meld}
+            owner={view.seat}
+            players={view.playerCount}
+            pointedType={selectedType}
+            isDora={isWorthHan}
+          />
         {/each}
       </div>
     </div>
@@ -252,7 +283,15 @@
       onfinish={() => game.endShow()}
     />
   {:else if enlarged === 'dead-wall'}
-    <CloseUp label={t(ui.deadWall)} onclose={closeEnlarged}>{@render deadWall(true)}</CloseUp>
+    <CloseUp label={t(ui.deadWall)} onclose={closeEnlarged}>
+      {@render deadWall(true)}
+      <div class="doras" role="group" aria-label="Dora">
+        <TermPopover id="dora" />
+        {#each view.doraIndicators as indicator, index (index)}
+          <DoraPointer {indicator} players={view.playerCount} />
+        {/each}
+      </div>
+    </CloseUp>
   {:else if enlarged !== null}
     <SeatCloseUp {view} seat={enlarged} onclose={closeEnlarged} />
   {/if}
@@ -306,6 +345,10 @@
     align-self: start;
   }
 
+  .notes > :global(.aid:only-child) {
+    display: none;
+  }
+
   .notes {
     z-index: 1;
     align-self: end;
@@ -328,7 +371,7 @@
   }
 
   .dead-wall {
-    --tile-width: min(var(--hand-tile), calc((100cqw - var(--board)) / 2 / 7.4));
+    --tile-width: min(calc(var(--hand-tile) * 0.8), calc((100cqw - var(--board)) / 2 / 7.4));
     position: relative;
   }
 
@@ -375,8 +418,41 @@
 
   .actions .button {
     gap: 0.2rem;
-    padding: 0.4rem 1rem;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+    padding: 0.4rem 1.1rem;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.5);
+  }
+
+  .actions .button:not(.quiet) {
+    min-height: 3.2rem;
+    border: 2px solid var(--accent);
+    font-size: 1.1rem;
+    font-weight: 700;
+    animation: call-attention 500ms ease-out;
+  }
+
+  .actions .button:not(.quiet, .primary) {
+    background: var(--text);
+    color: var(--background);
+  }
+
+  @keyframes call-attention {
+    from {
+      box-shadow: 0 0 0 0 var(--accent);
+      transform: scale(0.85);
+    }
+
+    50% {
+      box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--accent) 45%, transparent);
+      transform: scale(1.05);
+    }
+  }
+
+  .doras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+    align-items: center;
+    justify-content: center;
   }
 
   .uses {
@@ -401,9 +477,14 @@
   }
 
   .melds {
+    --tile-scale: 0.8;
     display: flex;
-    gap: 0.4rem;
+    gap: 0.6rem;
     align-items: flex-end;
+    margin-left: calc(var(--hand-tile) * 0.4);
+    padding: 0.3rem;
+    border-radius: 0.5rem;
+    background: rgb(0 0 0 / 0.22);
   }
 
   .melds:empty {

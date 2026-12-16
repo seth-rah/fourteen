@@ -1,4 +1,5 @@
 import type { Language } from '../content/types';
+import { TILE_KINDS, type TileKind } from '../engine/tiles';
 
 export interface Settings {
   language: Language;
@@ -6,6 +7,12 @@ export interface Settings {
   tileSet: 'regular' | 'black';
   tileMarks: boolean;
   reducedMotion: boolean;
+  /** Tells at the table which discards leave one tile missing. */
+  readyNotice: boolean;
+  /** The tiles to practise in the drill for reading without marks. */
+  readingKinds: TileKind[];
+  /** Whether the player was asked to protect the progress in this browser. */
+  askedToKeep: boolean;
 }
 
 export interface Progress {
@@ -31,6 +38,9 @@ const defaultState = (): SavedState => ({
     tileSet: 'regular',
     tileMarks: true,
     reducedMotion: false,
+    readyNotice: true,
+    readingKinds: ['man', 'winds', 'dragons'],
+    askedToKeep: false,
   },
   progress: { lessons: [], skills: [], drillBest: {} },
 });
@@ -43,6 +53,11 @@ const oneOf = <Value>(value: unknown, allowed: readonly Value[], fallback: Value
 
 const flag = (value: unknown, fallback: boolean): boolean =>
   typeof value === 'boolean' ? value : fallback;
+
+function kindsIn(value: unknown, fallback: TileKind[]): TileKind[] {
+  const kinds = TILE_KINDS.filter((kind) => Array.isArray(value) && value.includes(kind));
+  return kinds.length > 0 ? kinds : fallback;
+}
 
 const textsIn = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -68,6 +83,9 @@ function migrate(saved: unknown): SavedState {
       tileSet: oneOf(settings.tileSet, ['regular', 'black'], defaults.tileSet),
       tileMarks: flag(settings.tileMarks, defaults.tileMarks),
       reducedMotion: flag(settings.reducedMotion, defaults.reducedMotion),
+      readyNotice: flag(settings.readyNotice, defaults.readyNotice),
+      readingKinds: kindsIn(settings.readingKinds, defaults.readingKinds),
+      askedToKeep: flag(settings.askedToKeep, defaults.askedToKeep),
     },
     progress: {
       lessons: textsIn(progress.lessons),

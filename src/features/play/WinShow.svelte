@@ -6,7 +6,7 @@
   import type { PlayerCount } from '../../engine/tiles';
   import { explainWin } from '../../explain/explainWin';
   import TermName from '../../ui/TermName.svelte';
-  import WinningHand from '../../ui/WinningHand.svelte';
+  import ExplainedHand from '../../ui/ExplainedHand.svelte';
   import { handValue, stepValue } from '../../ui/winStepLabels';
   import { positionNames, positionOf } from '../../content/positions';
   import { winMethod } from './seats';
@@ -21,7 +21,7 @@
   let { wins, viewer, players, onfinish }: Props = $props();
 
   const CALL_TIME = 1500;
-  const LINE_TIME = 900;
+  const LINE_TIME = 1300;
   const TOTAL_TIME = 2600;
 
   let winIndex = $state(0);
@@ -31,7 +31,8 @@
   const win = $derived(wins[winIndex]!);
   const position = $derived(positionOf(win.seat, viewer, players));
   const name = $derived(t(positionNames[position]));
-  const steps = $derived(explainWin(win.result).steps);
+  const explanation = $derived(explainWin(win.result));
+  const steps = $derived(explanation.steps);
   const isCalling = $derived(listed === 0);
   const showsTotal = $derived(listed > steps.length);
 
@@ -66,7 +67,9 @@
       </p>
     {:else}
       <h2>{name}: {winMethod(win.from, viewer, players)}</h2>
-      <WinningHand input={win.result.input} />
+      {#key listed}
+        <ExplainedHand {explanation} input={win.result.input} step={steps[listed - 1]} />
+      {/key}
       <div class="count" role="status">
         <ol>
           {#each steps.slice(0, listed) as step, index (index)}

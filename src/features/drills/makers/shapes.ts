@@ -1,6 +1,7 @@
 import { pick, randomInt, shuffle, type Rng } from '../../../engine/rng';
 import {
   bestArrangement,
+  finishingTypes,
   isFinishable,
   partsOf,
   shapeKind,
@@ -12,14 +13,16 @@ import {
   formatTiles,
   isHonor,
   rankOf,
+  sequenceFrom,
+  startsSequence,
   suitOf,
   TILE_TYPES,
   type TileCode,
   type TileType,
 } from '../../../engine/tiles';
 import {
-  inBothLanguages,
   mapOptions,
+  sameInBoth,
   tryUntilFound,
   withWrongAnswers,
   type BlockCard,
@@ -41,10 +44,7 @@ const fitsTheSet = (tiles: TileType[]): boolean =>
 
 function randomGroup(rng: Rng, types: TileType[]): TileType[] {
   const start = pick(rng, types);
-  const startsSequence = !isHonor(start) && rankOf(start) <= 7 && rng() < 0.75;
-  return startsSequence
-    ? [0, 1, 2].map((step) => `${rankOf(start) + step}${suitOf(start)}` as TileType)
-    : [start, start, start];
+  return startsSequence(start) && rng() < 0.75 ? sequenceFrom(start) : [start, start, start];
 }
 
 /** A finished hand of four groups and one pair. */
@@ -59,9 +59,13 @@ function finishedHand(rng: Rng): TileType[] {
 
 const withoutOne = (tiles: TileType[], index: number): TileType[] => tiles.toSpliced(index, 1);
 
+/** The blocks and loose tiles of a hand, where they belong in a sorted hand. */
+const sortedParts = (hand: TileType[]): TileCode[][] =>
+  partsOf(bestArrangement(hand)).sort(([a], [b]) => compareCodes(a!, b!));
+
 /** Easy cards show the blocks apart, hard ones leave finding them to the player. */
 const shownHand = (hand: TileType[], isHard: boolean): string =>
-  isHard ? notation(hand) : partsOf(bestArrangement(hand)).map(notation).join('|');
+  isHard ? notation(hand) : sortedParts(hand).map(notation).join('|');
 
 /** Seven Pairs and Thirteen Orphans are not made of blocks. */
 const isClosestByBlocks = (hand: TileType[]): boolean =>
@@ -74,7 +78,13 @@ function disturbed(rng: Rng, hand: TileType[], swaps: number): TileType[] | null
   return fitsTheSet(result) ? result : null;
 }
 
-const makeCompletionCard: CardMaker = (rng, isHard) =>
+/** Whether the split that an easy card shows has a place for this tile. */
+function isPlaceVisible(hand: TileType[], missing: TileType): boolean {
+  const { blocks, loose } = bestArrangement(hand);
+  return [...unfinishedBlocks(blocks).flatMap(finishingTypes), ...loose].includes(missing);
+}
+
+export const makeCompletionCard: CardMaker = (rng, isHard) =>
   tryUntilFound((): QuestionCard | null => {
     const finished = finishedHand(rng);
     const removed = randomInt(rng, finished.length);
@@ -93,51 +103,61 @@ const makeCompletionCard: CardMaker = (rng, isHard) =>
     const answers = withWrongAnswers(missing, shuffle(rng, wrong));
     const blocks = splitIntoBlocks(finished) as TileType[][] | null;
     if (!answers || !blocks || !isClosestByBlocks(hand)) return null;
+    if (!isHard && !isPlaceVisible(hand, missing)) return null;
+    const winning = marker(waiting);
     const all = blocks.map(marker).join(' ');
     return {
+      topic: notation(hand),
       question: {
         en: 'Four groups and one pair: which tile completes this hand?',
         de: 'Vier Gruppen und ein Paar: Welcher Stein macht diese Hand fertig?',
       },
       tiles: [shownHand(hand, isHard)],
       options: mapOptions(answers, (type) => ({ tiles: type })),
-      why: inBothLanguages((language) =>
-        language === 'en'
-          ? `Then every block is done: ${all}`
-          : `Dann ist jeder Block fertig: ${all}`,
-      ),
+      why:
+        waiting.length === 1
+          ? {
+              en: `Only {${missing}} completes it: ${all}`,
+              de: `Nur {${missing}} macht sie fertig: ${all}`,
+            }
+          : {
+              en: `All of these complete it: ${winning}. With {${missing}}: ${all}`,
+              de: `Alle diese machen sie fertig: ${winning}. Mit {${missing}}: ${all}`,
+            },
     };
   });
 
-const DISTANCES = [1, 2, 3] as const;
+const MISSING_TILES = [1, 2, 3, 4];
 
-const makeDistanceCard: CardMaker = (rng, isHard) =>
+const distanceName = (missing: number): string =>
+  missing === 1 ? 'Tenpai' : `${missing - 1}-shanten`;
+
+export const makeDistanceCard: CardMaker = (rng, isHard) =>
   tryUntilFound((): QuestionCard | null => {
-    const wanted = pick(rng, DISTANCES);
+    const missing = pick(rng, MISSING_TILES);
     const finished = finishedHand(rng);
-    const hand = disturbed(rng, withoutOne(finished, randomInt(rng, finished.length)), wanted - 1);
-    if (!hand || shanten(hand) + 1 !== wanted || !isClosestByBlocks(hand)) return null;
-    const blocks = partsOf(bestArrangement(hand)).map(marker).join(' ');
-    const helpful = marker(usefulTypes(hand, 4).slice(0, 5));
-    const others = DISTANCES.filter((distance) => distance !== wanted);
+    const hand = disturbed(rng, withoutOne(finished, randomInt(rng, finished.length)), missing - 1);
+    if (!hand || shanten(hand) + 1 !== missing || !isClosestByBlocks(hand)) return null;
+    const answers = withWrongAnswers(missing, shuffle(rng, MISSING_TILES))!;
+    const blocks = sortedParts(hand).map(marker).join(' ');
+    const name = distanceName(missing);
     return {
+      topic: notation(hand),
       question: {
-        en: 'A full hand is four groups and one pair. How many tiles are missing at least?',
-        de: 'Eine ganze Hand hat vier Gruppen und ein Paar. Wie viele Steine fehlen mindestens?',
+        en: 'How far away is this hand?',
+        de: 'Wie weit ist diese Hand weg?',
       },
       tiles: [shownHand(hand, isHard)],
-      options: mapOptions([wanted, others[0]!, others[1]!], (distance) => ({
-        label: { en: String(distance), de: String(distance) },
-      })),
+      options: mapOptions(answers, (count) => ({ label: sameInBoth(distanceName(count)) })),
       why:
-        wanted === 1
+        missing === 1
           ? {
-              en: `Your blocks: ${blocks}. It only needs ${helpful}.`,
-              de: `Deine Blöcke: ${blocks}. Es fehlt nur noch ${helpful}.`,
+              en: `${blocks} One tile is missing, and it wins. That is ${name}.`,
+              de: `${blocks} Ein Stein fehlt, und mit ihm gewinnst du. Das ist ${name}.`,
             }
           : {
-              en: `Your blocks: ${blocks}. Helpful next, for example: ${helpful}`,
-              de: `Deine Blöcke: ${blocks}. Als Nächstes hilft zum Beispiel: ${helpful}`,
+              en: `${blocks} ${missing} tiles are missing. The last one wins, so that is ${name}.`,
+              de: `${blocks} ${missing} Steine fehlen. Mit dem letzten gewinnst du, also ist das ${name}.`,
             },
     };
   });
@@ -164,7 +184,7 @@ function rankDiscards(hand: TileType[]): Discard[] {
 const isEquallyGood = (a: Discard, b: Discard): boolean =>
   a.shanten === b.shanten && a.helpful === b.helpful;
 
-const makeDiscardCard: CardMaker = (rng) =>
+export const makeDiscardCard: CardMaker = (rng) =>
   tryUntilFound((): QuestionCard | null => {
     const hand = disturbed(rng, finishedHand(rng), 2);
     if (!hand || shanten(hand) < 0) return null;
@@ -176,23 +196,16 @@ const makeDiscardCard: CardMaker = (rng) =>
     );
     if (!answers) return null;
     return {
+      topic: notation(hand),
       question: { en: 'Which tile do you discard?', de: 'Welchen Stein wirfst du ab?' },
       tiles: [notation(hand)],
       options: mapOptions(answers, (type) => ({ tiles: type })),
       why: {
-        en: `Without {${best.type}}, ${best.helpful} tiles still help you. That is the most.`,
-        de: `Ohne {${best.type}} helfen dir noch ${best.helpful} Steine. Mehr geht nicht.`,
+        en: `Helpful tiles without {${best.type}}: ${best.helpful}. No other discard that keeps you this close leaves more.`,
+        de: `Hilfreiche Steine ohne {${best.type}}: ${best.helpful}. Kein anderer Discard, der dich gleich nah lässt, lässt mehr übrig.`,
       },
     };
   });
-
-export const makeShapeCard: CardMaker = (rng, isHard) =>
-  pick(
-    rng,
-    isHard
-      ? [makeCompletionCard, makeDistanceCard, makeDiscardCard]
-      : [makeCompletionCard, makeDistanceCard],
-  )(rng, isHard);
 
 const LONG_RUN = 5;
 
@@ -220,5 +233,6 @@ export const makeBlockCard: CardMaker<BlockCard> = (rng, isHard) =>
     const finished = finishedHand(rng);
     const swaps = isHard ? randomInt(rng, 2) : 0;
     const hand = disturbed(rng, withoutOne(finished, randomInt(rng, finished.length)), swaps);
-    return hand && isGoodExercise(hand, isHard) ? { blocks: [...hand].sort(compareCodes) } : null;
+    if (!hand || !isGoodExercise(hand, isHard)) return null;
+    return { topic: notation(hand), blocks: [...hand].sort(compareCodes) };
   });

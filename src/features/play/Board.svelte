@@ -2,6 +2,7 @@
   import { formatNumber, t } from '../../app/language.svelte';
   import { ui } from '../../content/ui';
   import type { Seat } from '../../engine/state';
+  import { NORTH, type TileType } from '../../engine/tiles';
   import type { PlayerView } from '../../engine/view';
   import type { Announcement } from './game.svelte';
   import EnlargeButton from './EnlargeButton.svelte';
@@ -14,10 +15,12 @@
   interface Props {
     view: PlayerView;
     announcement?: Announcement | null;
+    /** Points out every tile of this type. */
+    pointedType?: TileType | null;
     onenlarge: (seat: Seat) => void;
   }
 
-  let { view, announcement = null, onenlarge }: Props = $props();
+  let { view, announcement = null, pointedType = null, onenlarge }: Props = $props();
 
   const seats = $derived(
     view.players.map((player) => ({
@@ -54,6 +57,7 @@
           tiles={player.river}
           label={t(ui.discardsOf, { name: t(positionNames[position]) })}
           offeredId={view.offered?.from === player.seat ? view.offered.tile.id : null}
+          {pointedType}
         />
         {#if player.river.length > 0}
           <EnlargeButton name={t(positionNames[position])} onclick={() => onenlarge(player.seat)} />
@@ -68,9 +72,11 @@
               />{/each}
           </span>
           <span class="melds">
-            {#each { length: player.kita } as _, index (index)}<Tile tile="4z" />{/each}
+            {#each { length: player.kita } as _, index (index)}
+              <Tile tile={NORTH} state={pointedType === NORTH ? 'highlight' : 'normal'} />
+            {/each}
             {#each player.melds as meld, index (index)}
-              <OpenMeld {meld} owner={player.seat} players={view.playerCount} />
+              <OpenMeld {meld} owner={player.seat} players={view.playerCount} {pointedType} />
             {/each}
           </span>
         </div>

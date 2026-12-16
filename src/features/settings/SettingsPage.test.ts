@@ -89,3 +89,11 @@ it('ignores unknown values in a save instead of breaking', async () => {
     }),
   );
 });
+
+it('switches the ready notice off and remembers it', async () => {
+  await openSettings();
+  const notice = screen.getByRole('checkbox', { name: 'Show when I can be ready' });
+  expect(notice).toBeChecked();
+  await userEvent.click(notice);
+  await vi.waitFor(() => expect(savedNow().settings.readyNotice).toBe(false));
+});

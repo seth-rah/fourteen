@@ -12,6 +12,7 @@
     /** Tiles that may be discarded; all when absent. */
     allowed?: (id: number) => boolean;
     highlightedIds?: readonly number[];
+    isDora?: (tile: TileData) => boolean;
     disabled?: boolean;
     /** Keeps a gap where the next tile will appear. */
     awaitsDraw?: boolean;
@@ -25,6 +26,7 @@
     selectedId = $bindable(null),
     allowed = () => true,
     highlightedIds = [],
+    isDora = () => false,
     disabled = false,
     awaitsDraw = false,
     ondiscard,
@@ -60,11 +62,12 @@
       <button
         type="button"
         aria-label={nameOf(codeOf(tile))}
+        title={isDora(tile) ? 'Dora' : undefined}
         aria-pressed={selectedId === tile.id}
         aria-disabled={disabled || !allowed(tile.id)}
         onclick={() => press(tile.id)}
       >
-        <Tile tile={codeOf(tile)} state={stateOf(tile.id)} />
+        <Tile tile={codeOf(tile)} state={stateOf(tile.id)} isDora={isDora(tile)} />
       </button>
     </li>
   {/each}

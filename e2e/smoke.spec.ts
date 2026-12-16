@@ -19,6 +19,9 @@ test('the prank link leads from crafting to the lessons', async ({ page }) => {
   await page.goto('craft/');
   await expect(page).toHaveTitle('Can you survive the first night?');
   await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+  for (const description of await page.locator('meta[content]').all()) {
+    await expect(description).not.toHaveAttribute('content', /mahjong/i);
+  }
 
   await place(page, 'Wheat', acrossRow(2));
   await button(page, 'Craft').click();

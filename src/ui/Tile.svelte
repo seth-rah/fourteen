@@ -16,6 +16,8 @@
     marks?: boolean;
     sideways?: boolean;
     faceDown?: boolean;
+    /** Makes the tile shine, because it is worth an extra han. */
+    isDora?: boolean;
   }
 
   let {
@@ -24,6 +26,7 @@
     marks = settings.tileMarks,
     sideways = false,
     faceDown = false,
+    isDora = false,
   }: Props = $props();
 
   const themed = useTileSkin();
@@ -32,7 +35,7 @@
   const faceUrl = $derived(`${import.meta.env.BASE_URL}tiles/${settings.tileSet}/${tile}.webp`);
 </script>
 
-<span class="slot" class:sideways role="img" aria-label={label}>
+<span class="slot" class:sideways role="img" aria-label={label} title={isDora ? 'Dora' : undefined}>
   {#if skin}
     <span class="themed {state}"><skin.View {tile} /></span>
   {:else}
@@ -40,6 +43,7 @@
       class="tile {settings.tileSet} {state}"
       class:face-down={faceDown}
       class:marked={marks}
+      class:dora={isDora}
       class:turned={themed.isThemed}
     >
       {#if !faceDown}
@@ -47,6 +51,7 @@
         {#if marks}
           <span class="mark" class:red={isRedFive(tile)} aria-hidden="true">{tileMark(tile)}</span>
         {/if}
+        {#if isDora}<span class="sparkle" aria-hidden="true">✦</span>{/if}
       {/if}
     </span>
   {/if}
@@ -54,7 +59,7 @@
 
 <style>
   .slot {
-    --width: var(--tile-width, var(--hand-tile));
+    --width: calc(var(--tile-width, var(--hand-tile)) * var(--tile-scale, 1));
     --height: calc(var(--width) * 1.36);
     display: inline-grid;
     grid-template: 100% / 100%;
@@ -129,6 +134,8 @@
     --tile-outline: rgb(90 75 40 / 0.22);
     --tile-ink: #23211c;
     --tile-red: #c8201f;
+    --shine: #e8ae1e;
+    --shine-ink: #a86f00;
   }
 
   .black {
@@ -137,6 +144,8 @@
     --tile-outline: rgb(255 255 255 / 0.3);
     --tile-ink: #f4f1ea;
     --tile-red: #ff6a5c;
+    --shine: #f0bd3a;
+    --shine-ink: #ffd873;
   }
 
   img {
@@ -180,6 +189,49 @@
 
   .face-down.black {
     --tile-edge: #111;
+  }
+
+  .dora {
+    box-shadow:
+      inset 0 0 0 calc(var(--width) * 0.06) var(--shine),
+      0 0 calc(var(--width) * 0.22) var(--shine);
+  }
+
+  .dora::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(
+        115deg,
+        transparent 42%,
+        rgb(255 255 255 / 0.85) 50%,
+        transparent 58%
+      )
+      150% 0 / 300% 100% no-repeat;
+    animation: shine 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes shine {
+    from {
+      background-position-x: 100%;
+    }
+
+    35%,
+    to {
+      background-position-x: 0%;
+    }
+  }
+
+  .sparkle {
+    position: absolute;
+    bottom: 5%;
+    left: 7%;
+    color: var(--shine-ink);
+    font-size: calc(var(--width) * 0.34);
+    line-height: 1;
   }
 
   .selected {

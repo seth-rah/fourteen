@@ -113,14 +113,13 @@ export const ui = {
   noResults: { en: 'Nothing found.', de: 'Nichts gefunden.' },
   allTerms: { en: 'All terms', de: 'Alle Begriffe' },
   related: { en: 'Related', de: 'Passt dazu' },
-  winner: { en: 'Winner', de: 'Wer gewinnt' },
-  winBy: { en: 'Win by', de: 'Sieg durch' },
   players: { en: 'Players', de: 'Personen' },
-  tableTsumo: {
-    en: 'First number: each non-dealer. Second: the dealer.',
-    de: 'Erste Zahl: jeder Non-Dealer. Zweite: der Dealer.',
+  tableLines: {
+    en: 'Top line: Ron. Bottom line: Tsumo, paid by everyone (non-dealers / dealer).',
+    de: 'Obere Zeile: Ron. Untere Zeile: Tsumo, da zahlen alle (Non-Dealer / Dealer).',
   },
-  tableTsumoDealer: { en: 'Everyone pays the same.', de: 'Alle zahlen gleich viel.' },
+  fromAll: { en: '{points} all', de: '{points} alle' },
+  limits: { en: 'From 5 han', de: 'Ab 5 Han' },
   answers: { en: 'Answers', de: 'Antworten' },
   right: { en: 'Right.', de: 'Richtig.' },
   wrong: { en: 'Not quite.', de: 'Nicht ganz.' },
@@ -160,9 +159,18 @@ export const ui = {
     de: 'Bis hierhin gut! {tiles} passen noch zusammen.',
   },
   goodSplit: {
-    en: 'That works! {best} would give you even more chances: {n} tiles instead of {m}.',
-    de: 'Das geht! Mit {best} hättest du noch mehr Chancen: {n} Steine statt {m}.',
+    en: 'Well done, that works! {best} would be stronger.',
+    de: 'Gut gemacht, das geht! Stärker wäre {best}.',
   },
+  noBetterSplit: {
+    en: 'This hand has no better split.',
+    de: 'Besser lässt sich diese Hand nicht aufteilen.',
+  },
+  wholeHandWaits: {
+    en: 'This whole hand is waiting for {tiles}.',
+    de: 'Diese ganze Hand wartet auf {tiles}.',
+  },
+  missingTile: { en: 'Missing tile', de: 'Fehlender Stein' },
   bestSplit: {
     en: 'Clean split. Nothing is wasted.',
     de: 'Saubere Aufteilung. Nichts ist verschwendet.',
@@ -226,6 +234,8 @@ export const ui = {
   drawn: { en: 'Drawn', de: 'Gezogen' },
   hint: { en: 'Hint', de: 'Tipp' },
   yourBlocks: { en: 'Your blocks', de: 'Deine Blöcke' },
+  quad: { en: 'Quad', de: 'Quad' },
+  alone: { en: 'Alone', de: 'Allein' },
   showMove: { en: 'Show the move', de: 'Zeig den Zug' },
   helpsNext: { en: 'These help you next', de: 'Das hilft dir als Nächstes' },
   more: { en: 'More', de: 'Mehr' },
@@ -247,6 +257,41 @@ export const ui = {
   deposits: { en: 'Deposits', de: 'Deposits' },
   waitingFor: { en: 'You wait for', de: 'Du wartest auf' },
   waitsAfterDiscard: { en: 'Then you wait for', de: 'Dann wartest du auf' },
+  readyChoices: { en: 'You can be ready', de: 'Du kannst bereit sein' },
+  readyIfDiscarded: {
+    en: 'one tile away if you discard',
+    de: 'nur ein Stein fehlt, wenn du das abwirfst',
+  },
+  waitingTiles: { en: 'Waiting tiles: {n}', de: 'Passende Steine: {n}' },
+  withYaku: { en: 'has a yaku', de: 'hat einen Yaku' },
+  sometimesYaku: { en: 'yaku with some tiles only', de: 'Yaku nur mit manchen Steinen' },
+  noYaku: { en: 'no yaku yet', de: 'noch kein Yaku' },
+  yakuOnlyWith: { en: 'Yaku only with', de: 'Yaku nur mit' },
+  yakuNeedsRiichi: {
+    en: 'No yaku yet, so no Ron. Declare Riichi or win by Tsumo.',
+    de: 'Noch kein Yaku, also kein Ron. Erkläre Riichi oder gewinne per Tsumo.',
+  },
+  yakuOnlyTsumo: {
+    en: 'No yaku, so no Ron. You can only win by Tsumo.',
+    de: 'Kein Yaku, also kein Ron. Du kannst nur per Tsumo gewinnen.',
+  },
+  yakuOnTrack: { en: 'On track for:', de: 'Auf dem Weg zu:' },
+  yakuMissing: {
+    en: 'No yaku yet, so you cannot win. Aim for:',
+    de: 'Noch kein Yaku, also kannst du nicht gewinnen. Möglich sind:',
+  },
+  yakuGoals: { en: 'Yaku in reach', de: 'Erreichbare Yaku' },
+  oneTileToGo: { en: '1 tile to go', de: 'noch 1 Stein' },
+  tilesToGo: { en: '{n} tiles to go', de: 'noch {n} Steine' },
+  yakuOutOfReach: {
+    en: 'None of the usual open yaku is close, so a win is unlikely.',
+    de: 'Keiner der üblichen offenen Yaku ist nah, ein Sieg ist also unwahrscheinlich.',
+  },
+  readyNotice: { en: 'Show when I can be ready', de: 'Zeigen, wann ich bereit sein kann' },
+  readyNoticeHint: {
+    en: 'At the table: which discard leaves one tile missing, and which yaku you would have.',
+    de: 'Am Tisch: nach welchem Discard nur ein Stein fehlt und welchen Yaku du dann hast.',
+  },
   riichiPick: {
     en: 'Tap a bright tile to see what you would wait for.',
     de: 'Tippe einen hellen Stein an, um zu sehen, worauf du warten würdest.',
@@ -295,6 +340,34 @@ export const ui = {
   yes: { en: 'Yes', de: 'Ja' },
   no: { en: 'No', de: 'Nein' },
   roundProgress: { en: 'Progress in this round', de: 'Fortschritt in dieser Runde' },
+  keepTitle: { en: 'Keep your progress?', de: 'Fortschritt behalten?' },
+  keepPurpose: {
+    en: 'Fourteen saves your lessons, drill scores and settings in this browser. If you agree, your browser may ask for persistent storage. It is used only for that.',
+    de: 'Fourteen speichert Lektionen, Bestwerte und Einstellungen in diesem Browser. Wenn du zustimmst, fragt dein Browser vielleicht nach dauerhaftem Speicher. Er wird nur dafür genutzt.',
+  },
+  keepDeclined: {
+    en: 'If you say no, everything still works and is still saved. But your browser may delete it when space runs low.',
+    de: 'Wenn du ablehnst, funktioniert trotzdem alles und wird weiter gespeichert. Dein Browser darf es aber löschen, wenn der Platz knapp wird.',
+  },
+  keepIt: { en: 'Keep it', de: 'Behalten' },
+  notNow: { en: 'Not now', de: 'Jetzt nicht' },
+  isKept: {
+    en: 'Your browser keeps this progress, even when space runs low.',
+    de: 'Dein Browser behält diesen Fortschritt, auch wenn der Platz knapp wird.',
+  },
+  isNotKept: {
+    en: 'Your browser may delete this progress when space runs low.',
+    de: 'Dein Browser darf diesen Fortschritt löschen, wenn der Platz knapp wird.',
+  },
+  keepRefused: {
+    en: 'Your browser did not agree. Save the code to be safe.',
+    de: 'Dein Browser hat nicht zugestimmt. Sichere zur Vorsicht den Code.',
+  },
+  comesBack: {
+    en: 'This one comes back at the end.',
+    de: 'Die kommt am Ende noch einmal.',
+  },
+  tilesToPractise: { en: 'Tiles to practise', de: 'Steine zum Üben' },
   onceMore: { en: 'Once more: you missed this one.', de: 'Noch einmal: Die war eben falsch.' },
   drillResult: {
     en: '{score} of {total} right at the first try.',
@@ -346,6 +419,11 @@ export const ui = {
     en: 'Tip: tap Share, then “Add to Home Screen”. Fourteen then opens like an app. Take your progress along with the code in the settings.',
     de: 'Tipp: Tippe auf Teilen, dann „Zum Home-Bildschirm“. Dann öffnet Fourteen wie eine App. Deinen Fortschritt nimmst du mit dem Code aus den Einstellungen mit.',
   },
+  whereIs: { en: 'Where is {tile}?', de: 'Wo ist {tile}?' },
+  copiesSeen: {
+    en: 'On the table: {n}. Not seen yet: {left}.',
+    de: 'Auf dem Tisch: {n}. Noch nicht gesehen: {left}.',
+  },
   pointsAt: { en: 'points at', de: 'zeigt auf' },
 } satisfies Record<string, Text>;
 
@@ -354,6 +432,32 @@ export const levelNames: Record<Level, Text> = {
   useful: { en: 'Useful', de: 'Nützlich' },
   advanced: { en: 'Advanced', de: 'Fortgeschritten' },
   niche: { en: 'Rarely needed', de: 'Selten nötig' },
+};
+
+export type BlockOutlook = Exclude<ShapeKind, 'sequence' | 'triplet'> | 'one-side-left';
+
+/** How an unfinished block can still be finished. */
+export const blockOutlooks: Record<BlockOutlook, Text> = {
+  'two-sided': {
+    en: '{block} is open on both sides: {tiles}, {n} left.',
+    de: '{block} ist nach beiden Seiten offen: {tiles}, noch {n}.',
+  },
+  'one-side-left': {
+    en: '{block} has only one side left: {tiles}, {n} left. You hold all four of the other tile.',
+    de: '{block} hat nur noch eine Seite: {tiles}, noch {n}. Vom anderen Stein hast du alle vier.',
+  },
+  middle: {
+    en: '{block} has a gap: only {tiles}, {n} left.',
+    de: '{block} hat eine Lücke: nur {tiles}, noch {n}.',
+  },
+  edge: {
+    en: '{block} is at the edge: only {tiles}, {n} left.',
+    de: '{block} liegt am Rand: nur {tiles}, noch {n}.',
+  },
+  pair: {
+    en: '{block} can become a Triplet: only {tiles}, {n} left.',
+    de: '{block} kann ein Triplet werden: nur {tiles}, noch {n}.',
+  },
 };
 
 export const kindNames: Record<ShapeKind, Text> = {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '../app/language.svelte';
   import { ui } from '../content/ui';
-  import type { TileCode } from '../engine/tiles';
+  import { typeOf, type TileCode, type TileType } from '../engine/tiles';
   import { INDICATORS } from '../engine/wall';
   import Tile from './Tile.svelte';
 
@@ -12,9 +12,11 @@
     replacementsTaken?: number;
     /** Names the three parts. */
     captions?: boolean;
+    /** Points out every open tile of this type. */
+    pointedType?: TileType | null;
   }
 
-  let { indicators, replacementsTaken = 0, captions = false }: Props = $props();
+  let { indicators, replacementsTaken = 0, captions = false, pointedType = null }: Props = $props();
 
   /** Replacement tiles are drawn stack by stack, the upper one first. */
   const ROWS = [
@@ -40,7 +42,12 @@
     {#each { length: INDICATORS } as _, index (index)}
       {@const indicator = holdsIndicators ? indicators[index] : undefined}
       {#if indicator}
-        <span class="place open"><Tile tile={indicator} /></span>
+        <span class="place open">
+          <Tile
+            tile={indicator}
+            state={typeOf(indicator) === pointedType ? 'highlight' : 'normal'}
+          />
+        </span>
       {:else}
         {@render faceDown()}
       {/if}

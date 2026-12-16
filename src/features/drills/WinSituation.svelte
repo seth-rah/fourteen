@@ -24,10 +24,12 @@
     {#each facts as fact (fact)}<li>{fact}</li>{/each}
     <li>{t(ui.yourWind)}: {WIND_NAMES[input.seatWind]}</li>
     <li>{t(ui.roundWindLabel)}: {WIND_NAMES[input.roundWind]}</li>
-    <li>
-      {t(ui.doraIndicators)}
-      {#each input.doraIndicators as tile, index (index)}<Tile {tile} />{/each}
-    </li>
+    {#if input.doraIndicators.length > 0}
+      <li>
+        {t(ui.doraIndicators)}
+        {#each input.doraIndicators as tile, index (index)}<Tile {tile} />{/each}
+      </li>
+    {/if}
     {#if input.riichi && input.uraIndicators}
       <li>
         Uradora
@@ -60,6 +62,7 @@
   }
 
   li {
+    --tile-scale: 0.8;
     display: inline-flex;
     gap: 0.3rem;
     align-items: center;

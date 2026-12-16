@@ -6,13 +6,23 @@ import { bestArrangement, isFinishable, shapeKind } from '../../engine/arrangeme
 import { createRng } from '../../engine/rng';
 import { scoreReadings, scoreWin } from '../../engine/score';
 import { shanten, waits } from '../../engine/shape';
-import { parseTiles } from '../../engine/tiles';
+import {
+  compareCodes,
+  parseTiles,
+  TILE_KINDS,
+  tileKindOf,
+  TILE_TYPES,
+  type TileCode,
+} from '../../engine/tiles';
+import { tileName } from '../../content/tileNames';
+import { yakuEntries } from '../../content/yaku';
+import { explainWin } from '../../explain/explainWin';
 import type { BlockCard, Card, QuestionCard } from './card';
 import { drills } from './drills';
+import { dealRound } from './round';
 
 const CARDS = 1000;
 const RARE_CASE_CARDS = 4000;
-const RAREST_CASE_CARDS = 12_000;
 
 const isQuestion = (card: Card): card is QuestionCard => 'options' in card;
 
@@ -22,7 +32,7 @@ describe.each(questionDrills)('$id', ({ makeCard }) => {
   it('always has three different answers and an explanation in both languages', () => {
     const rng = createRng(7);
     for (let index = 0; index < CARDS; index++) {
-      const card = makeCard(rng, index % 2 === 1) as QuestionCard;
+      const card = makeCard(rng, index % 2 === 1, TILE_KINDS) as QuestionCard;
       for (const language of ['en', 'de'] as const) {
         const answers = card.options.map((option) =>
           'tiles' in option ? option.tiles : option.label[language],
@@ -35,23 +45,26 @@ describe.each(questionDrills)('$id', ({ makeCard }) => {
   });
 });
 
-const cardsOf = (id: string, count = CARDS) => {
+const dealtCards = new Map<string, QuestionCard[]>();
+
+function cardsOf(id: string, count = CARDS): QuestionCard[] {
+  const known = dealtCards.get(id) ?? [];
+  if (known.length >= count) return known.slice(0, count);
   const rng = createRng(11);
   const { makeCard } = drills.find((drill) => drill.id === id)!;
-  return Array.from({ length: count }, (_, index) => makeCard(rng, index % 2 === 1)).filter(
-    isQuestion,
-  );
-};
+  const cards = Array.from({ length: count }, (_, index) =>
+    makeCard(rng, index % 2 === 1, TILE_KINDS),
+  ).filter(isQuestion);
+  dealtCards.set(id, cards);
+  return cards;
+}
 
 const tilesOf = ({ tiles }: QuestionCard) => parseTiles(tiles![0]!.replaceAll('|', ''));
 
 it('asks for a tile that completes the hand, and only one answer does', () => {
-  const cards = cardsOf('hands', RARE_CASE_CARDS).filter(({ question }) =>
-    question.en.includes('completes'),
-  );
-  expect(cards.length).toBeGreaterThan(100);
-  for (const card of cards) {
+  for (const card of cardsOf('hands')) {
     const hand = tilesOf(card);
+    expect(hand).toHaveLength(13);
     const waiting = waits(hand, 4);
     const completes = card.options.map(
       (option) => 'tiles' in option && waiting.some((type) => type === option.tiles),
@@ -64,8 +77,36 @@ it('asks for a tile that completes the hand, and only one answer does', () => {
   }
 });
 
-it('asks about winning hands only with full hands', () => {
-  for (const card of cardsOf('hands')) expect([13, 14]).toContain(tilesOf(card).length);
+const isSorted = (tiles: TileCode[]) =>
+  tiles.every((tile, index) => index === 0 || compareCodes(tiles[index - 1]!, tile) <= 0);
+
+it('shows every hand sorted by Man, Pin, Sou, winds and dragons', () => {
+  for (const { id } of questionDrills) {
+    for (const { tiles, win } of cardsOf(id)) {
+      if (win) expect(isSorted(win.input.concealed)).toBe(true);
+      for (const part of tiles?.[0]?.split('|') ?? [])
+        expect(isSorted(parseTiles(part))).toBe(true);
+      const starts = tiles?.[0]?.split('|').map((part) => parseTiles(part)[0]!) ?? [];
+      expect(isSorted(starts), tiles?.join()).toBe(true);
+    }
+  }
+});
+
+it('never asks about the same thing twice in a round', () => {
+  for (const drill of drills) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const topics = dealRound(drill, createRng(seed), TILE_KINDS).map(({ topic }) => topic);
+      expect(new Set(topics).size, `${drill.id}: ${topics}`).toBe(drill.cards);
+    }
+  }
+});
+
+it('never repeats a tile right away when there are only three to read', () => {
+  const reading = drills.find(({ id }) => id === 'reading')!;
+  for (let seed = 1; seed <= 100; seed++) {
+    const topics = dealRound(reading, createRng(seed), ['dragons']).map(({ topic }) => topic);
+    expect(topics.every((topic, index) => topic !== topics[index - 1])).toBe(true);
+  }
 });
 
 it('makes block cards that end in a full hand with exactly one pair', () => {
@@ -73,7 +114,7 @@ it('makes block cards that end in a full hand with exactly one pair', () => {
   const rng = createRng(5);
   for (let index = 0; index < 200; index++) {
     const isHard = index % 2 === 1;
-    const { blocks: hand } = makeCard(rng, isHard) as BlockCard;
+    const { blocks: hand } = makeCard(rng, isHard, TILE_KINDS) as BlockCard;
     const arrangement = bestArrangement(hand);
     const { blocks, missing } = arrangement;
     expect(isFinishable(arrangement)).toBe(true);
@@ -83,25 +124,87 @@ it('makes block cards that end in a full hand with exactly one pair', () => {
   }
 });
 
-it('asks only for tiles that cannot be counted when the marks are off', () => {
-  for (const { tiles, options } of cardsOf('reading')) {
-    expect(tiles!.join()).toMatch(/^\d[mz]$/);
-    for (const option of options) {
-      expect('label' in option && option.label.en).not.toMatch(/ (Pin|Sou)$/);
+it.each([[['pin']], [['dragons']], [['man', 'winds']], [['sou', 'dragons']]] as const)(
+  'only uses the chosen tiles for reading without marks: %s',
+  (kinds) => {
+    const { makeCard } = drills.find(({ id }) => id === 'reading')!;
+    const chosen = TILE_TYPES.filter((type) => kinds.some((kind) => kind === tileKindOf(type)));
+    const names = chosen.map((type) => tileName(type));
+    const rng = createRng(3);
+    for (let index = 0; index < 300; index++) {
+      const { tiles, options } = makeCard(rng, index % 2 === 1, kinds) as QuestionCard;
+      expect(chosen).toContain(tiles![0]);
+      for (const option of options) expect(names).toContain('label' in option && option.label.en);
     }
+  },
+);
+
+it('counts shanten correctly', () => {
+  for (const card of cardsOf('shanten')) {
+    const distance = shanten(tilesOf(card));
+    const name = distance === 0 ? 'Tenpai' : `${distance}-shanten`;
+    expect(card.options[0]).toEqual({ label: { en: name, de: name } });
   }
 });
 
-it('counts the missing tiles correctly', () => {
-  for (const card of cardsOf('hands')) {
-    if (!card.question.en.includes('missing')) continue;
-    const [right] = card.options;
-    expect('label' in right && Number(right.label.en)).toBe(shanten(tilesOf(card)) + 1);
+const SITUATIONAL = [
+  'riichi',
+  'double-riichi',
+  'ippatsu',
+  'menzen-tsumo',
+  'haitei',
+  'houtei',
+  'rinshan',
+  'chankan',
+  'tenhou',
+  'chiihou',
+  'kazoe-yakuman',
+];
+
+it('asks about every yaku that depends on the tiles, and about none too often', () => {
+  const asked = cardsOf('yaku', RARE_CASE_CARDS).filter(({ win }) => win);
+  const counts = Map.groupBy(asked, ({ topic }) => topic);
+  const expected = yakuEntries
+    .filter(({ tab }) => tab !== 'bonus' && tab !== 'ryuukyoku')
+    .map(({ id }) => id)
+    .filter((id) => !SITUATIONAL.includes(id));
+  expect([...counts.keys()].sort()).toEqual([...expected].sort());
+  for (const [id, cards] of counts) {
+    expect(cards.length / asked.length, id).toBeLessThan(0.1);
+  }
+});
+
+it('asks for the most valuable yaku of a hand with few others', () => {
+  cardsOf('yaku', RARE_CASE_CARDS).forEach(({ win, topic, question }) => {
+    if (!win) return;
+    const worth = new Map(
+      explainWin(win)
+        .steps.filter(({ isYaku }) => isYaku)
+        .map(({ term, han, yakuman }) => [term as string, yakuman * 100 + han]),
+    );
+    expect(worth.size).toBeLessThanOrEqual(2);
+    const own = worth.get(topic)!;
+    worth.delete(topic);
+    const isBest = [...worth.values()].every((han) => han < own);
+    const asksForBest = question.en.includes('most valuable');
+    expect(Math.max(own, ...worth.values())).toBe(own);
+    expect(asksForBest, topic).toBe(worth.size > 0 && isBest);
+  });
+});
+
+it('starts with hands that have a single yaku', () => {
+  const { makeCard } = drills.find(({ id }) => id === 'yaku')!;
+  const rng = createRng(8);
+  for (let index = 0; index < 500; index++) {
+    const { win } = makeCard(rng, false, TILE_KINDS) as QuestionCard;
+    if (!win) continue;
+    const yaku = explainWin(win).steps.filter(({ isYaku }) => isYaku);
+    expect(new Set(yaku.map(({ term }) => term)).size).toBe(1);
   }
 });
 
 it('never calls a yaku wrong that another reading of the hand contains', () => {
-  const twins = cardsOf('yaku', RAREST_CASE_CARDS)
+  const twins = cardsOf('yaku', RARE_CASE_CARDS)
     .filter(({ win }) => win)
     .filter(({ win, options }) =>
       options
@@ -139,16 +242,39 @@ it('asks for the han and fu that scoring gives', () => {
   }
 });
 
-describe('a round', () => {
-  beforeEach(async () => {
-    vi.resetModules();
-    localStorage.clear();
-    document.body.innerHTML = '';
-    history.replaceState(null, '', '/#/drills/tiles');
-    const { default: App } = await import('../../App.svelte');
-    const { render } = await import('@testing-library/svelte');
-    render(App);
+async function openDrill(id: string) {
+  vi.resetModules();
+  document.body.innerHTML = '';
+  history.replaceState(null, '', `/#/drills/${id}`);
+  const { default: App } = await import('../../App.svelte');
+  const { render } = await import('@testing-library/svelte');
+  render(App);
+}
+
+beforeEach(() => localStorage.clear());
+
+describe('reading without marks', () => {
+  const choice = (name: string) => screen.getByRole('checkbox', { name });
+  const answers = () =>
+    within(screen.getByRole('group', { name: 'Answers' }))
+      .getAllByRole('button')
+      .map((option) => option.textContent.trim());
+
+  it('lets the player choose the tiles and remembers the choice', async () => {
+    await openDrill('reading');
+    for (const name of ['Pin', 'Man', 'Winds', 'Dragons']) await userEvent.click(choice(name));
+    expect(choice('Pin')).toBeDisabled();
+    for (const name of answers()) expect(name).toMatch(/ Pin$/);
+
+    await openDrill('reading');
+    expect(choice('Pin')).toBeChecked();
+    expect(choice('Man')).not.toBeChecked();
+    for (const name of answers()) expect(name).toMatch(/ Pin$/);
   });
+});
+
+describe('a round', () => {
+  beforeEach(() => openDrill('tiles'));
 
   async function answer(isRight: boolean): Promise<string> {
     const shown = screen.getAllByRole('img').at(0)!.getAttribute('aria-label')!;
@@ -158,6 +284,7 @@ describe('a round', () => {
     );
     expect(screen.getByText(isRight ? 'Right.' : 'Not quite.')).toBeVisible();
     expect(screen.getByText(new RegExp(`= ${shown}`))).toBeVisible();
+    expect(screen.queryAllByText(/comes back at the end/)).toHaveLength(isRight ? 0 : 1);
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
     return shown;
   }

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t } from './app/language.svelte';
   import { linkTo, route } from './app/router.svelte';
-  import { settings } from './app/store.svelte';
+  import { keepOffer, settings } from './app/store.svelte';
+  import { learningNotice } from './content/learningNotice';
   import { ui } from './content/ui';
   import CreditsPage from './features/credits/CreditsPage.svelte';
   import DictionaryPage from './features/dictionary/DictionaryPage.svelte';
@@ -11,6 +12,7 @@
   import PlayPage from './features/play/PlayPage.svelte';
   import ScoringPage from './features/scoring/ScoringPage.svelte';
   import SettingsPage from './features/settings/SettingsPage.svelte';
+  import StorageNotice from './features/settings/StorageNotice.svelte';
   import YakuPage from './features/yaku/YakuPage.svelte';
   import Choice from './ui/Choice.svelte';
 
@@ -23,7 +25,10 @@
 </script>
 
 <header>
-  <a class="brand" href={linkTo()} aria-label={t(ui.home)}>Fourteen</a>
+  <div class="brand">
+    <a href={linkTo()} aria-label={t(ui.home)}>Fourteen</a>
+    <span class="tag">{t(learningNotice.appTag)}</span>
+  </div>
   <a href={linkTo('dictionary')}>{t(ui.dictionary)}</a>
   <a class="settings" href={linkTo('settings')} aria-label={t(ui.settings)} title={t(ui.settings)}>
     ⚙
@@ -61,7 +66,9 @@
   {/if}
 </main>
 
-{#if route.section !== 'credits'}
+{#if keepOffer.isOpen}<StorageNotice />{/if}
+
+{#if route.section === 'home'}
   <footer><a href={linkTo('credits')}>{t(ui.credits)}</a></footer>
 {/if}
 
@@ -86,8 +93,31 @@
   }
 
   .brand {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+    align-items: center;
     margin-right: auto;
     font-weight: 800;
+  }
+
+  .tag {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  @media (width < 30rem) {
+    .brand {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .brand a {
+      padding-block: 0.3rem 0.1rem;
+    }
   }
 
   .settings {

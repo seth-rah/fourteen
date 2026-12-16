@@ -4,6 +4,7 @@
   import { ui } from '../../content/ui';
   import { parseTiles, type TileCode } from '../../engine/tiles';
   import Hand from '../../ui/Hand.svelte';
+  import LearningNotice from '../../ui/LearningNotice.svelte';
   import Tile from '../../ui/Tile.svelte';
   import type { Text } from '../../content/types';
   import InstallHint from './InstallHint.svelte';
@@ -26,6 +27,8 @@
   <Hand tiles={winningHand} />
 </section>
 
+<div class="notice"><LearningNotice /></div>
+
 <nav aria-label={t(ui.sections)}>
   {#each sections as section (section.path)}
     <a href={linkTo(section.path)}>
@@ -42,7 +45,11 @@
 
 <style>
   .intro {
-    margin-block: 1.5rem 2.5rem;
+    margin-block: 1.5rem;
+  }
+
+  .notice {
+    margin-bottom: 1.5rem;
   }
 
   h1 {

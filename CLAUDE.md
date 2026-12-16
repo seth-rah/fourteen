@@ -23,7 +23,7 @@ TypeScript stays on 6.0 because `svelte-check` does not support 7.0.
 | Folder          | Holds                                                            |
 | --------------- | ---------------------------------------------------------------- |
 | `src/engine/`   | Rules. Pure TypeScript, deterministic from a seed, no UI imports |
-| `src/ai/`       | Hand analysis, bots, coach                                       |
+| `src/ai/`       | Hand analysis, bots, coach, ready notice                         |
 | `src/explain/`  | Which tiles earned a yaku and what is crossed out                |
 | `src/content/`  | All text: terms, dictionary, yaku, menus                         |
 | `src/tracks/`   | Tutorials. Each track is a self-contained folder                 |
@@ -39,11 +39,13 @@ Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.
 `src/engine/arrangement.ts` splits a hand into blocks and judges a split; hints, drills and lessons share it.
 `src/ui/BlockExercise.svelte` is the sorting exercise of both lessons and drills.
 
-Every tile is `--hand-tile` wide by default. Only the board and the dead wall at the table use a smaller size
-and can be enlarged; where tiles need more room, rows wrap or the content becomes an overlay.
+Every tile is `--hand-tile` wide by default. Called tiles, dora indicators and tiles in hints and notices are at 80% through
+`--tile-scale`. Only the board and the dead wall at the table are smaller and can be enlarged; where tiles need more
+room, rows wrap or the content becomes an overlay.
 
 Drill cards come from seeded makers in `src/features/drills/makers/`. The first option of a question card is
-always the right one; the screen shuffles them.
+always the right one; the screen shuffles them. Each card names its `topic`, so that a round does not repeat it.
+Hands for the yaku drill come from one recipe per yaku in `makers/yakuHands.ts`.
 
 A push to `main` runs all checks. It publishes to GitHub Pages only while the repository is public.
 
@@ -66,6 +68,8 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
   to 4 bullets.
 - Inline markers: `{123p}` draws tiles, `[[furiten]]` links a term.
 - Colour never carries meaning alone.
+- The app is a tool for learning and says so visibly. Help at the table stands under an `AidTag` and is listed in
+  `src/content/learningNotice.ts`.
 - Effects such as animation or sound react only to `GameEvent`s from the engine.
 
 ## Rules used

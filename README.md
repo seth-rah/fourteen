@@ -1,6 +1,7 @@
 # Fourteen
 
-Learn riichi mahjong in small steps: lessons, yaku, scoring, a dictionary and games against bots.
+A learning tool for riichi mahjong, in small steps: lessons, yaku, scoring, a dictionary and games against bots.
+It is not for professional play. It helps on purpose, with hints and notices that you may not find elsewhere.
 English and German. Games work with four or three players, and everything works offline after the first visit.
 
 ## Run it on your computer

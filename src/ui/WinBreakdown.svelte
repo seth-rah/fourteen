@@ -4,11 +4,13 @@
   import { ui } from '../content/ui';
   import { badgeLabels } from '../content/winCaptions';
   import type { WinResult } from '../engine/score';
-  import { doraFor, type TileCode } from '../engine/tiles';
+  import type { TileCode } from '../engine/tiles';
   import { explainWin } from '../explain/explainWin';
+  import DoraPointer from './DoraPointer.svelte';
+  import ExplainedHand from './ExplainedHand.svelte';
   import ScoreTable from './ScoreTable.svelte';
   import TermName from './TermName.svelte';
-  import Tile, { type TileState } from './Tile.svelte';
+  import Tile from './Tile.svelte';
   import { handValue, stepValue } from './winStepLabels';
 
   interface Props {
@@ -46,18 +48,6 @@
     run++;
   }
 
-  const isHighlighted = (block: number, index: number) =>
-    step?.highlight.some((ref) => ref.block === block && ref.index === index) ?? false;
-
-  function stateOf(block: number, index: number): TileState {
-    if (!step) return 'normal';
-    return isHighlighted(block, index) ? 'highlight' : 'dim';
-  }
-
-  const isWinningTile = (block: number, index: number) =>
-    explanation.winning.block === block && explanation.winning.index === index;
-
-  const chipsOn = (block: number) => explanation.fuChips.filter((chip) => chip.block === block);
   const generalChips = $derived(explanation.fuChips.filter(({ block }) => block === undefined));
   const fuTexts = { exact: ui.fuExact, up: ui.fuRounded, 'open-minimum': ui.fuOpenMinimum };
 
@@ -70,19 +60,12 @@
   });
 </script>
 
-{#snippet pointsAt(indicator: TileCode, isCounted = false)}
-  <Tile tile={indicator} />
-  <span aria-hidden="true">→</span>
-  <span class="visually-hidden">{t(ui.pointsAt)}</span>
-  <Tile tile={doraFor(indicator, input.players)} state={isCounted ? 'highlight' : 'normal'} />
-{/snippet}
-
 {#snippet indicatorRow(name: string, indicators: TileCode[])}
   {#if indicators.length > 0}
     <div class="indicators" role="group" aria-label={name}>
       <span>{name}</span>
       {#each indicators as indicator, index (index)}
-        <span class="pair">{@render pointsAt(indicator)}</span>
+        <DoraPointer {indicator} players={input.players} />
       {/each}
     </div>
   {/if}
@@ -90,42 +73,7 @@
 
 <section class="breakdown" aria-label={t(ui.winBreakdown)}>
   {#key `${position}-${run}`}
-    <div class="hand" role="group" aria-label={t(ui.winningHand)}>
-      {#each explanation.blocks as block, blockIndex (blockIndex)}
-        <div class="block">
-          <span class="tiles">
-            {#each block.tiles as tile, index (index)}
-              <span class="tile" class:pop={isHighlighted(blockIndex, index)} style:--order={index}>
-                <Tile
-                  {tile}
-                  state={stateOf(blockIndex, index)}
-                  sideways={block.meld?.calledIndex === index}
-                />
-                {#if isWinningTile(blockIndex, index)}
-                  <span class="win-mark" title={t(ui.winningTile)}>
-                    {input.by === 'ron' ? 'Ron' : 'Tsumo'}
-                  </span>
-                {/if}
-              </span>
-            {/each}
-          </span>
-          {#if showsFu}
-            {#each chipsOn(blockIndex) as chip (chip.label.en)}
-              <span class="fu-chip">+{chip.fu} {t(chip.label)}</span>
-            {/each}
-          {/if}
-        </div>
-      {/each}
-      {#if input.kita}
-        <div class="block" class:kita={step?.term === 'kita'}>
-          <span class="tiles">
-            {#each { length: input.kita } as _, index (index)}
-              <Tile tile="4z" state={step && step.term !== 'kita' ? 'dim' : 'normal'} />
-            {/each}
-          </span>
-        </div>
-      {/if}
-    </div>
+    <ExplainedHand {explanation} {input} {step} {showsFu} />
   {/key}
 
   <div class="dora">
@@ -156,7 +104,7 @@
             {#if step.indicator}
               <span class="badge">
                 {t(ui.indicator)}
-                {@render pointsAt(step.indicator, true)}
+                <DoraPointer indicator={step.indicator} players={input.players} isCounted />
               </span>
             {/if}
             {#if step.rows}
@@ -210,8 +158,13 @@
           {#if result.yakuman === 0}
             <ScoreTable
               compact
-              winner={{ by: input.by, dealer: input.seatWind === 0, players: input.players }}
-              lit={{ han: result.han, fu: result.fu }}
+              players={input.players}
+              lit={{
+                han: result.han,
+                fu: result.fu,
+                by: input.by,
+                dealer: input.seatWind === 0,
+              }}
             />
           {/if}
         {/if}
@@ -278,56 +231,10 @@
     container-type: inline-size;
   }
 
-  .hand {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.4rem 0.8rem;
-    justify-content: center;
-    padding-block: 0.4rem 1.1rem;
-  }
-
-  .block {
-    display: grid;
-    gap: 1.2rem;
-    justify-items: center;
-    align-content: start;
-  }
-
   .tiles {
     display: inline-flex;
     gap: 2px;
     align-items: flex-end;
-  }
-
-  .tile {
-    position: relative;
-    display: flex;
-  }
-
-  .pop {
-    animation: pop 380ms ease-out backwards;
-    animation-delay: calc(var(--order) * 60ms);
-  }
-
-  @keyframes pop {
-    from {
-      transform: scale(0.82);
-    }
-
-    60% {
-      transform: scale(1.12);
-    }
-  }
-
-  .win-mark {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    translate: -50% 4px;
-    color: var(--link);
-    font-size: 0.7rem;
-    font-weight: 800;
-    line-height: 1;
   }
 
   .stage {
@@ -461,6 +368,7 @@
   }
 
   .dora {
+    --tile-scale: 0.8;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 2rem;
@@ -477,12 +385,6 @@
     gap: 0.4rem 1rem;
     align-items: center;
     font-weight: 600;
-  }
-
-  .pair {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
   }
 
   .columns {

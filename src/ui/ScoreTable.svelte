@@ -11,110 +11,190 @@
     tableCell,
     type TableWinner,
   } from '../engine/scoreTable';
+  import type { PlayerCount } from '../engine/tiles';
 
   interface Props {
-    winner: TableWinner;
-    /** The cell to light up. */
-    lit?: { han: number; fu: number };
-    /** Shows only the rows around the lit cell. */
+    players: PlayerCount;
+    /** The win to light up. */
+    lit?: Omit<TableWinner, 'players'> & { han: number; fu: number };
+    /** Shows only the rows around the lit win. */
     compact?: boolean;
   }
 
-  let { winner, lit, compact = false }: Props = $props();
+  let { players, lit, compact = false }: Props = $props();
+
+  const LINES = ['ron', 'tsumo'] as const;
+  const COLUMNS = [
+    ...TABLE_HAN.toReversed().map((han) => ({ han, dealer: true })),
+    ...TABLE_HAN.map((han) => ({ han, dealer: false })),
+  ];
+  const DEALER_COLUMNS = COLUMNS.slice(0, TABLE_HAN.length);
+  const OTHER_COLUMNS = COLUMNS.slice(TABLE_HAN.length);
+  type Column = (typeof COLUMNS)[number];
+  type Line = (typeof LINES)[number];
+  type LimitRow = (typeof LIMIT_ROWS)[number];
 
   const isLimit = $derived(lit !== undefined && lit.han >= LIMIT_ROWS[0]!.han);
-  const litRow = $derived(TABLE_FU.findIndex((fu) => fu === lit?.fu));
-  const fuRows = $derived.by(() => {
-    if (!compact) return TABLE_FU;
+  const fuRows = $derived.by((): readonly number[] => {
+    if (!compact || !lit) return TABLE_FU;
     if (isLimit) return [];
+    const litRow = TABLE_FU.findIndex((fu) => fu === lit.fu);
+    if (litRow < 0) return [lit.fu];
     return TABLE_FU.filter((_, row) => Math.abs(row - litRow) <= 1);
   });
 
-  const isLitLimit = ({ han, upTo = han }: (typeof LIMIT_ROWS)[number]) =>
+  const isLitSide = (by: Line, dealer: boolean) => lit?.by === by && lit.dealer === dealer;
+
+  const isLitLimit = ({ han, upTo = han }: LimitRow) =>
     lit !== undefined && lit.han >= han && (lit.han <= upTo || han === LIMIT_ROWS.at(-1)!.han);
 
   function describe(payment: Payment): string {
     if (payment.by === 'ron') return formatNumber(payment.total);
     const { fromDealer, fromOther } = payment;
-    if (fromDealer === 0) return `${formatNumber(fromOther)} ×${winner.players - 1}`;
+    if (fromDealer === 0) return t(ui.fromAll, { points: formatNumber(fromOther) });
     return `${formatNumber(fromOther)} / ${formatNumber(fromDealer)}`;
   }
 </script>
 
-<div class="scroller">
+{#snippet value(by: Line, text: string, isLit: boolean, isMuted = false)}
+  <td class={by} class:lit={isLit} class:muted={isMuted} aria-current={isLit || undefined}>
+    <span class="visually-hidden">{by === 'ron' ? 'Ron' : 'Tsumo'}</span>
+    {text}
+  </td>
+{/snippet}
+
+{#snippet fuCells(by: Line, fu: number, columns: Column[])}
+  {#each columns as { han, dealer } (han)}
+    {@const cell = tableCell(han, fu, { by, dealer, players })}
+    {@render value(
+      by,
+      cell ? describe(cell.payment) : '–',
+      isLitSide(by, dealer) && lit?.han === han && lit.fu === fu,
+      Boolean(cell?.limit),
+    )}
+  {/each}
+{/snippet}
+
+{#snippet limitCell(by: Line, row: LimitRow, dealer: boolean)}
+  {@render value(
+    by,
+    describe(limitPayment(row.han, { by, dealer, players })),
+    isLitSide(by, dealer) && isLitLimit(row),
+  )}
+{/snippet}
+
+{#snippet lines()}
+  <span class="line">Ron</span>
+  <span class="line">Tsumo</span>
+{/snippet}
+
+<div class="tables">
   {#if fuRows.length > 0}
     <table>
       <caption class="visually-hidden">{t(ui.scoreTable)}</caption>
       <thead>
         <tr>
-          <td></td>
-          {#each TABLE_HAN as han (han)}<th scope="col">{han} han</th>{/each}
+          <th scope="colgroup" colspan={TABLE_HAN.length}>Dealer</th>
+          <th class="middle" rowspan="2">{@render lines()}</th>
+          <th scope="colgroup" colspan={TABLE_HAN.length}>Non-Dealer</th>
+        </tr>
+        <tr>
+          {#each COLUMNS as { han }, index (index)}<th scope="col">{han} han</th>{/each}
         </tr>
       </thead>
-      <tbody>
-        {#each fuRows as fu (fu)}
-          <tr>
-            <th scope="row">{fu} fu</th>
-            {#each TABLE_HAN as han (han)}
-              {@const cell = tableCell(han, fu, winner)}
-              {@const isLit = lit?.han === han && lit.fu === fu}
-              <td class:lit={isLit} class:limit={cell?.limit} aria-current={isLit || undefined}>
-                {cell ? describe(cell.payment) : '–'}
-              </td>
-            {/each}
-          </tr>
-        {/each}
-      </tbody>
+      {#each fuRows as fu (fu)}
+        <tbody>
+          {#each LINES as by (by)}
+            <tr>
+              {@render fuCells(by, fu, DEALER_COLUMNS)}
+              {#if by === 'ron'}<th class="middle" scope="rowgroup" rowspan="2">{fu} fu</th>{/if}
+              {@render fuCells(by, fu, OTHER_COLUMNS)}
+            </tr>
+          {/each}
+        </tbody>
+      {/each}
     </table>
   {/if}
   {#if !compact || isLimit}
     <table>
-      <caption class="visually-hidden">{t(ui.scoreTable)}</caption>
-      <tbody>
-        {#each LIMIT_ROWS as row (row.name)}
-          <tr>
-            <th scope="row">{limitNames[row.name]}</th>
-            <td>
-              {row.han}{row.upTo ? `–${row.upTo}` : ''}{row.name === 'yakuman' ? '+' : ''} han
-            </td>
-            <td class:lit={isLitLimit(row)} aria-current={isLitLimit(row) || undefined}>
-              {describe(limitPayment(row.han, winner))}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
+      <caption class="visually-hidden">{t(ui.limits)}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Dealer</th>
+          <th class="middle">{@render lines()}</th>
+          <th scope="col">Non-Dealer</th>
+        </tr>
+      </thead>
+      {#each LIMIT_ROWS as row (row.name)}
+        <tbody>
+          {#each LINES as by (by)}
+            <tr>
+              {@render limitCell(by, row, true)}
+              {#if by === 'ron'}
+                <th class="middle" scope="rowgroup" rowspan="2">
+                  {limitNames[row.name]}
+                  <span class="line">
+                    {row.han}{row.upTo ? `–${row.upTo}` : ''}{row.name === 'yakuman' ? '+' : ''} han
+                  </span>
+                </th>
+              {/if}
+              {@render limitCell(by, row, false)}
+            </tr>
+          {/each}
+        </tbody>
+      {/each}
     </table>
   {/if}
 </div>
 
 <style>
-  .scroller {
+  .tables {
     display: grid;
-    gap: 0.75rem;
-    overflow-x: auto;
+    gap: 1rem;
+    container-type: inline-size;
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
+    font-size: clamp(0.7rem, 2.6cqw, 1rem);
     font-variant-numeric: tabular-nums;
+    line-height: 1.25;
   }
 
   th,
   td {
-    padding: 0.35rem 0.5rem;
+    padding: 0.3em 0.1em;
     border: 1px solid var(--line);
-    text-align: right;
-    white-space: nowrap;
+    text-align: center;
   }
 
   th {
     background: var(--surface);
-    color: var(--muted);
     font-weight: 600;
   }
 
-  .limit {
+  .middle {
+    border-inline: 2px solid var(--muted);
+  }
+
+  .line {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+
+  .ron {
+    border-top: 2px solid var(--muted);
+  }
+
+  .tsumo {
+    border-top: 1px dashed var(--line);
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  .muted {
     color: var(--muted);
   }
 

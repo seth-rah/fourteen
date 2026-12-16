@@ -5,8 +5,9 @@ import { yakuEntries, yakuEntry } from '../../../content/yaku';
 import { basicPoints, paymentFor, type Payment } from '../../../engine/points';
 import { randomWin } from '../../../engine/randomWins';
 import { pick, shuffle, type Rng } from '../../../engine/rng';
-import { scoreReadings, scoreWin, type WinResult } from '../../../engine/score';
-import { explainWin, type Explanation } from '../../../explain/explainWin';
+import { scoreReadings, scoreWin, winningHandTiles, type WinResult } from '../../../engine/score';
+import { compareCodes, formatTiles } from '../../../engine/tiles';
+import { explainWin, yakuIn, type Explanation } from '../../../explain/explainWin';
 import {
   inBothLanguages,
   mapOptions,
@@ -16,6 +17,7 @@ import {
   type QuestionCard,
   type CardMaker,
 } from '../card';
+import { dealHandWith, handYaku, type HandYaku } from './yakuHands';
 
 interface Win {
   result: WinResult;
@@ -24,13 +26,20 @@ interface Win {
 
 const MOST_COUNTED_HAN = 12;
 
+const handOf = ({ input }: WinResult): string =>
+  formatTiles(winningHandTiles(input).sort(compareCodes));
+
 /** Random winning hands below Yakuman, made into a card as soon as one is suitable. */
-const fromRandomWin = (rng: Rng, toCard: (win: Win) => QuestionCard | null): QuestionCard =>
+const fromRandomWin = (
+  rng: Rng,
+  toCard: (win: Win) => Omit<QuestionCard, 'topic'> | null,
+): QuestionCard =>
   tryUntilFound(() => {
     const input = randomWin(rng, 4);
     const result = input && scoreWin(input);
     if (!result || result.yakuman > 0 || result.han > MOST_COUNTED_HAN) return null;
-    return toCard({ result, explanation: explainWin(result) });
+    const card = toCard({ result, explanation: explainWin(result) });
+    return card && { topic: handOf(result), ...card };
   });
 
 const fullName = (id: TermId): string => {
@@ -38,16 +47,24 @@ const fullName = (id: TermId): string => {
   return jp && jp !== en ? `${jp} (${en})` : en;
 };
 
-/** These depend on how the hand was won, not on its tiles. */
-const SITUATIONAL: TermId[] = [
-  'riichi',
-  'double-riichi',
-  'ippatsu',
-  'menzen-tsumo',
-  'haitei',
-  'houtei',
-  'rinshan',
-  'chankan',
+const toYakuOption = (id: TermId) => ({ label: sameInBoth(fullName(id)) });
+
+const isYakuman = (id: TermId): boolean => yakuEntry(id)?.closedHan === undefined;
+const isWorth = (id: TermId, least: number, most: number): boolean => {
+  const han = yakuEntry(id)?.closedHan;
+  return han !== undefined && han >= least && han <= most;
+};
+
+/** Yaku that are easily mistaken for each other. */
+const LOOK_ALIKES: HandYaku[][] = [
+  ['sanshoku', 'ittsuu', 'iipeikou', 'sanshoku-doukou'],
+  ['pinfu', 'iipeikou', 'ryanpeikou', 'chiitoitsu'],
+  ['chanta', 'junchan', 'honroutou', 'tanyao', 'chinroutou'],
+  ['toitoi', 'sanankou', 'sankantsu', 'suuankou', 'suuankou-tanki', 'suukantsu'],
+  ['honitsu', 'chinitsu', 'chuuren', 'junsei-chuuren', 'ryuuiisou'],
+  ['shousangen', 'daisangen', 'yakuhai'],
+  ['shousuushii', 'daisuushii', 'tsuuiisou'],
+  ['kokushi', 'kokushi-13', 'honroutou', 'chiitoitsu'],
 ];
 
 /** Weaker yaku that these contain; they would be unfair as wrong answers. */
@@ -56,35 +73,71 @@ const CONTAINED: Partial<Record<TermId, TermId[]>> = {
   junchan: ['chanta'],
   ryanpeikou: ['iipeikou', 'chiitoitsu'],
   honroutou: ['chanta'],
+  shousangen: ['yakuhai'],
+  daisangen: ['yakuhai'],
+  suuankou: ['sanankou', 'toitoi', 'sankantsu'],
+  'suuankou-tanki': ['suuankou', 'sanankou', 'toitoi', 'sankantsu'],
+  suukantsu: ['sankantsu', 'sanankou', 'toitoi'],
+  chinroutou: ['honroutou', 'junchan', 'chanta'],
+  ryuuiisou: ['honitsu', 'chinitsu'],
+  chuuren: ['honitsu', 'chinitsu'],
+  'junsei-chuuren': ['chuuren', 'honitsu', 'chinitsu'],
+  kokushi: ['honroutou'],
+  'kokushi-13': ['kokushi', 'honroutou'],
+};
+
+/** Look-alikes first, then anything else this hand certainly does not have. */
+function wrongYaku(rng: Rng, right: HandYaku, { input }: WinResult): TermId[] {
+  const present = scoreReadings(input).flatMap(yakuIn);
+  const unfair = [...present, ...present.flatMap((id) => CONTAINED[id] ?? [])];
+  const similar = LOOK_ALIKES.filter((group) => group.includes(right)).flat();
+  const others = handYaku.filter((id) => isYakuman(id) === isYakuman(right));
+  return [...shuffle(rng, similar), ...shuffle(rng, others)].filter((id) => !unfair.includes(id));
+}
+
+const YAKUMAN_CARDS = 0.25;
+
+/** These always bring a second yaku along. */
+const NEVER_ALONE: HandYaku[] = ['honroutou', 'shousangen'];
+
+function pickYaku(rng: Rng, isHard: boolean): HandYaku {
+  if (isHard && rng() < YAKUMAN_CARDS) return pick(rng, handYaku.filter(isYakuman));
+  return pick(
+    rng,
+    handYaku.filter((id) =>
+      isHard ? isWorth(id, 2, 6) : isWorth(id, 1, 2) && !NEVER_ALONE.includes(id),
+    ),
+  );
+}
+
+const namesOf = (ids: TermId[]): string => ids.map((id) => shortTermName(terms[id])).join(', ');
+
+const makeRecognitionCard: CardMaker = (rng, isHard) => {
+  const right = pickYaku(rng, isHard);
+  return tryUntilFound(() => {
+    const { result, others, isWorthMore } = dealHandWith(rng, right, isHard ? 2 : 1);
+    const answers = withWrongAnswers<TermId>(right, wrongYaku(rng, right, result));
+    if (!answers) return null;
+    const { summary } = yakuEntry(right)!;
+    const names = namesOf(others);
+    return {
+      topic: right,
+      question: isWorthMore
+        ? {
+            en: 'Which is the most valuable yaku in this hand?',
+            de: 'Welcher Yaku in dieser Hand ist am meisten wert?',
+          }
+        : { en: 'Which yaku does this hand have?', de: 'Welchen Yaku hat diese Hand?' },
+      win: result,
+      options: mapOptions(answers, toYakuOption),
+      why: names
+        ? { en: `${summary.en} Also here: ${names}.`, de: `${summary.de} Auch dabei: ${names}.` }
+        : summary,
+    };
+  });
 };
 
 const countedYaku = yakuEntries.filter(({ tab }) => tab === '1' || tab === '2' || tab === '3-6');
-const shapeYaku = countedYaku.map(({ id }) => id).filter((id) => !SITUATIONAL.includes(id));
-
-const toYakuOption = (id: TermId) => ({ label: sameInBoth(fullName(id)) });
-
-const makeRecognitionCard: CardMaker = (rng, isHard) =>
-  fromRandomWin(rng, ({ result, explanation }) => {
-    const present = explanation.steps.map(({ term }) => term);
-    const candidates = present.filter(
-      (id) => shapeYaku.includes(id) && (isHard || yakuEntry(id)?.tab === '1'),
-    );
-    if (candidates.length === 0) return null;
-    const right = pick(rng, candidates);
-    const arguable = scoreReadings(result.input).flatMap((reading) =>
-      explainWin(reading).steps.map(({ term }) => term),
-    );
-    const unfair = [...arguable, ...arguable.flatMap((id) => CONTAINED[id] ?? [])];
-    const wrong = shuffle(rng, shapeYaku).filter((id) => !unfair.includes(id));
-    const answers = withWrongAnswers(right, wrong);
-    if (!answers) return null;
-    return {
-      question: { en: 'Which yaku does this hand have?', de: 'Welchen Yaku hat diese Hand?' },
-      win: result,
-      options: mapOptions(answers, toYakuOption),
-      why: yakuEntry(right)!.summary,
-    };
-  });
 
 const makeOpenHandCard: CardMaker = (rng) => {
   const idsWhere = (closedOnly: boolean) =>
@@ -97,6 +150,7 @@ const makeOpenHandCard: CardMaker = (rng) => {
   const answers = withWrongAnswers(right!, idsWhere(true))!;
   const name = shortTermName(terms[right!]);
   return {
+    topic: right!,
     question: {
       en: 'Which yaku still counts after Pon or Chi?',
       de: 'Welcher Yaku zählt auch nach Pon oder Chi?',
@@ -115,8 +169,8 @@ const makeOpenHandCard: CardMaker = (rng) => {
   };
 };
 
-export const makeYakuCard: CardMaker = (rng, isHard) =>
-  (rng() < 0.75 ? makeRecognitionCard : makeOpenHandCard)(rng, isHard);
+export const makeYakuCard: CardMaker = (rng, isHard, kinds) =>
+  (rng() < 0.75 ? makeRecognitionCard : makeOpenHandCard)(rng, isHard, kinds);
 
 const EASY_HAN = 4;
 

@@ -25,7 +25,18 @@
   });
 </script>
 
-<Note label={t(ui.coach)}>
-  <p><RichText text={sentence} /></p>
-  <button type="button" class="button" bind:this={moreButton} onclick={onmore}>{t(ui.more)}</button>
-</Note>
+<div class="line">
+  <Note label={t(ui.coach)}>
+    <p><RichText text={sentence} /></p>
+    {#if advice.aside}<p><RichText text={advice.aside} /></p>{/if}
+    <button type="button" class="button" bind:this={moreButton} onclick={onmore}>
+      {t(ui.more)}
+    </button>
+  </Note>
+</div>
+
+<style>
+  .line {
+    --tile-scale: 0.8;
+  }
+</style>

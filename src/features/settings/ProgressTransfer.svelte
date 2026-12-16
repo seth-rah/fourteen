@@ -3,6 +3,7 @@
   import { fromCode, type SavedState } from '../../app/storage';
   import { exportCode, progress, replaceState } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
+  import StorageProtection from './StorageProtection.svelte';
 
   type Notice = 'copied' | 'copyFailed' | 'invalidCode' | 'imported';
 
@@ -52,6 +53,7 @@
 
 <section>
   <h2>{t(ui.yourProgress)}</h2>
+  <StorageProtection />
   <p>{t(ui.progressHint)}</p>
   <div class="row">
     <button type="button" class="button" onclick={copy}>{t(ui.copyCode)}</button>
