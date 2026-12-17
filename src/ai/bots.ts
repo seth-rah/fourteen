@@ -50,7 +50,7 @@ const hasOpened = (melds: Meld[]): boolean => melds.some(({ kind }) => kind !== 
 /** The yaku an open hand is heading for, or null when it would end up without one. */
 export type OpenPlan = 'yakuhai' | 'tanyao' | 'honitsu' | 'toitoi';
 
-export function openPlan(view: PlayerView, hand: Tile[], meldTiles: Tile[][]): OpenPlan | null {
+function openPlan(view: PlayerView, hand: Tile[], meldTiles: Tile[][]): OpenPlan | null {
   const called = meldTiles.flat();
   const all = [...hand, ...called];
   const hasValueTriplet = all.some(
@@ -93,7 +93,12 @@ export function evaluateCall(view: PlayerView, action: CallAction): CallOutcome 
   const own = view.hand.filter(({ id }) => action.tileIds.includes(id));
   const rest = view.hand.filter(({ id }) => !action.tileIds.includes(id));
   const meldTiles = [...ownMelds(view).map(({ tiles }) => tiles), [...own, view.offered!.tile]];
-  const [best] = discardOptions({ ...view, hand: rest });
+  const players = view.players.map((player) =>
+    player.seat === view.seat
+      ? { ...player, melds: [...player.melds, { kind: action.type, tiles: own }] }
+      : player,
+  );
+  const [best] = discardOptions({ ...view, hand: rest, players });
   const kept = rest.filter(({ id }) => id !== best!.tile.id);
   return {
     action,
@@ -113,7 +118,7 @@ function isWorthCalling(view: PlayerView, outcome: CallOutcome): boolean {
   if (action.type === 'pon' && isValueType(view.offered!.tile.type, { view })) return true;
   const isOpen = hasOpened(ownMelds(view));
   const hasValue = doraCount(view.hand, view) >= 1 || after === 0;
-  return (isOpen || hasValue) && (after > 0 || usefulCount >= 2) && usefulCount >= minUseful(after);
+  return (isOpen || hasValue) && usefulCount >= minUseful(after);
 }
 
 const minUseful = (shantenAfter: number): number =>
@@ -138,7 +143,7 @@ const keepWeights = ({ type, red }: Tile, view: PlayerView): Record<KeepReason, 
 });
 
 /** Breaks ties between equally fast discards: lone honors go first, dora and red fives last. */
-export const keepValue = (tile: Tile, view: PlayerView): number =>
+const keepValue = (tile: Tile, view: PlayerView): number =>
   Object.values(keepWeights(tile, view)).reduce((sum, weight) => sum + weight, 0);
 
 const canBeTriplet = ({ type }: Tile, view: PlayerView): boolean =>
@@ -229,7 +234,7 @@ export function planDiscard(view: PlayerView): DiscardPlan {
   return { option: safest[0]!, isFolding: true };
 }
 
-export const riichiWith = (view: PlayerView, tile: Tile): ActionOf<'discard'> | undefined =>
+const riichiWith = (view: PlayerView, tile: Tile): ActionOf<'discard'> | undefined =>
   actionsOf(view, 'discard').find(({ tileId, riichi }) => riichi && tileId === tile.id);
 
 const wantsKokushi = (view: PlayerView): boolean => terminalKinds(view.hand) >= KOKUSHI_KINDS;
@@ -285,11 +290,12 @@ function answerOffer(view: PlayerView, level: BotLevel, rng: Rng): Action {
   return mustFold ? pass : call.action;
 }
 
-const seedFor = (view: PlayerView, seed: number): number =>
-  deriveSeed(
-    seed + view.seat,
-    view.players.reduce((sum, { river }) => sum + river.length, view.liveTilesLeft * 100),
-  );
+/** A different number for every decision of a match, also for a call and the discard after it. */
+function seedFor(view: PlayerView, seed: number): number {
+  const discards = view.players.reduce((sum, { river }) => sum + river.length, 0);
+  const moment = [view.roundWind, view.dealer, view.honba, view.liveTilesLeft, discards];
+  return [...moment, view.hand.length].reduce(deriveSeed, seed + view.seat);
+}
 
 /** Decides like a player would, from nothing but what that player can see. */
 export function chooseAction(view: PlayerView, level: BotLevel, seed: number): Action {

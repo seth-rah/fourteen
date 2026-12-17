@@ -70,13 +70,13 @@ describe('the first night', () => {
       text: row.textContent,
     }));
     expect(meanings).toEqual([
-      { tile: 'Green Dragon', text: expect.stringContaining('A plant') },
+      { tile: 'Green Dragon', text: expect.stringContaining('a plant') },
       { tile: 'White Dragon', text: expect.stringContaining('white wool') },
       { tile: '3 Man', text: expect.stringContaining('black strokes') },
       { tile: '3 Pin', text: expect.stringContaining('circles') },
       { tile: '2 Sou', text: expect.stringContaining('two pieces of bamboo') },
     ]);
-    expect(screen.getByText(/Four groups and one pair/)).toBeVisible();
+    expect(screen.getByText(/four groups and one pair/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Show me how it works' })).toHaveAttribute(
       'href',
       expect.stringContaining('#/learn/craft'),
@@ -107,7 +107,7 @@ describe('the first night', () => {
         expect.stringMatching(/Three planks.*third group/),
         expect.stringMatching(/Three stones.*fourth group/),
         expect.stringMatching(/Two bamboo planks.*the pair/),
-        expect.stringMatching(/Four groups and one pair/),
+        expect.stringMatching(/four groups and one pair/),
       ]);
     } finally {
       vi.useRealTimers();
@@ -137,8 +137,8 @@ describe('the first night', () => {
       [2, 1],
     ]);
     await press('Craft');
-    expect(screen.getByText(/Right shape, wrong wood/)).toBeVisible();
-    expect(screen.queryByText(/makes nothing/)).not.toBeInTheDocument();
+    expect(screen.getByText(/the wrong wood/)).toBeVisible();
+    expect(screen.queryByText(/doesn’t make anything/)).not.toBeInTheDocument();
 
     await press(/^Row 1, column 1/);
     await press(/^Row 2, column 1/);
@@ -191,6 +191,6 @@ it('lets a crafted recipe turn into tiles inside a lesson', async () => {
   await press('Craft');
   expect(screen.getByRole('img', { name: '3 × Cobblestone' })).toBeVisible();
   expect(await screen.findByRole('img', { name: '3 Pin' }, { timeout: 3000 })).toBeVisible();
-  expect(screen.getByText(/Each tile shows as many circles/)).toBeVisible();
+  expect(screen.getByText(/Each tile shows just as many circles/)).toBeVisible();
   expect(within(document.body).getByRole('button', { name: 'Continue' })).toBeEnabled();
 });

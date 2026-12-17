@@ -26,7 +26,7 @@ export interface Wall {
   doraRevealed: number;
 }
 
-export const STARTING_HAND = 13;
+const STARTING_HAND = 13;
 const DEAD_WALL = 14;
 export const RINSHAN_TILES = 4;
 export const INDICATORS = 5;

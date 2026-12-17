@@ -11,11 +11,5 @@
   const options = $derived(order.map((index) => screen.options[index]!));
 </script>
 
-{#if screen.tiles}<TileRows rows={screen.tiles} marks={screen.marks} />{/if}
-<Question
-  {options}
-  correct={order.indexOf(0)}
-  why={screen.why}
-  marks={screen.marks}
-  onanswer={onsolved}
-/>
+{#if screen.tiles}<TileRows rows={screen.tiles} />{/if}
+<Question {options} correct={order.indexOf(0)} why={screen.why} onanswer={onsolved} />

@@ -39,7 +39,7 @@ it('plays a lesson from start to end and suggests the next one', async () => {
   await userEvent.click(screen.getAllByRole('group', { name: 'Answers' })[0]!.children[0]!);
   await press('Continue');
   expect(screen.getByText('Lesson complete.')).toBeVisible();
-  expect(screen.getByRole('link', { name: /Next: Meet Pin/ })).toBeVisible();
+  expect(screen.getByRole('link', { name: /Next: The Pin tiles/ })).toBeVisible();
 });
 
 it('explains a wrong answer too', async () => {
@@ -50,7 +50,7 @@ it('explains a wrong answer too', async () => {
     .find((option) => within(option).queryByRole('img', { name: '6 Pin' }))!;
   await userEvent.click(wrong);
   expect(screen.getByText('Not quite.')).toBeVisible();
-  expect(screen.getByText(/no gap, no double/)).toBeVisible();
+  expect(screen.getByText(/no gap in between/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
 });
 
@@ -107,7 +107,7 @@ it('shows every discard and the draw that follows it', async () => {
   expect(tilesIn(story())).toEqual(['9 Pin']);
   expect(within(hand()).getAllByRole('button')).toHaveLength(13);
 
-  await waitFor(() => expect(story()).toHaveTextContent(/Exactly what was missing/), {
+  await waitFor(() => expect(story()).toHaveTextContent(/the one you needed/), {
     timeout: 3000,
   });
   expect(tilesIn(story())).toEqual([expect.stringMatching(/^[25] Sou$/)]);
@@ -142,5 +142,5 @@ it('shows what a hand loses when it is opened', async () => {
   await press('Continue');
   await press('Continue');
   expect(screen.getByRole('heading', { name: 'Open, after one Chi' })).toBeVisible();
-  expect(screen.getByText(/No yaku, no win/)).toBeVisible();
+  expect(screen.getByText(/Can’t win without a yaku/)).toBeVisible();
 });

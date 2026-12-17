@@ -12,7 +12,6 @@ import {
 import {
   inBothLanguages,
   mapOptions,
-  sameInBoth,
   withWrongAnswers,
   type QuestionCard,
   type CardMaker,
@@ -50,9 +49,9 @@ function tileCard(tile: TileType, wrong: TileType[]): QuestionCard {
     topic: tile,
     question: { en: 'Which tile is this?', de: 'Welcher Stein ist das?' },
     tiles: [tile],
-    options: mapOptions(answers, (type) => ({ label: sameInBoth(tileName(type)) })),
+    options: mapOptions(answers, (type) => ({ label: tileName(type) })),
     why: inBothLanguages(
-      (language) => `{${tile}} = ${tileName(tile)}. ${readingHooks[tile][language]}`,
+      (language) => `{${tile}} = ${tileName(tile)[language]}. ${readingHooks[tile][language]}`,
     ),
   };
 }

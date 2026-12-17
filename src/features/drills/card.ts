@@ -64,5 +64,3 @@ export const inBothLanguages = (write: (language: Language) => string): Text => 
   en: write('en'),
   de: write('de'),
 });
-
-export const sameInBoth = (text: string): Text => ({ en: text, de: text });

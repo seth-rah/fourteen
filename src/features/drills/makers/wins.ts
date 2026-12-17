@@ -1,6 +1,9 @@
+import { fill } from '../../../content/fill';
 import { limitNames } from '../../../content/limitNames';
-import { shortTermName, terms, type TermId } from '../../../content/terms';
+import { leadingName, terms, type TermId } from '../../../content/terms';
 import type { Language, Text } from '../../../content/types';
+import { ui } from '../../../content/ui';
+import { inFu, inHan } from '../../../content/units';
 import { yakuEntries, yakuEntry } from '../../../content/yaku';
 import { basicPoints, paymentFor, type Payment } from '../../../engine/points';
 import { randomWin } from '../../../engine/randomWins';
@@ -11,7 +14,6 @@ import { explainWin, yakuIn, type Explanation } from '../../../explain/explainWi
 import {
   inBothLanguages,
   mapOptions,
-  sameInBoth,
   tryUntilFound,
   withWrongAnswers,
   type QuestionCard,
@@ -42,12 +44,15 @@ const fromRandomWin = (
     return card && { topic: handOf(result), ...card };
   });
 
-const fullName = (id: TermId): string => {
-  const { jp, en } = terms[id];
-  return jp && jp !== en ? `${jp} (${en})` : en;
-};
+function fullName(id: TermId, language: Language): string {
+  const name = leadingName(terms[id])[language];
+  const otherName = [terms[id].jp, terms[id].en].find((other) => other && other !== name);
+  return otherName ? `${name} (${otherName})` : name;
+}
 
-const toYakuOption = (id: TermId) => ({ label: sameInBoth(fullName(id)) });
+const toYakuOption = (id: TermId) => ({
+  label: inBothLanguages((language) => fullName(id, language)),
+});
 
 const isYakuman = (id: TermId): boolean => yakuEntry(id)?.closedHan === undefined;
 const isWorth = (id: TermId, least: number, most: number): boolean => {
@@ -110,7 +115,10 @@ function pickYaku(rng: Rng, isHard: boolean): HandYaku {
   );
 }
 
-const namesOf = (ids: TermId[]): string => ids.map((id) => shortTermName(terms[id])).join(', ');
+const nameOf = (id: TermId, language: Language): string => leadingName(terms[id])[language];
+
+const namesOf = (ids: TermId[], language: Language): string =>
+  ids.map((id) => nameOf(id, language)).join(', ');
 
 const makeRecognitionCard: CardMaker = (rng, isHard) => {
   const right = pickYaku(rng, isHard);
@@ -119,20 +127,23 @@ const makeRecognitionCard: CardMaker = (rng, isHard) => {
     const answers = withWrongAnswers<TermId>(right, wrongYaku(rng, right, result));
     if (!answers) return null;
     const { summary } = yakuEntry(right)!;
-    const names = namesOf(others);
     return {
       topic: right,
       question: isWorthMore
         ? {
-            en: 'Which is the most valuable yaku in this hand?',
+            en: 'Which yaku in this hand is worth the most?',
             de: 'Welcher Yaku in dieser Hand ist am meisten wert?',
           }
         : { en: 'Which yaku does this hand have?', de: 'Welchen Yaku hat diese Hand?' },
       win: result,
       options: mapOptions(answers, toYakuOption),
-      why: names
-        ? { en: `${summary.en} Also here: ${names}.`, de: `${summary.de} Auch dabei: ${names}.` }
-        : summary,
+      why:
+        others.length > 0
+          ? {
+              en: `${summary.en} This hand also has ${namesOf(others, 'en')}.`,
+              de: `${summary.de} Außerdem hat die Hand ${namesOf(others, 'de')}.`,
+            }
+          : summary,
     };
   });
 };
@@ -148,7 +159,6 @@ const makeOpenHandCard: CardMaker = (rng) => {
   const [right] = idsWhere(false);
   const { closedHan, openHan } = yakuEntry(right!)!;
   const answers = withWrongAnswers(right!, idsWhere(true))!;
-  const name = shortTermName(terms[right!]);
   return {
     topic: right!,
     question: {
@@ -159,12 +169,12 @@ const makeOpenHandCard: CardMaker = (rng) => {
     why:
       openHan === closedHan
         ? {
-            en: `${name} gives ${openHan} han, open or closed. The others need a closed hand.`,
-            de: `${name} bringt ${openHan} Han, offen oder geschlossen. Die anderen brauchen eine geschlossene Hand.`,
+            en: `${nameOf(right!, 'en')} gives you ${openHan} han, open or closed. The others need a closed hand.`,
+            de: `${nameOf(right!, 'de')} bringt dir ${openHan} Han, offen oder geschlossen. Die anderen brauchen eine geschlossene Hand.`,
           }
         : {
-            en: `${name} drops from ${closedHan} to ${openHan} han when open. The others need a closed hand.`,
-            de: `${name} fällt offen von ${closedHan} auf ${openHan} Han. Die anderen brauchen eine geschlossene Hand.`,
+            en: `${nameOf(right!, 'en')} goes down from ${closedHan} to ${openHan} han if your hand is open. The others need a closed hand.`,
+            de: `${nameOf(right!, 'de')} bringt offen nur ${openHan} statt ${closedHan} Han. Die anderen brauchen eine geschlossene Hand.`,
           },
   };
 };
@@ -174,8 +184,8 @@ export const makeYakuCard: CardMaker = (rng, isHard, kinds) =>
 
 const EASY_HAN = 4;
 
-const addedUp = ({ steps }: Explanation): string =>
-  steps.map(({ term, han }) => `${shortTermName(terms[term])} ${han}`).join(' + ');
+const addedUp = ({ steps }: Explanation, language: Language): string =>
+  steps.map(({ term, han }) => `${nameOf(term, language)} ${han}`).join(' + ');
 
 export const makeHanCard: CardMaker = (rng, isHard) =>
   fromRandomWin(rng, ({ result, explanation }) => {
@@ -192,8 +202,10 @@ export const makeHanCard: CardMaker = (rng, isHard) =>
     return {
       question: { en: 'How many han?', de: 'Wie viele Han?' },
       win: result,
-      options: mapOptions(answers, (value) => ({ label: sameInBoth(`${value} han`) })),
-      why: sameInBoth(`${addedUp(explanation)} = ${han} han`),
+      options: mapOptions(answers, (value) => ({ label: inHan(value) })),
+      why: inBothLanguages(
+        (language) => `${addedUp(explanation, language)} = ${inHan(han)[language]}`,
+      ),
     };
   });
 
@@ -210,18 +222,15 @@ export const makeFuCard: CardMaker = (rng, isHard) =>
     );
     const sum = `${fuChips.map((chip) => chip.fu).join(' + ')} = ${rawFu}`;
     const fuReasons: Record<Explanation['fuRounding'], Text> = {
-      exact: sameInBoth(sum),
-      up: { en: `${sum}, rounded up to ${fu}`, de: `${sum}, aufgerundet auf ${fu}` },
-      'open-minimum': {
-        en: `${sum}, but an open hand counts as at least ${fu}`,
-        de: `${sum}, aber eine offene Hand zählt mindestens ${fu}`,
-      },
+      exact: inFu(sum),
+      up: fill(ui.fuRounded, { raw: sum, fu }),
+      'open-minimum': fill(ui.fuOpenMinimum, { raw: sum, fu }),
     };
     return {
       question: { en: 'How much fu?', de: 'Wie viel Fu?' },
       win: result,
       options: mapOptions(withWrongAnswers(fu, wrong)!, (value) => ({
-        label: sameInBoth(`${value} fu`),
+        label: inFu(value),
       })),
       why: fuReasons[fuRounding],
     };
@@ -273,9 +282,9 @@ export const makeScoreCard: CardMaker = (rng, isHard) =>
         label: texts.find(({ en }) => en === answer)!,
       })),
       why: inBothLanguages((language) => {
-        const role = isDealer ? 'Dealer' : language === 'en' ? 'Non-dealer' : 'Kein Dealer';
-        const size = limit ? `${limitNames[limit]}, ` : '';
-        return `${han} han, ${fu} fu, ${role}, ${input.by === 'ron' ? 'Ron' : 'Tsumo'}: ${size}${right[language]}`;
+        const role = (isDealer ? ui.dealer : ui.nonDealer)[language];
+        const size = limit ? `${limitNames[limit][language]}, ` : '';
+        return `${inHan(han)[language]}, ${inFu(fu)[language]}, ${role}, ${input.by === 'ron' ? 'Ron' : 'Tsumo'}: ${size}${right[language]}`;
       }),
     };
   });

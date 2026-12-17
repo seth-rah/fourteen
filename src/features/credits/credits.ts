@@ -15,7 +15,7 @@ export const REPOSITORY = 'https://github.com/seth-rah/fourteen';
 
 export const creditGroups: CreditGroup[] = [
   {
-    title: { en: 'Play online with people', de: 'Online mit anderen spielen' },
+    title: { en: 'Play online with other people', de: 'Online mit anderen spielen' },
     credits: [
       {
         name: 'Riichi City',
@@ -35,7 +35,7 @@ export const creditGroups: CreditGroup[] = [
       {
         name: 'Riichi Wiki',
         url: 'https://riichi.wiki/',
-        note: { en: 'Every rule in detail.', de: 'Alle Regeln im Detail (Englisch).' },
+        note: { en: 'All the rules in detail.', de: 'Alle Regeln im Detail (Englisch).' },
       },
     ],
   },
@@ -59,15 +59,15 @@ export const creditGroups: CreditGroup[] = [
         name: 'mahjong-tile-efficiency',
         url: 'https://github.com/garyleung142857/mahjong-tile-efficiency',
         note: {
-          en: 'Distance to a finished hand, MIT licence.',
-          de: 'Abstand zur fertigen Hand, MIT-Lizenz.',
+          en: 'Works out how far a hand is from winning, MIT licence.',
+          de: 'Berechnet, wie weit eine Hand vom Sieg weg ist, MIT-Lizenz.',
         },
       },
       {
         name: 'riichi',
         url: 'https://github.com/1Computer1/riichi',
         note: {
-          en: 'Second scorer by takayama-lily and 1Computer1 that checks ours, MIT licence.',
+          en: 'A second scorer by takayama-lily and 1Computer1 that we check ours against, MIT licence.',
           de: 'Zweiter Punkterechner von takayama-lily und 1Computer1 zur Kontrolle, MIT-Lizenz.',
         },
       },

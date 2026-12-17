@@ -18,7 +18,6 @@ export type SkillId =
   | 'blocks'
   | 'full-hand'
   | 'all-suits'
-  | 'reading'
   | 'simples'
   | 'honors'
   | 'waits'
@@ -60,7 +59,6 @@ export interface PickScreen {
   /** The first option is the right one; they are shuffled when shown. */
   options: [Option, Option, Option];
   why: Text;
-  marks?: false;
 }
 
 export interface BuildScreen {
@@ -160,6 +158,8 @@ export interface Lesson {
 export interface Stage {
   id: string;
   title: Text;
+  /** What the learner can do afterwards. */
+  goal: Text;
   lessons: Lesson[];
 }
 

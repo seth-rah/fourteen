@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
   import { ui } from '../../content/ui';
+  import { inHan } from '../../content/units';
   import type { YakuEntry } from '../../content/yaku';
   import { scoreWin } from '../../engine/score';
   import WinBreakdown from '../../ui/WinBreakdown.svelte';
@@ -13,8 +14,8 @@
 </script>
 
 <ul class="values">
-  {#if entry.closedHan}<li>{t(ui.closed)}: <strong>{entry.closedHan} han</strong></li>{/if}
-  {#if entry.openHan}<li>{t(ui.open)}: <strong>{entry.openHan} han</strong></li>{/if}
+  {#if entry.closedHan}<li>{t(ui.closed)}: <strong>{t(inHan(entry.closedHan))}</strong></li>{/if}
+  {#if entry.openHan}<li>{t(ui.open)}: <strong>{t(inHan(entry.openHan))}</strong></li>{/if}
   {#if entry.closedOnly}<li class="closed-only">{t(ui.closedOnly)}</li>{/if}
 </ul>
 {#if entry.example && result}

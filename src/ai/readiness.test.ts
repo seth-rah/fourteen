@@ -45,6 +45,23 @@ it('lists every discard that leaves one tile missing, before any is chosen', () 
   expect(readyDiscards(turnAfter(0, '147m258p369s1234z', '5z'))).toEqual([]);
 });
 
+it('keeps saying that a hand in Riichi is Furiten once it has passed on a win', () => {
+  const script = { hands: ['234p345p678s56s99m'], draws: '1z4s2z3z4z', dora: '7z' };
+  let state = createMatch(rulesFor(4, 'east'), 1, script);
+  for (;;) {
+    const seat = seatsToAct(state)[0]!;
+    const view = viewFor(state, seat);
+    const isLearner = seat === LEARNER;
+    if (isLearner && view.drawnId !== null && view.players[LEARNER]!.riichi) {
+      expect(readyNow(view, view.drawnId)!.isFuriten).toBe(true);
+      return;
+    }
+    const riichi = view.legal.find((action) => action.type === 'discard' && action.riichi);
+    const action = isLearner && riichi ? riichi : discardDrawn(view);
+    state = applyAction(state, seat, action).state;
+  }
+});
+
 it('tells which waits of a closed hand have a yaku even without Riichi', () => {
   const tanyao = turnAfter(0, '234p345p678s56s88m', '1z');
   expect(yakuByWait(tanyao, '1z')).toEqual({

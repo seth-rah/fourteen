@@ -35,7 +35,7 @@ export const readingHooks: Record<TileType, Text> = {
   '9s': { en: 'Three columns, the middle one is red.', de: 'Drei Spalten, die mittlere ist rot.' },
   '1z': {
     en: 'The sun rising behind a tree. It rises in the East.',
-    de: 'Die Sonne hinter einem Baum. Sie geht im East auf.',
+    de: 'Die Sonne hinter einem Baum. Sie geht im Osten auf.',
   },
   '2z': {
     en: 'A house with an antenna and a small ¥ inside.',
@@ -47,9 +47,9 @@ export const readingHooks: Record<TileType, Text> = {
   },
   '4z': {
     en: 'Two people sitting back to back in the cold North.',
-    de: 'Zwei sitzen Rücken an Rücken im kalten North.',
+    de: 'Zwei sitzen Rücken an Rücken im kalten Norden.',
   },
-  '5z': { en: 'Completely blank. White.', de: 'Komplett leer. White.' },
+  '5z': { en: 'Completely blank. White.', de: 'Komplett leer, also weiß.' },
   '6z': { en: 'The only green character.', de: 'Das einzige grüne Schriftzeichen.' },
   '7z': {
     en: 'A red arrow through the middle of a target.',

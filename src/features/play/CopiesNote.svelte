@@ -10,7 +10,7 @@
   let { view, type }: { view: PlayerView; type: TileType } = $props();
 </script>
 
-<p role="status" aria-label={t(ui.whereIs, { tile: tileName(type) })}>
+<p role="status" aria-label={t(ui.whereIs, { tile: t(tileName(type)) })}>
   <Tile tile={type} />
   {t(ui.copiesSeen, { n: copiesOnTable(view, type), left: unseenTiles(view).get(type) ?? 0 })}
 </p>

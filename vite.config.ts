@@ -3,7 +3,7 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
-/** The prank page must not reveal the app behind it, so only the app's own page registers this. */
+/** The prank page must not reveal the app behind it, so it never registers this for a new visitor. */
 const offlineSupport = VitePWA({
   manifest: false,
   injectRegister: false,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber, t } from '../../app/language.svelte';
+  import { formatChange, formatNumber, t } from '../../app/language.svelte';
   import { ui } from '../../content/ui';
   import type { Seat, Standing } from '../../engine/state';
   import type { PlayerCount } from '../../engine/tiles';
@@ -14,7 +14,6 @@
   let { standings, viewer, players }: Props = $props();
 
   const ranked = $derived([...standings].sort((a, b) => a.place - b.place));
-  const signed = (score: number) => `${score > 0 ? '+' : ''}${formatNumber(score)}`;
 </script>
 
 <h2>{t(ui.matchResult)}</h2>
@@ -33,7 +32,7 @@
         <td>{place}.</td>
         <th scope="row">{t(positionNames[positionOf(seat, viewer, players)])}</th>
         <td>{formatNumber(points)}</td>
-        <td>{signed(score)}</td>
+        <td>{formatChange(score)}</td>
       </tr>
     {/each}
   </tbody>

@@ -20,7 +20,7 @@ export interface SoloSetup {
   size: 5 | 8 | 11 | 14;
   seed: number;
   /** Which tiles can be drawn. */
-  draws?: 'pin' | 'numbers' | 'simples' | 'no-winds' | 'all';
+  draws?: 'pin' | 'pin-and-sou' | 'numbers' | 'simples' | 'no-winds' | 'all';
   /** Starting tiles; missing ones are dealt at random. */
   hand?: string;
   /** The first draws, in order. */
@@ -47,28 +47,48 @@ const WINDS: TileType[] = ['1z', '2z', '3z', '4z'];
 
 const DRAWABLE: Record<NonNullable<SoloSetup['draws']>, (type: TileType) => boolean> = {
   pin: (type) => suitOf(type) === 'p',
+  'pin-and-sou': (type) => ['p', 's'].includes(suitOf(type)),
   numbers: (type) => suitOf(type) !== 'z',
   simples: (type) => !isTerminalOrHonor(type),
   'no-winds': (type) => !WINDS.includes(type),
   all: () => true,
 };
 
+/** Three blocks of one suit can still be told apart by eye; more become a puzzle. */
+const LARGEST_SUIT = 8;
+
+const hasRoomFor = (hand: Tile[], { type }: Tile): boolean =>
+  suitOf(type) === 'z' ||
+  hand.filter((tile) => suitOf(tile.type) === suitOf(type)).length < LARGEST_SUIT;
+
 const codes = (tiles: Tile[]): TileCode[] => tiles.map(codeOf);
 
-function takeType(wall: Tile[], type: TileType): Tile | undefined {
-  const index = wall.findIndex((tile) => tile.type === type);
+function takeFirst(wall: Tile[], fits: (tile: Tile) => boolean): Tile | undefined {
+  const index = wall.findIndex(fits);
   return index < 0 ? undefined : wall.splice(index, 1)[0];
 }
+
+const takeType = (wall: Tile[], type: TileType): Tile | undefined =>
+  takeFirst(wall, (tile) => tile.type === type);
+
+/** A tile that keeps every suit readable, or any other if there is none. */
+const takeReadable = (
+  wall: Tile[],
+  hand: Tile[],
+  fits: (tile: Tile) => boolean = () => true,
+): Tile | undefined =>
+  takeFirst(wall, (tile) => fits(tile) && hasRoomFor(hand, tile)) ?? takeFirst(wall, fits);
 
 function deal(setup: SoloSetup, seed: number): SoloState {
   const plainTiles = tileSet(4).map((tile) => ({ ...tile, red: false }));
   const pool = shuffle(createRng(seed), plainTiles);
   const given = parseTiles(setup.hand ?? '').map((code) => takeType(pool, typeOf(code))!);
   const wall = pool.filter(({ type }) => DRAWABLE[setup.draws ?? 'all'](type));
-  const dealt = wall.splice(0, setup.size - 1 - given.length);
+  const hand = [...given];
+  while (hand.length < setup.size - 1) hand.push(takeReadable(wall, hand)!);
   return draw({
     setup,
-    hand: [...given, ...dealt].sort(compareTiles),
+    hand: hand.sort(compareTiles),
     drawnId: -1,
     river: [],
     wall,
@@ -94,13 +114,20 @@ function nextTile(state: SoloState, wall: Tile[]): Tile {
   if (scripted) return scripted;
   if (state.draws % 2 === 1) {
     const helpful = usefulTypes(codes(state.hand), 4);
-    const index = wall.findIndex(({ type }) => helpful.includes(type));
-    if (index >= 0) return wall.splice(index, 1)[0]!;
+    const useful = takeReadable(wall, state.hand, ({ type }) => helpful.includes(type));
+    if (useful) return useful;
   }
-  return wall.shift()!;
+  return takeReadable(wall, state.hand)!;
 }
 
-function draw(state: SoloState): SoloState {
+/** An empty wall is filled again with the discards, except the last one, which is still on show. */
+const refilled = (state: SoloState): SoloState =>
+  state.wall.length > 0
+    ? state
+    : { ...state, wall: state.river.slice(0, -1), river: state.river.slice(-1) };
+
+function draw(before: SoloState): SoloState {
+  const state = refilled(before);
   const wall = [...state.wall];
   const tile = nextTile(state, wall);
   return {

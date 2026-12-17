@@ -47,7 +47,7 @@
         <li>
           <button
             type="button"
-            aria-label={tileName(codeOf(tile))}
+            aria-label={t(tileName(codeOf(tile)))}
             onclick={() => onselect(tile.id)}
           >
             <Tile tile={codeOf(tile)} />

@@ -1,3 +1,4 @@
+import type { Text } from '../../../content/types';
 import { pick, randomInt, shuffle, type Rng } from '../../../engine/rng';
 import {
   bestArrangement,
@@ -22,7 +23,6 @@ import {
 } from '../../../engine/tiles';
 import {
   mapOptions,
-  sameInBoth,
   tryUntilFound,
   withWrongAnswers,
   type BlockCard,
@@ -121,16 +121,18 @@ export const makeCompletionCard: CardMaker = (rng, isHard) =>
               de: `Nur {${missing}} macht sie fertig: ${all}`,
             }
           : {
-              en: `All of these complete it: ${winning}. With {${missing}}: ${all}`,
-              de: `Alle diese machen sie fertig: ${winning}. Mit {${missing}}: ${all}`,
+              en: `These all complete it: ${winning}. With {${missing}}: ${all}`,
+              de: `Damit wird sie fertig: ${winning}. Mit {${missing}}: ${all}`,
             },
     };
   });
 
 const MISSING_TILES = [1, 2, 3, 4];
 
-const distanceName = (missing: number): string =>
-  missing === 1 ? 'Tenpai' : `${missing - 1}-shanten`;
+const distanceName = (missing: number): Text => ({
+  en: missing === 1 ? 'Tenpai' : `${missing - 1}-shanten`,
+  de: missing === 1 ? 'Tenpai' : `${missing - 1}-Shanten`,
+});
 
 export const makeDistanceCard: CardMaker = (rng, isHard) =>
   tryUntilFound((): QuestionCard | null => {
@@ -148,16 +150,16 @@ export const makeDistanceCard: CardMaker = (rng, isHard) =>
         de: 'Wie weit ist diese Hand weg?',
       },
       tiles: [shownHand(hand, isHard)],
-      options: mapOptions(answers, (count) => ({ label: sameInBoth(distanceName(count)) })),
+      options: mapOptions(answers, (count) => ({ label: distanceName(count) })),
       why:
         missing === 1
           ? {
-              en: `${blocks} One tile is missing, and it wins. That is ${name}.`,
-              de: `${blocks} Ein Stein fehlt, und mit ihm gewinnst du. Das ist ${name}.`,
+              en: `${blocks} You need one more tile, and then you win. That’s ${name.en}.`,
+              de: `${blocks} Dir fehlt ein Stein, dann gewinnst du. Das ist ${name.de}.`,
             }
           : {
-              en: `${blocks} ${missing} tiles are missing. The last one wins, so that is ${name}.`,
-              de: `${blocks} ${missing} Steine fehlen. Mit dem letzten gewinnst du, also ist das ${name}.`,
+              en: `${blocks} You need ${missing} more tiles to win. That’s ${name.en}.`,
+              de: `${blocks} Dir fehlen noch ${missing} Steine zum Gewinnen. Das ist ${name.de}.`,
             },
     };
   });
@@ -198,14 +200,14 @@ export const makeDiscardCard: CardMaker = (rng) =>
     return {
       topic: notation(hand),
       question: {
-        en: 'Which discard leads to tenpai fastest?',
-        de: 'Welcher Discard führt am schnellsten zu Tenpai?',
+        en: 'Which discard leads to Tenpai fastest?',
+        de: 'Welcher Abwurf führt am schnellsten zu Tenpai?',
       },
       tiles: [notation(hand)],
       options: mapOptions(answers, (type) => ({ tiles: type })),
       why: {
-        en: `Without {${best.type}} you are ${distanceName(best.shanten + 1)}. Tiles that bring you closer to tenpai: ${best.helpful}. Every other discard is slower.`,
-        de: `Ohne {${best.type}} bist du ${distanceName(best.shanten + 1)}. Steine, die dich näher an Tenpai bringen: ${best.helpful}. Jeder andere Discard ist langsamer.`,
+        en: `Without {${best.type}} you’re ${distanceName(best.shanten + 1).en}. Number of tiles that bring you closer to Tenpai: ${best.helpful}. Every other discard is slower.`,
+        de: `Ohne {${best.type}} bist du ${distanceName(best.shanten + 1).de}. So viele Steine bringen dich näher an Tenpai: ${best.helpful}. Jeder andere Abwurf ist langsamer.`,
       },
     };
   });

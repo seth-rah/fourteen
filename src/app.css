@@ -22,6 +22,8 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+  --accent: #8a5a00;
+  --on-accent: #ffffff;
   --background: #e9efea;
   --surface: #fbfdfb;
   --line: #c3d0c8;

@@ -21,8 +21,8 @@ The project folder is empty. This plan replaces the pasted guideline wherever th
 | Tracks | Standard mahjong tutorial + Minecraft track. More tracks will come, so a track is a self-contained folder |
 | Release | Nothing goes public until every phase is done |
 | 3-player | Playable, including Kita |
-| Languages | English is the default everywhere. German is a supported option for explanations **and** menus, using "du". Game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) and all terms stay untranslated inside texts. Every term except a yaku shows its German meaning in brackets |
-| Terms and yaku names | Always the Japanese name in the English alphabet plus the English name: "Tanyao (All Simples)". Japanese characters only ever appear next to that, as a small extra: "Tanyao 断幺九 (All Simples)" |
+| Languages | English is the default everywhere. German is a supported option for explanations **and** menus, using "du". Japanese words such as Riichi, Pon, Tenpai and all yaku names stay as they are; English words are always translated |
+| Terms and yaku names | Always both names. Mechanics and yaku lead with the Japanese one, "Tanyao 断幺九 (All Simples)"; things that players name in their own language lead with that, "Sequence (Shuntsu 順子)" |
 | Tile marks | Number or letter only, **top right** of the tile, can be switched off. Winds `E S W N`, dragons `Wh Gr Rd` |
 | Reading tiles unaided | Own dictionary entry and own drill, with a memory hook per tile |
 | Look | Calm dark green-grey table, ivory tiles brightest, one amber accent. Light theme as a setting |
@@ -89,7 +89,7 @@ src/app/                   router, language, settings, progress storage
 ```ts
 // src/content/types.ts
 type Text  = { en: string; de: string };          // compiler rejects a missing translation
-type Term  = { jp: string; en: string; kanji?: string };   // jp in the English alphabet; never translated
+type Term  = { jp?: string; en: string; de?: string; kanji?: string; leadsWith?: 'meaning' };   // yaku have no de
 type Level = 'essential' | 'useful' | 'advanced' | 'niche'; // green, yellow, orange, red
 
 // src/engine/tiles.ts
@@ -111,7 +111,7 @@ type Action =
 // src/engine/score.ts
 scoreWin(input: WinInput): WinResult | null      // null = no yaku
 interface WinResult { reading: HandInterpretation; han: number; fu: number; limit: LimitName | null;
-                      basicPoints: number; deltas: number[]; kitaDora: number }
+                      payment: Payment; dora: DoraCount }
 ```
 
 `RichText` renders two inline markers inside any `Text`: `{123p}` draws tiles, `[[furiten]]` links a
@@ -160,7 +160,7 @@ These are the app's rules. The app must not claim they match Riichi City or Mahj
 - **Never commit, push, create the repo or deploy without asking right before doing so.**
   Stage the work, say what would go out, wait.
 - Text limits: a lesson screen has at most 2 short sentences. A dictionary summary has at most 2
-  sentences, plus up to 4 bullets. Write everything in our own words.
+  sentences, plus up to 4 bullets and 3 risks. Write everything in our own words.
 - Tests cover requirements through public entry points (`applyAction`, `scoreWin`, rendered roles
   and text), never internal helpers or CSS classes.
 - Colour never carries meaning alone: levels also show their name, red fives also show a dot.
@@ -204,9 +204,9 @@ changes menus but not terms; a missing `de` string fails `npm run check`.
 2. `src/engine/match.ts` as a state machine: `turn → calls → turn … → handEnd → matchEnd`.
    Call priority: ron, then pon/kan, then chi. Covers riichi, ippatsu, all three kans, robbing a kan,
    Kuikae, all three Furiten kinds, all draws, honba, deposits, dealer repeat, match end.
-3. `src/engine/score.ts` adapts our state to `riichi-score` `calculate()` and takes the first
-   reading. `src/engine/points.ts`: `basicPoints(han, fu, yakumanCount)` and
-   `payments(basicPoints, winner, loser, dealer, honba, deposits, players)`.
+3. `src/engine/score.ts` adapts our state to `riichi-score` `calculate()` and picks the most
+   valuable reading. `src/engine/points.ts`: `basicPoints(han, fu, yakuman)`, `paymentFor(...)` for one
+   win and `settle(...)` for the changes of all players.
 4. `src/engine/score.crosscheck.test.ts` scores seeded random winning hands with `scoreWin` and with
    `1Computer1/riichi`, and compares yaku, han, fu and payments. Settings for the second scorer:
    `{ doubleWindFu: true, sanma: players === 3 }`, rest default. It takes the dora tiles themselves
@@ -276,7 +276,7 @@ component test steps through a Riichi + Tanyao win by button name; every row is 
 ## Phase 4: Dictionary, Yaku & Han, Scoring
 
 1. `src/content/dictionary/{faq,tiles,match,scoring,other}.ts` hold the entries below. Shape:
-   `{ id, term, categories, level, topics?, aliases?, summary: Text, points?: Text[], example?, related }`.
+   `{ id, term, categories, level, topics?, aliases?, summary: Text, risks?: Text[], points?: Text[], related?, tryIt? }`.
    `topics` are grouped headings: each appears in search as its own title and opens the shared entry.
 
 Levels: 🟢 essential (needed to play your own hand while ignoring the others, apart from calling their tiles) 🟡 useful 🟠 advanced 🔴 niche. "+" marks grouped topics.
@@ -284,14 +284,14 @@ Levels: 🟢 essential (needed to play your own hand while ignoring the others, 
 **FAQ** — 🟢 Yaku · 🟢 Having Yaku & No Yaku · 🟢 Winning Hand · 🟢 Furiten · 🟢 Riichi · 🟢 Yakuhai ·
 🟢 Dora & Dora Indicators · 🟠 3-Player Mahjong (Sanma) · 🟠 Kita
 
-**Tiles** — 🟢 Mahjong Tiles · 🟢 Reading Tiles Without Marks · 🟢 Number Tiles · 🟢 Terminals & Honors
+**Tiles** — 🟢 Mahjong Tiles · 🟠 Reading Tiles Without Marks · 🟢 Number Tiles · 🟢 Terminals & Honors
 (+ Terminal Tiles) · 🟢 Simple Tiles · 🟢 Honor Tiles · 🟢 Wind Tiles (+ Prevailing Winds, Seat Winds) ·
 🟢 Dragon Tiles · 🟢 Blocks / Groups · 🟢 Sequences · 🟢 Triplets · 🟡 Quads · 🟢 Pairs · 🟡 Taatsu ·
 🟢 Red Tiles · 🟢 Doras (same entry as FAQ) · 🟡 Kandora & Uradora (+ each) · 🟡 Dead Wall & Rinshan Tiles (+ each)
 
 **Match** — Winning Hand, Furiten, Riichi (same entries as FAQ) · 🟢 Round · 🟡 Honba · 🟡 East Only & Hanchan ·
 🟡 Dealer & Non-Dealer (+ Oya / Parent, Ko / Child) · 🟡 Renchan & Rinchan (+ each) · 🟢 Pon · 🟢 Chi ·
-🟠 Kuikae · 🟡 Kan · 🟢 Calling Tiles (+ Fuuro) · 🟢 Tenpai · 🟢 Closed Hand (Menzenchin) · 🟢 Ron · 🟢 Tsumo ·
+🟠 Kuikae · 🟡 Kan · 🟢 Calling Tiles (+ Fuuro) · 🟢 Tenpai · 🟢 Closed Hand (Menzenchin) · 🟢 Open Hand · 🟢 Ron · 🟢 Tsumo ·
 🟡 Ryuukyoku (+ Exhaustive Draw) · 🔴 Nagashi Mangan · 🟠 Tochuu Ryuukyoku (Abortive Draw) · 🟡 Deal-in · 🟡 Deposit
 
 **Scoring** — 🟡 Hand Scoring · 🟡 Point Payments · 🟡 Match Result · 🟠 High Score Rule
@@ -369,9 +369,9 @@ result; title matches rank above text matches; every yaku example scores as its 
 
 | Stage | Lessons |
 |---|---|
-| A. One suit, alone | 1 Meet Pin · 2 Sequences · 3 Triplets · 4 The pair · 5 Mini hands (5 → 8 → 11 tiles) · 6 Five blocks: 4 sets + 1 pair, drop the sixth block · 7 First full win |
-| B. All tiles, alone | 8 Sou and Man · 9 Reading tiles without marks · 10 Simples and terminals · 11 Winds and dragons · 12 Tenpai: find the blocks and what is missing, good or bad waits |
-| C. Why a hand counts, alone | 13 No yaku, no win · 14 Tanyao · 15 Yakuhai · 16 Riichi and the closed hand · 17 Menzen Tsumo and Pinfu |
+| A. The basics: sets and pairs | 1 The Pin tiles · 2 Sequences · 3 Triplets · 4 The pair · 5 Mini hands (5 → 5 → 8 tiles, Pin only) |
+| B. Building a full hand | 6 Sou and Man (8 → 11 tiles in two suits) · 7 Five blocks: 4 sets + 1 pair, drop the sixth block · 8 Your first full hand, three suits · 9 Simples and terminals · 10 Winds and dragons · 11 Tenpai: find the blocks and what is missing, good or bad waits |
+| C. Yaku: what you need to win | 12 Why you need a yaku · 13 Tanyao · 14 Yakuhai · 15 Riichi and the closed hand · 16 Menzen Tsumo and Pinfu |
 
 Chi and Pon are neither shown nor mentioned as buttons before stage E.
 
@@ -452,16 +452,16 @@ lesson hand is winnable.
 
 | Stage | Lessons |
 |---|---|
-| D. Others join | 18 Turns and discards · 19 Ron and Tsumo · 20 Furiten (all three kinds) · 21 Riichi at the table: deposit, Ippatsu, and the danger of being locked in · 22 Dora, Red Fives, Ura Dora |
-| E. Calling | 23 Pon · 24 Chi · 25 Closed or open: what you give up · 26 The no-yaku trap · 27 Kan and its danger · 28 Kuikae |
-| F. Full game | 29 Draws, dealer, Honba · 30 Defense: Genbutsu, Suji, folding · 31 From han to points · 32 Fu in five minutes · 33 More yaku · 34 3-player and Kita · 35 Guided full game with the coach |
+| D. Playing against others | 17 Turns and discards · 18 Ron and Tsumo · 19 Furiten (all three kinds) · 20 Riichi at the table: deposit, Ippatsu, and the danger of being locked in · 21 Dora, Red Fives, Ura Dora |
+| E. Taking tiles from others | 22 Pon · 23 Chi · 24 Closed or open: what you give up · 25 Calling without a yaku · 26 Kan and its danger · 27 Kuikae |
+| F. Ready for a full game | 28 Draws, dealer, Honba · 29 Defense: Genbutsu, Suji, folding · 30 From han to points · 31 Counting fu · 32 More yaku · 33 Playing with three · 34 Guided full game with the coach |
 
 Lesson 25 uses the `compare` screen: the same 14 tiles scored twice, closed on one side and called on
 the other. Lost yaku are crossed out, reduced ones show both values, and "Ron possible?" is answered
 for each. After stage E, Pon and Chi stay available in lessons.
 
 **Done when:** every scripted lesson is completable by following its instructions (automated);
-lesson 26 ends with a refused win and the reason; both languages are complete.
+lesson 25 ends with a refused win and the reason; both languages are complete.
 
 ## Phase 9: Drills
 
@@ -496,7 +496,7 @@ correct one; wrong answers return within the round; explanations appear for both
 
 1. Table layout for three seats, Kita button and Kita tiles beside the hand, no Chi.
 2. Bots: call Kita unless North is needed (Kokushi or a North triplet), no Chi, 3-player wall counts.
-3. Setup screen gets a 3-player switch. Dictionary and lesson 34 link to it.
+3. Setup screen gets a 3-player switch. Dictionary and lesson 33 link to it.
 
 **Done when:** 200 bot-only 3-player matches finish; tests cover Kita as dora, winning on the
 replacement tile, ron on a Kita, the 1-man → 9-man dora step, and two-payer Tsumo.

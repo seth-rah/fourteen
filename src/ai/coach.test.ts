@@ -38,7 +38,7 @@ const idOf = (view: PlayerView, code: string) =>
 
 it('asks about the tiles that belong to no block, without naming the move', () => {
   const { nudge, blocks } = advise(firstTurn('234p345p678s99m1z4s', '3z'));
-  expect(nudge!.en).toMatch(/belong.* to no block/);
+  expect(nudge!.en).toMatch(/belong to any block/);
   expect(nudge!.en).not.toMatch(/Discard/);
   expect(blocks!.missing).toBe(2);
 });
@@ -70,7 +70,7 @@ it('talks about pairs when the hand is closer to Seven Pairs', () => {
 
 it('talks about blocks when no other kind of hand is near', () => {
   const { nudge, blocks } = advise(firstTurn('147m258p369s1234z', '5z'));
-  expect(nudge!.en).toMatch(/belong to no block/);
+  expect(nudge!.en).toMatch(/belong to any block/);
   expect(blocks).not.toBeNull();
 });
 
@@ -117,7 +117,14 @@ it('explains that a complete open hand without a yaku may not win', () => {
   const { nudge, reason } = advise(view);
   expect(view.legal.some(({ type }) => type === 'tsumo')).toBe(false);
   expect(nudge!.en).toMatch(/complete.*without a yaku/);
-  expect(reason.en).toMatch(/without a yaku/);
+  expect(reason.en).toMatch(/no yaku, so you can’t win/);
+});
+
+it('sees the yaku of a hand that a call has just completed', () => {
+  const view = afterCalls({ hands: ['23p789p456s555z11z'], draws: '2z3z4z1p' }, 1);
+  const { nudge, reason } = advise(view);
+  expect(nudge?.en).not.toMatch(/without a yaku/);
+  expect(reason.en).toMatch(/only need one more tile/);
 });
 
 it('only calls another discard just as good when it keeps the same value', () => {
@@ -130,20 +137,35 @@ it('only calls another discard just as good when it keeps the same value', () =>
   expect(compareDiscard(view, advice, other!)!.en).toBe('{1z} is a dora.');
 });
 
-/** Every own turn in several matches between strong bots, as the player in turn sees it. */
-function turnsOfBotMatches(matches: number): PlayerView[] {
-  const turns: PlayerView[] = [];
+/** Every decision in several matches between strong bots, as the player who takes it sees it. */
+function decisionsOfBotMatches(matches: number): PlayerView[] {
+  const decisions: PlayerView[] = [];
   for (let seed = 1; seed <= matches; seed++) {
     playBotMatch({
       players: 4,
       length: 'east',
       seed,
       levels: Array(4).fill('strong'),
-      onAction: (state, seat) => turns.push(viewFor(state, seat)),
+      onAction: (state, seat) => decisions.push(viewFor(state, seat)),
     });
   }
-  return turns.filter(({ offered }) => !offered);
+  return decisions;
 }
+
+const turnsOfBotMatches = (matches: number): PlayerView[] =>
+  decisionsOfBotMatches(matches).filter(({ offered }) => !offered);
+
+it('speaks of keeping the hand closed only while it is closed', () => {
+  const declined = decisionsOfBotMatches(8)
+    .filter(({ offered, legal }) => offered && legal.some(({ type }) => type !== 'pass'))
+    .map((view) => ({ isOpen: view.players[view.seat]!.melds.length > 0, advice: advise(view) }))
+    .filter(({ advice }) => advice.action.type === 'pass');
+  const reasonsWhen = (wanted: boolean) =>
+    declined.filter(({ isOpen }) => isOpen === wanted).map(({ advice }) => advice.reason.en);
+  expect(reasonsWhen(false).filter((reason) => /hand closed/.test(reason))).not.toHaveLength(0);
+  expect(reasonsWhen(true)).not.toHaveLength(0);
+  expect(reasonsWhen(true).filter((reason) => /hand closed/.test(reason))).toEqual([]);
+});
 
 it('asks only questions whose answer is the advised move, and gives true reasons', () => {
   const seen = { loose: 0, extra: 0, fastest: 0 };
@@ -151,16 +173,16 @@ it('asks only questions whose answer is the advised move, and gives true reasons
     const { action, nudge, blocks, reason } = advise(view);
     if (action.type !== 'discard' || !nudge) continue;
     const discard = codeOf(view.hand.find(({ id }) => id === action.tileId)!);
-    if (/belongs? to no block/.test(nudge.en)) {
+    if (/belong to any block/.test(nudge.en)) {
       seen.loose++;
       expect(blocks!.loose.map(typeOf)).toContain(typeOf(discard));
     }
-    if (/need only/.test(nudge.en)) {
+    if (/only need/.test(nudge.en)) {
       seen.extra++;
       const unfinished = blocks!.blocks.filter(({ length }) => length < 3).flat();
       expect(unfinished.map(typeOf)).toContain(typeOf(discard));
     }
-    if (/more than after any other/.test(reason.en)) {
+    if (/leaves fewer/.test(reason.en)) {
       seen.fastest++;
       const [first, second] = discardOptions(view);
       expect(typeOf(codeOf(first!.tile))).toBe(typeOf(discard));
@@ -175,10 +197,10 @@ it('asks only questions whose answer is the advised move, and gives true reasons
 it('explains a weak block by what could still finish it', () => {
   const view = firstTurn('12p67p79p567s79s44z', '5s');
   const { action, nudge, reason } = advise(view);
-  expect(nudge!.en).toBe('You have 6 blocks but need only 5. Which one is the weakest?');
+  expect(nudge!.en).toBe('You have 6 blocks but only need 5. Which one is the weakest?');
   const discard = codeOf(view.hand.find(({ id }) => 'tileId' in action && id === action.tileId)!);
   expect(reason.en).toContain(discard.charAt(0));
-  expect(reason.en).toMatch(/so \{\d+[ps]\} can go|is the weakest: only/);
+  expect(reason.en).toMatch(/so \{\d+[ps]\} can go|is the weakest, because only/);
 });
 
 it('asks what four equal tiles are good for when a Kan is advised', () => {
@@ -191,11 +213,11 @@ it('asks what four equal tiles are good for when a Kan is advised', () => {
 it('says why a possible Kan is not advised', () => {
   const needed = advise(firstTurn('333345p678s789m1z', '2z'));
   expect(needed.action.type).toBe('discard');
-  expect(needed.aside!.en).toMatch(/Kan with \{3p\} is possible, but you need/);
+  expect(needed.aside!.en).toMatch(/Kan with \{3p\}, but you need/);
 
   const risky = playUntil(
     { hands: ['234p345p678s1111z', '234p345p678s56s99m'], draws: '9m5z9m9p1p2m' },
     ({ players, turn }) => turn === LEARNER && players[1]!.riichi,
   );
-  expect(advise(risky).aside!.en).toMatch(/a new dora could help Right too/);
+  expect(advise(risky).aside!.en).toMatch(/new dora might help Right too/);
 });

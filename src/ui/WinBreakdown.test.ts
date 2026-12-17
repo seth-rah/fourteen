@@ -47,7 +47,7 @@ it('lists every dora indicator of a Riichi win, also those that bring nothing', 
       .getAllByRole('img')
       .map((tile) => tile.getAttribute('aria-label'));
   expect(indicatorsIn('Dora')).toEqual(['East', 'South']);
-  expect(indicatorsIn('Ura dora')).toEqual(['West', 'North']);
+  expect(indicatorsIn('Uradora')).toEqual(['West', 'North']);
 });
 
 it('lists each yaku with its English name and value', () => {

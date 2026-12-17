@@ -2,6 +2,7 @@
   import { formatNumber, t } from '../app/language.svelte';
   import { terms } from '../content/terms';
   import { ui } from '../content/ui';
+  import { inFu } from '../content/units';
   import { badgeLabels } from '../content/winCaptions';
   import type { WinResult } from '../engine/score';
   import type { TileCode } from '../engine/tiles';
@@ -49,7 +50,7 @@
   }
 
   const generalChips = $derived(explanation.fuChips.filter(({ block }) => block === undefined));
-  const fuTexts = { exact: ui.fuExact, up: ui.fuRounded, 'open-minimum': ui.fuOpenMinimum };
+  const fuTexts = { exact: inFu('{fu}'), up: ui.fuRounded, 'open-minimum': ui.fuOpenMinimum };
 
   const paymentText = $derived.by(() => {
     const { payment } = result;
@@ -82,8 +83,8 @@
   </div>
 
   <div class="columns">
-    {#key `${position}-${run}`}
-      <div class="stage" aria-live="polite">
+    <div class="stage" aria-live="polite">
+      {#key `${position}-${run}`}
         {#if step}
           <h3>
             <span><TermName term={terms[step.term]} /></span>
@@ -135,7 +136,7 @@
         {:else if showsFu}
           <h3>
             <span><TermName term={terms.fu} /></span>
-            <span class="value">{result.fu} fu</span>
+            <span class="value">{t(inFu(result.fu))}</span>
           </h3>
           <ul class="fu-list">
             {#each generalChips as chip (chip.label.en)}
@@ -167,8 +168,8 @@
             />
           {/if}
         {/if}
-      </div>
-    {/key}
+      {/key}
+    </div>
 
     <ol class="steps" aria-label={t(ui.winSteps)}>
       {#each explanation.steps as listed, index (index)}
@@ -191,7 +192,7 @@
             onclick={() => (position = explanation.steps.length)}
           >
             <span><TermName term={terms.fu} /></span>
-            <strong>{result.fu} fu</strong>
+            <strong>{t(inFu(result.fu))}</strong>
           </button>
         </li>
       {/if}

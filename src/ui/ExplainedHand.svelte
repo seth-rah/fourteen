@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '../app/language.svelte';
-  import { shortTermName, terms } from '../content/terms';
+  import { leadingName, terms } from '../content/terms';
   import { ui } from '../content/ui';
   import type { WinInput } from '../engine/score';
   import type { Explanation } from '../explain/explainWin';
@@ -27,7 +27,7 @@
   }
 
   const reasonFor = (block: number, index: number) =>
-    step && isHighlighted(block, index) ? shortTermName(terms[step.term]) : undefined;
+    step && isHighlighted(block, index) ? t(leadingName(terms[step.term])) : undefined;
 
   const isWinningTile = (block: number, index: number) =>
     explanation.winning.block === block && explanation.winning.index === index;

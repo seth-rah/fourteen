@@ -27,8 +27,7 @@ export function useTileSkin() {
       return current?.();
     },
     nameOf(tile: TileCode): string {
-      const skin = current?.();
-      return skin ? t(skin.nameOf(tile)) : tileName(tile);
+      return t(current?.()?.nameOf(tile) ?? tileName(tile));
     },
   };
 }

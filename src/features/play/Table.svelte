@@ -126,11 +126,11 @@
   function describeUse({ ownTileIds }: ActionOption): string {
     const tiles = view.hand
       .filter(({ id }) => ownTileIds.includes(id))
-      .map((tile) => tileName(codeOf(tile)))
+      .map((tile) => t(tileName(codeOf(tile))))
       .join(', ');
     const offered = !isOwnTurn && view.offered;
     return offered
-      ? t(ui.callUses, { tiles, tile: tileName(codeOf(offered.tile)) })
+      ? t(ui.callUses, { tiles, tile: t(tileName(codeOf(offered.tile))) })
       : t(ui.callUsesOwn, { tiles });
   }
 

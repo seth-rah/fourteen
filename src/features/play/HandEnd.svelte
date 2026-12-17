@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { formatNumber, t } from '../../app/language.svelte';
-  import { shortTermName, terms } from '../../content/terms';
+  import { formatChange, formatNumber, t } from '../../app/language.svelte';
+  import { leadingName, terms } from '../../content/terms';
   import { ui } from '../../content/ui';
   import type { HandEnd, MatchState, Seat } from '../../engine/state';
   import { codeOf } from '../../engine/tiles';
@@ -26,8 +26,6 @@
   const players = $derived(match.rules.players);
   const nameOf = (seat: Seat) => t(positionNames[positionOf(seat, viewer, players)]);
   const outcome = $derived(end.outcome);
-
-  const signed = (value: number) => (value > 0 ? `+${formatNumber(value)}` : formatNumber(value));
 </script>
 
 <div class="result">
@@ -39,7 +37,7 @@
       <WinBreakdown {result} />
     {/each}
   {:else if outcome.type === 'exhaustive'}
-    <h2>{shortTermName(terms.ryuukyoku)}</h2>
+    <h2>{t(leadingName(terms.ryuukyoku))}</h2>
     <p><RichText text={ui.exhaustiveText} /></p>
     {#each outcome.tenpai as seat (seat)}
       <div class="tenpai">
@@ -50,9 +48,9 @@
       <p>{t(ui.nobodyTenpai)}</p>
     {/each}
   {:else if outcome.type === 'nagashi'}
-    <h2>{outcome.seats.map(nameOf).join(', ')}: {shortTermName(terms['nagashi-mangan'])}</h2>
+    <h2>{outcome.seats.map(nameOf).join(', ')}: {t(leadingName(terms['nagashi-mangan']))}</h2>
   {:else}
-    <h2>{shortTermName(terms[outcome.reason])}</h2>
+    <h2>{t(leadingName(terms[outcome.reason]))}</h2>
     <p>{t(ui.abortText)}</p>
   {/if}
   <table>
@@ -60,7 +58,7 @@
       {#each end.changes as change, seat (seat)}
         <tr>
           <th scope="row">{nameOf(seat)}</th>
-          <td class:gain={change > 0} class:loss={change < 0}>{signed(change)}</td>
+          <td class:gain={change > 0} class:loss={change < 0}>{formatChange(change)}</td>
           <td>{formatNumber(match.points[seat]!)}</td>
         </tr>
       {/each}

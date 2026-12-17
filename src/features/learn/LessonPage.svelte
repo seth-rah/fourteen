@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
   import { completeLesson, progress } from '../../app/store.svelte';
@@ -32,12 +32,16 @@
   const endsItself = $derived(screen?.type === 'table' || screen?.type === 'match');
   const next = $derived(isFinished ? suggestNext(track, progress.skills) : undefined);
 
-  function advance() {
+  let text = $state<HTMLElement>();
+
+  async function advance() {
     position++;
     isSolved = false;
     if (position >= lesson.screens.length) {
       completeLesson(`${track.id}/${lesson.id}`, lesson.teaches);
     }
+    await tick();
+    text?.focus();
   }
 
   const solve = () => (isSolved = true);
@@ -59,7 +63,7 @@
 
 {#if screen}
   <section>
-    <p class="text"><RichText text={screen.text} /></p>
+    <p class="text" tabindex="-1" bind:this={text}><RichText text={screen.text} /></p>
     {#key position}
       {#if screen.type === 'say'}
         {#if screen.tiles}<TileRows rows={screen.tiles} />{/if}
@@ -94,7 +98,7 @@
   </section>
 {:else}
   <section>
-    <p class="text"><strong>{t(ui.lessonDone)}</strong></p>
+    <p class="text" tabindex="-1" bind:this={text}><strong>{t(ui.lessonDone)}</strong></p>
     {#if next}
       <a class="button primary" href={linkTo('learn', next.track.id, next.lesson.id)}>
         {t(ui.nextLesson)}: {t(next.lesson.title)}

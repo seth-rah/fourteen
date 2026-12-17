@@ -95,7 +95,7 @@ it('shows what a Riichi would wait for and how many copies are left', async () =
   expect(within(waits()).getByText('(7 left)')).toBeVisible();
 });
 
-const choices = () => screen.queryByRole('region', { name: 'You can be ready' });
+const choices = () => screen.queryByRole('region', { name: 'You can be in Tenpai' });
 
 it('says which discard leaves one tile missing, then what it would wait for', async () => {
   sitDown(4, '234p345p678s56s99m', '1z1p1p1p');
@@ -117,7 +117,9 @@ it('leaves the ready notice out when the settings say so', () => {
 it('says when a closed hand could only win with Riichi or Tsumo', async () => {
   sitDown(4, '123p345p678s46s99m', '1z1p1p1p');
   await user.click(ownTile('East'));
-  expect(waits()).toHaveTextContent(/No yaku yet, so no Ron. Declare Riichi or win by Tsumo/);
+  expect(waits()).toHaveTextContent(
+    /no yaku yet, so you can’t Ron. Declare Riichi or win by Tsumo/,
+  );
 });
 
 it('shows an open hand which yaku it can still reach', async () => {
@@ -127,7 +129,7 @@ it('shows an open hand which yaku it can still reach', async () => {
   await user.click(screen.getByRole('button', { name: /^Chi with your 1 Pin, 3 Pin/ }));
   await vi.advanceTimersByTimeAsync(2000);
   const outlook = screen.getByRole('region', { name: 'Yaku' });
-  expect(outlook).toHaveTextContent(/No yaku/);
+  expect(outlook).toHaveTextContent(/no yaku yet/);
   expect(outlook).not.toHaveTextContent(/Riichi|Tanyao/);
 });
 

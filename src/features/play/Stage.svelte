@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { ui } from '../../content/ui';
+  import { coverPage } from '../../ui/coverPage';
   import ReferenceHost from '../reference/ReferenceHost.svelte';
   import type { Game } from './game.svelte';
 
   let { game, children }: { game: Game; children: Snippet } = $props();
 </script>
 
-<div class="stage">
+<div class="stage" tabindex="-1" {@attach coverPage}>
   <ReferenceHost
     backLabel={ui.backToGame}
     onopen={() => game.pause()}
@@ -24,6 +25,7 @@
     z-index: 10;
     container: stage / size;
     background: var(--background);
+    outline: none;
   }
 
   .game {

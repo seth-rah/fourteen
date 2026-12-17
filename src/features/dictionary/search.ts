@@ -39,7 +39,7 @@ function titleRank(id: TermId, query: string, language: Language): Rank {
 
 function bodyRank(entry: DictionaryEntry, query: string, language: Language): Rank {
   if (entry.aliases?.some((alias) => normalize(alias).includes(query))) return Rank.Alias;
-  const body = [entry.summary, ...(entry.points ?? [])]
+  const body = [entry.summary, ...(entry.risks ?? []), ...(entry.points ?? [])]
     .map((text) => text[language].replace(MARKUP, ''))
     .join(' ');
   return normalize(body).includes(query) ? Rank.Text : Rank.None;

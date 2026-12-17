@@ -8,15 +8,18 @@ export const scoringEntries: DictionaryEntry[] = [
     topics: ['han', 'fu'],
     aliases: ['points', 'mangan', 'haneman', 'baiman', 'sanbaiman', 'yakuman', 'minipoints', 'fan'],
     summary: {
-      en: 'Han come from yaku and bonus tiles, fu from the shape of the hand. Together they give the points.',
-      de: 'Han kommen aus Yaku und Bonus-Steinen, Fu aus der Form der Hand. Zusammen ergeben sie die Punkte.',
+      en: 'You get han from yaku and bonus tiles, and fu from the shape of your hand. Together they decide how many points you get.',
+      de: 'Han bekommst du für Yaku und Bonus-Steine, Fu für die Form deiner Hand. Zusammen ergeben sie deine Punkte.',
     },
     points: [
       {
         en: 'Each han roughly doubles the points.',
         de: 'Jedes Han verdoppelt die Punkte ungefähr.',
       },
-      { en: 'From 5 han, fu no longer matters.', de: 'Ab 5 Han spielt Fu keine Rolle mehr.' },
+      {
+        en: 'From 5 han on, fu doesn’t matter any more.',
+        de: 'Ab 5 Han spielt Fu keine Rolle mehr.',
+      },
       {
         en: '5 Mangan, 6–7 Haneman, 8–10 Baiman, 11–12 Sanbaiman, 13+ Yakuman.',
         de: '5 Mangan, 6–7 Haneman, 8–10 Baiman, 11–12 Sanbaiman, 13+ Yakuman.',
@@ -30,18 +33,21 @@ export const scoringEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['who pays', 'payment'],
     summary: {
-      en: '[[ron]]: the discarder pays everything. [[tsumo]]: everyone pays a share.',
-      de: '[[ron]]: Wer abgelegt hat, zahlt alles. [[tsumo]]: Alle zahlen einen Teil.',
+      en: 'With [[ron]], the player who discarded pays everything. With [[tsumo]], everyone pays a share.',
+      de: 'Bei [[ron]] zahlt die Person, die abgeworfen hat, alles. Bei [[tsumo]] zahlen alle einen Teil.',
     },
     points: [
-      { en: 'The dealer wins 1.5 times as much.', de: 'Der Dealer gewinnt das 1,5-Fache.' },
       {
-        en: 'On someone else’s Tsumo the dealer pays half.',
-        de: 'Bei fremdem Tsumo zahlt der Dealer die Hälfte.',
+        en: 'The dealer gets 1.5 times as much for a win.',
+        de: 'Der Geber bekommt für einen Sieg das 1,5-Fache.',
       },
       {
-        en: 'Each [[honba]] adds 300, each [[deposit]] 1,000.',
-        de: 'Jeder [[honba]] bringt 300 dazu, jeder [[deposit]] 1.000.',
+        en: 'If someone else wins by Tsumo, the dealer pays half of it.',
+        de: 'Gewinnt jemand anderes mit Tsumo, zahlt der Geber die Hälfte.',
+      },
+      {
+        en: 'Every [[honba]] adds 300 (200 with three players), and every [[deposit|deposit]] adds 1,000.',
+        de: 'Jeder [[honba]] bringt 300 dazu (zu dritt 200), und jeder [[deposit|Einsatz]] 1.000.',
       },
     ],
     related: ['hand-scoring', 'dealer-non-dealer', 'honba'],
@@ -52,17 +58,21 @@ export const scoringEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['uma', 'oka', 'placement', 'final score', 'ranking'],
     summary: {
-      en: 'Your final points plus a bonus for your place decide the result.',
-      de: 'Deine Endpunkte plus ein Bonus für deinen Platz ergeben das Ergebnis.',
+      en: 'Your result is your points at the end plus a bonus for your place.',
+      de: 'Dein Ergebnis sind deine Punkte am Ende plus ein Bonus für deinen Platz.',
     },
     points: [
       {
-        en: 'Here: (points − 25,000) ÷ 1,000, then +15, +5, −5 or −15.',
-        de: 'Hier: (Punkte − 25.000) ÷ 1.000, dann +15, +5, −5 oder −15.',
+        en: 'With four players: (points − 25,000) ÷ 1,000, then +15, +5, −5 or −15.',
+        de: 'Zu viert: (Punkte − 25.000) ÷ 1.000, dann +15, +5, −5 oder −15.',
       },
       {
-        en: 'Avoiding last place is often worth more than one more win.',
-        de: 'Nicht Letzter zu werden ist oft mehr wert als ein weiterer Sieg.',
+        en: 'With three players: (points − 35,000) ÷ 1,000, then +15, 0 or −15.',
+        de: 'Zu dritt: (Punkte − 35.000) ÷ 1.000, dann +15, 0 oder −15.',
+      },
+      {
+        en: 'Not coming last is often worth more than winning another hand.',
+        de: 'Nicht Letzter zu werden bringt oft mehr, als noch eine Hand zu gewinnen.',
       },
     ],
     related: ['match-length', 'tobi', 'statistics'],
@@ -73,13 +83,13 @@ export const scoringEntries: DictionaryEntry[] = [
     level: 'advanced',
     aliases: ['takame', 'best reading'],
     summary: {
-      en: 'If a hand can be read in several ways, the most valuable reading counts.',
-      de: 'Lässt sich eine Hand unterschiedlich lesen, zählt die wertvollste Lesart.',
+      en: 'If you can read a hand in more than one way, the one that’s worth the most counts.',
+      de: 'Kannst du eine Hand auf mehrere Arten lesen, zählt die, die am meisten bringt.',
     },
     points: [
       {
-        en: '{112233m}{778899p}{55s} is seven pairs, but also [[ryanpeikou]]. Ryanpeikou counts.',
-        de: '{112233m}{778899p}{55s} sind sieben Paare, aber auch [[ryanpeikou]]. Ryanpeikou zählt.',
+        en: '{112233m}{778899p}{55s} is seven pairs, but it’s also [[ryanpeikou]]. Ryanpeikou is worth more, so it counts.',
+        de: '{112233m}{778899p}{55s} sind sieben Paare, aber auch [[ryanpeikou]]. Ryanpeikou bringt mehr, also zählt das.',
       },
     ],
     related: ['hand-scoring', 'ryanpeikou', 'chiitoitsu'],

@@ -59,7 +59,7 @@ test('a lesson can be finished and is remembered', async ({ page }) => {
   await next.click();
   await page.getByRole('link', { name: 'All lessons' }).click();
   await page.reload();
-  await expect(page.getByRole('link', { name: /Meet Pin.*known/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /The Pin tiles.*known/ })).toBeVisible();
 });
 
 test('a drill round ends with a score', async ({ page }) => {
@@ -70,7 +70,7 @@ test('a drill round ends with a score', async ({ page }) => {
     await answers.filter({ hasText: new RegExp(`^\\s*${shown}\\s*$`) }).click();
     await button(page, 'Continue').click();
   }
-  await expect(page.getByText('10 of 10 right at the first try.')).toBeVisible();
+  await expect(page.getByText('You got 10 of 10 right on the first try.')).toBeVisible();
 });
 
 test('the dictionary finds a term in another spelling', async ({ page }) => {

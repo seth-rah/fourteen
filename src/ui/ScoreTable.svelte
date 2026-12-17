@@ -2,6 +2,7 @@
   import { formatNumber, t } from '../app/language.svelte';
   import { limitNames } from '../content/limitNames';
   import { ui } from '../content/ui';
+  import { inFu, inHan } from '../content/units';
   import type { Payment } from '../engine/points';
   import {
     LIMIT_ROWS,
@@ -42,6 +43,9 @@
   });
 
   const isLitSide = (by: Line, dealer: boolean) => lit?.by === by && lit.dealer === dealer;
+
+  const rangeOf = ({ han, upTo, name }: LimitRow) =>
+    `${han}${upTo ? `–${upTo}` : ''}${name === 'yakuman' ? '+' : ''}`;
 
   const isLitLimit = ({ han, upTo = han }: LimitRow) =>
     lit !== undefined && lit.han >= han && (lit.han <= upTo || han === LIMIT_ROWS.at(-1)!.han);
@@ -92,12 +96,12 @@
       <caption class="visually-hidden">{t(ui.scoreTable)}</caption>
       <thead>
         <tr>
-          <th scope="colgroup" colspan={TABLE_HAN.length}>Dealer</th>
+          <th scope="colgroup" colspan={TABLE_HAN.length}>{t(ui.dealer)}</th>
           <th class="middle" rowspan="2">{@render lines()}</th>
-          <th scope="colgroup" colspan={TABLE_HAN.length}>Non-Dealer</th>
+          <th scope="colgroup" colspan={TABLE_HAN.length}>{t(ui.nonDealer)}</th>
         </tr>
         <tr>
-          {#each COLUMNS as { han }, index (index)}<th scope="col">{han} han</th>{/each}
+          {#each COLUMNS as { han }, index (index)}<th scope="col">{t(inHan(han))}</th>{/each}
         </tr>
       </thead>
       {#each fuRows as fu (fu)}
@@ -105,7 +109,9 @@
           {#each LINES as by (by)}
             <tr>
               {@render fuCells(by, fu, DEALER_COLUMNS)}
-              {#if by === 'ron'}<th class="middle" scope="rowgroup" rowspan="2">{fu} fu</th>{/if}
+              {#if by === 'ron'}<th class="middle" scope="rowgroup" rowspan="2">
+                  {t(inFu(fu))}
+                </th>{/if}
               {@render fuCells(by, fu, OTHER_COLUMNS)}
             </tr>
           {/each}
@@ -118,9 +124,9 @@
       <caption class="visually-hidden">{t(ui.limits)}</caption>
       <thead>
         <tr>
-          <th scope="col">Dealer</th>
+          <th scope="col">{t(ui.dealer)}</th>
           <th class="middle">{@render lines()}</th>
-          <th scope="col">Non-Dealer</th>
+          <th scope="col">{t(ui.nonDealer)}</th>
         </tr>
       </thead>
       {#each LIMIT_ROWS as row (row.name)}
@@ -130,9 +136,9 @@
               {@render limitCell(by, row, true)}
               {#if by === 'ron'}
                 <th class="middle" scope="rowgroup" rowspan="2">
-                  {limitNames[row.name]}
+                  {t(limitNames[row.name])}
                   <span class="line">
-                    {row.han}{row.upTo ? `–${row.upTo}` : ''}{row.name === 'yakuman' ? '+' : ''} han
+                    {t(inHan(rangeOf(row)))}
                   </span>
                 </th>
               {/if}

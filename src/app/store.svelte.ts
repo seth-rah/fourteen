@@ -1,4 +1,4 @@
-import { loadState, saveState, toCode, type SavedState } from './storage';
+import { loadState, saveState, STORAGE_KEY, toCode, type SavedState } from './storage';
 
 const saved = $state(loadState());
 
@@ -7,6 +7,19 @@ export const progress = saved.progress;
 
 $effect.root(() => {
   $effect(() => saveState($state.snapshot(saved)));
+});
+
+function adoptSavedState(): void {
+  const { settings, progress } = loadState();
+  Object.assign(saved.settings, settings);
+  Object.assign(saved.progress, progress);
+}
+
+addEventListener('storage', ({ key }) => {
+  if (key === STORAGE_KEY) adoptSavedState();
+});
+addEventListener('pageshow', ({ persisted }) => {
+  if (persisted) adoptSavedState();
 });
 
 const addMissing = (known: string[], added: string[]) =>

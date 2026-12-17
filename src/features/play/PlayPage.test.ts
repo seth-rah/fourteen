@@ -56,7 +56,7 @@ it('says before and during a game which help is only there for learning', async 
   expect(notice()).not.toBeInTheDocument();
 
   await press('Learning table');
-  expect(notice()).toHaveTextContent(/Where else a tile lies/);
+  expect(notice()).toHaveTextContent(/other copies of a tile/);
   await press('Close');
   expect(notice()).not.toBeInTheDocument();
 });
@@ -170,7 +170,7 @@ it('answers a hint with a question first and names the move on request', async (
     .getAllByText(/^× /)
     .map((count) => Number(count.textContent!.slice(2)));
   const total = copies.reduce((sum, count) => sum + count, 0);
-  expect(hint).toHaveTextContent(new RegExp(`Helpful tiles left: ${total}\\b`));
+  expect(hint).toHaveTextContent(new RegExp(`Useful tiles left after this: ${total}\\b`));
 
   await press('Close');
   expect(hint).not.toBeInTheDocument();
@@ -220,4 +220,17 @@ it('plays a whole match of three with Kita and without Chi', async () => {
   });
   expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
   expect(kitaCount).toBeGreaterThan(0);
+});
+
+it('is in German once German is chosen', async () => {
+  await user.click(screen.getByRole('radio', { name: 'DE' }));
+  await press('Starten');
+  await settle();
+
+  expect(screen.getAllByText(/^Ost 1/).length).toBeGreaterThan(0);
+  const names = within(screen.getByRole('list', { name: 'Deine Hand' }))
+    .getAllByRole('button')
+    .map((tile) => tile.getAttribute('aria-label')!);
+  const shown = names.join(' ') + document.body.textContent;
+  expect(shown).not.toMatch(/\b(East|South|North|Dragon|Skip|Discard|Wait|Dealer)\b/);
 });

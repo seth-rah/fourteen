@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import type { Action, Seat } from '../engine/state';
 import type { PlayerCount } from '../engine/tiles';
-import type { BotLevel } from './bots';
+import { viewFor } from '../engine/view';
+import { discardOptions, isValueType } from './analysis';
+import { chooseAction, type BotLevel } from './bots';
 import { playBotMatch } from './botMatches.testkit';
 
 const MATCHES = 20;
@@ -61,4 +63,48 @@ it('strong bots place better than beginners', () => {
   const average = (values: number[]) =>
     values.reduce((sum, value) => sum + value, 0) / values.length;
   expect(average(places.strong)).toBeLessThan(average(places.beginner));
+});
+
+it('beginners slip no more often right after a call than at any other time', () => {
+  const slips = { afterCall: [] as boolean[], otherwise: [] as boolean[] };
+  for (let seed = 0; seed < 25; seed++) {
+    playBotMatch({
+      players: 4,
+      length: 'east',
+      seed,
+      levels: Array(4).fill('beginner'),
+      onAction: (state, seat, action) => {
+        const view = viewFor(state, seat);
+        if (action.type !== 'discard') return;
+        const best = chooseAction(view, 'normal', seed);
+        const isSlip = best.type !== 'discard' || best.tileId !== action.tileId;
+        (view.drawnId === null ? slips.afterCall : slips.otherwise).push(isSlip);
+      },
+    });
+  }
+  const rate = (turns: boolean[]) => turns.filter(Boolean).length / turns.length;
+  expect(slips.afterCall.length).toBeGreaterThan(50);
+  expect(Math.abs(rate(slips.afterCall) - rate(slips.otherwise))).toBeLessThan(0.15);
+});
+
+it('strong bots open their hand for a cheap win only while enough winning tiles are left', () => {
+  const left: number[] = [];
+  for (let seed = 0; seed < 30; seed++) {
+    playBotMatch({
+      players: 4,
+      length: 'east',
+      seed,
+      levels: Array(4).fill('strong'),
+      onAction: (state, seat) => {
+        const view = viewFor(state, seat);
+        const lastCall = view.players[seat]!.melds.at(-1);
+        if (view.offered || view.drawnId !== null || !lastCall) return;
+        const [best] = discardOptions(view);
+        const isValue = isValueType(lastCall.tiles[0]!.type, { view });
+        if (best!.shanten === 0 && !isValue) left.push(best!.usefulCount);
+      },
+    });
+  }
+  expect(left.length).toBeGreaterThan(30);
+  expect(Math.min(...left)).toBeGreaterThanOrEqual(3);
 });

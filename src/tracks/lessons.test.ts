@@ -7,7 +7,7 @@ import { bestDiscard, discardSolo, isSoloWon, startSolo } from '../engine/solo';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
 import { rulesFor } from '../engine/rules';
 import type { MatchState } from '../engine/state';
-import { parseTiles } from '../engine/tiles';
+import { codeOf, parseTiles, type TileCode } from '../engine/tiles';
 import { forcedAction, viewFor } from '../engine/view';
 import { lessonsOf, tracks } from './index';
 import { isExpected, LEARNER, scriptedRival } from './tableScript';
@@ -88,6 +88,38 @@ it.each(soloScreens)('$name is always won with sensible discards', ({ screen }) 
       expect(state.draws).toBeLessThanOrEqual(30);
     }
   }
+});
+
+describe('hands to build alone', () => {
+  const READABLE_IN_ONE_SUIT = 9;
+  const LARGEST_HAND_IN_ONE_SUIT = 8;
+
+  function expectReadable(tiles: TileCode[], name: string) {
+    const suits = tiles.map((tile) => tile.charAt(1));
+    const sizeOf = (suit: string) => suits.filter((other) => other === suit).length;
+    for (const suit of ['m', 'p', 's']) {
+      expect(sizeOf(suit), name).toBeLessThanOrEqual(READABLE_IN_ONE_SUIT);
+    }
+    if (tiles.length > LARGEST_HAND_IN_ONE_SUIT)
+      expect(new Set(suits).size, name).toBeGreaterThan(1);
+  }
+
+  it.each(soloScreens)('$name never turns into a puzzle of one suit', ({ name, screen }) => {
+    for (let seed = 0; seed < 200; seed++) {
+      let state = startSolo({ ...screen.setup, seed });
+      expectReadable(state.hand.map(codeOf), name);
+      while (!isSoloWon(state)) {
+        state = discardSolo(state, bestDiscard(state).id);
+        expectReadable(state.hand.map(codeOf), name);
+      }
+    }
+  });
+
+  it('are just as readable when they only have to be sorted', () => {
+    for (const { name, screen } of screens) {
+      if (screen.type === 'blocks') expectReadable(parseTiles(screen.tiles), name);
+    }
+  });
 });
 
 const tableScreens = screens.filter(

@@ -27,7 +27,7 @@ export interface SavedState {
   progress: Progress;
 }
 
-const STORAGE_KEY = 'fourteen';
+export const STORAGE_KEY = 'fourteen';
 const UNREADABLE_KEY = 'fourteen.broken';
 
 const defaultState = (): SavedState => ({

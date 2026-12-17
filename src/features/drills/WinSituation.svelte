@@ -2,7 +2,7 @@
   import { t } from '../../app/language.svelte';
   import { ui } from '../../content/ui';
   import type { WinInput } from '../../engine/score';
-  import { WIND_NAMES } from '../play/seats';
+  import { windNames } from '../../content/tileNames';
   import Tile from '../../ui/Tile.svelte';
   import WinningHand from '../../ui/WinningHand.svelte';
 
@@ -22,8 +22,8 @@
   <WinningHand {input} />
   <ul>
     {#each facts as fact (fact)}<li>{fact}</li>{/each}
-    <li>{t(ui.yourWind)}: {WIND_NAMES[input.seatWind]}</li>
-    <li>{t(ui.roundWindLabel)}: {WIND_NAMES[input.roundWind]}</li>
+    <li>{t(ui.yourWind)}: {t(windNames[input.seatWind]!)}</li>
+    <li>{t(ui.roundWindLabel)}: {t(windNames[input.roundWind]!)}</li>
     {#if input.doraIndicators.length > 0}
       <li>
         {t(ui.doraIndicators)}
@@ -32,7 +32,7 @@
     {/if}
     {#if input.riichi && input.uraIndicators}
       <li>
-        Uradora
+        {t(ui.uraDora)}
         {#each input.uraIndicators as tile, index (index)}<Tile {tile} />{/each}
       </li>
     {/if}

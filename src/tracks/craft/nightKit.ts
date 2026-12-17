@@ -38,10 +38,10 @@ export const kitGroups: KitGroup[] = [
     tile: '6z',
     count: 3,
     match: {
-      en: 'Three wheat. A plant, so it becomes the green tile.',
-      de: 'Dreimal Weizen. Eine Pflanze, also wird sie zum grünen Stein.',
+      en: 'Three wheat. It’s a plant, so it becomes the green tile.',
+      de: 'Dreimal Weizen. Das ist eine Pflanze, also wird daraus der grüne Stein.',
     },
-    role: { en: 'Three of the same are a group.', de: 'Drei gleiche sind eine Gruppe.' },
+    role: { en: 'Three of the same make a group.', de: 'Drei gleiche sind eine Gruppe.' },
   },
   {
     recipe: 'bed',
@@ -49,8 +49,8 @@ export const kitGroups: KitGroup[] = [
     tile: '5z',
     count: 3,
     match: {
-      en: 'Three white wool. They become the blank white tile.',
-      de: 'Dreimal weiße Wolle. Sie wird zum leeren weißen Stein.',
+      en: 'Three white wool. They become the white tile, which is blank.',
+      de: 'Dreimal weiße Wolle. Daraus wird der weiße Stein, der ganz leer ist.',
     },
     role: { en: 'Your second group.', de: 'Deine zweite Gruppe.' },
   },
@@ -60,8 +60,8 @@ export const kitGroups: KitGroup[] = [
     tile: '3m',
     count: 3,
     match: {
-      en: 'Three planks. Count the black strokes: three.',
-      de: 'Drei Bretter. Zähl die schwarzen Striche: drei.',
+      en: 'Three planks. The tile has three black strokes.',
+      de: 'Drei Bretter. Auf dem Stein sind drei schwarze Striche.',
     },
     role: { en: 'Your third group.', de: 'Deine dritte Gruppe.' },
   },
@@ -71,8 +71,8 @@ export const kitGroups: KitGroup[] = [
     tile: '3p',
     count: 3,
     match: {
-      en: 'Three stones. Count the circles: three.',
-      de: 'Dreimal Bruchstein. Zähl die Kreise: drei.',
+      en: 'Three stones. The tile has three circles.',
+      de: 'Dreimal Bruchstein. Auf dem Stein sind drei Kreise.',
     },
     role: { en: 'Your fourth group.', de: 'Deine vierte Gruppe.' },
   },
@@ -86,8 +86,8 @@ export const kitGroups: KitGroup[] = [
       de: 'Zwei Bambusbretter. Der Stein zeigt zwei Stücke Bambus.',
     },
     role: {
-      en: 'Only two of the same: that is the pair.',
-      de: 'Nur zwei gleiche: Das ist das Paar.',
+      en: 'You only have two of these, so they’re the pair.',
+      de: 'Davon hast du nur zwei, also sind sie das Paar.',
     },
   },
 ];

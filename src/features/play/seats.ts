@@ -4,8 +4,6 @@ import { ui } from '../../content/ui';
 import type { Seat } from '../../engine/state';
 import type { PlayerCount } from '../../engine/tiles';
 
-export const WIND_NAMES = ['East', 'South', 'West', 'North'];
-
 /** Says how a hand was won, and for Ron who discarded the tile. */
 export function winMethod(from: Seat | undefined, viewer: Seat, players: PlayerCount): string {
   if (from === undefined) return 'Tsumo';

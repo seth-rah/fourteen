@@ -51,10 +51,14 @@ Dictionary, yaku and scoring open in a window on top of a game, lesson or drill 
 leaving the page would end it. `ReferenceHost` sends every link to these pages there, so they take their `path` as a
 prop and never read `route`. `craft/` has no such window.
 
+`src/app/updates.ts` shows a new version without any action of the player: at once, or at the next change of page while a
+game, lesson or drill is running.
+
 A push to `main` runs all checks. It publishes to GitHub Pages only while the repository is public.
 
 `craft/index.html` is a second page, shared as a prank link. Nothing on it, including its link preview,
-may mention mahjong before the reveal, so it gets no app manifest and registers no service worker.
+may mention mahjong before the reveal, so it gets no app manifest, and no
+service worker is registered for a new visitor.
 The name Minecraft never appears in a title. All pixel art is original; never add Mojang assets.
 
 Bots and coach see only a `PlayerView`, and run on the main thread because a decision takes a few
@@ -66,13 +70,18 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
 ## Content rules
 
 - Every text is a `Text` with `en` and `de`. English is the default. German uses "du".
-- Terms, yaku names and game actions (Discard, Pon, Chi, Kan, Riichi, Ron, Tsumo, Kita, Skip) are never
-  translated inside a text. They live in `src/content/terms.ts`, where every term except a yaku also has
-  a German meaning (`de`) that is shown in brackets after its name.
+- Japanese words (Riichi, Pon, Chi, Kan, Ron, Tsumo, Kita, Tenpai, Furiten, Dora, yaku names) are the same in both
+  languages. English words never appear in a German text; `src/content/german.test.ts` checks this. Yaku have no German name.
+- Terms live in `src/content/terms.ts`. Things that players name in their own language (`leadsWith: 'meaning'`) are shown as
+  "Sequence (Shuntsu 順子)", mechanics and yaku as "Furiten 振聴 (Blocked From Ron)". `leadingName` gives the first name.
 - A dictionary entry is `essential` only if a player needs it to play their own hand while ignoring the others,
   apart from calling their tiles. Everything about safety and reading opponents is `useful` at most.
+- Texts sound like a friend who explains the game: full everyday sentences, contractions in English, no slogans
+  and no dramatic contrasts. Short labels may stay fragments.
 - A lesson screen has at most 2 short sentences. A dictionary summary has at most 2 sentences plus up
-  to 4 bullets.
+  to 4 bullets and 3 `risks`. A text that mentions an open hand links to `open-hand`.
+- A hand that the player builds or sorts in a lesson uses one suit only up to 8 tiles. Larger ones use at least two suits.
+- The title of a tutorial stage names what is learned; its `goal` says it in one line.
 - Inline markers: `{123p}` draws tiles, `[[furiten]]` links a term.
 - Colour never carries meaning alone.
 - The app is a tool for learning and says so visibly. Help at the table stands under an `AidTag` and is listed in

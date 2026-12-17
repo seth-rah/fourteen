@@ -25,6 +25,16 @@ export const isKan = (meld: Meld): boolean => meld.tiles.length === 4;
 export const isClosed = (player: Pick<PlayerState, 'melds'>): boolean =>
   player.melds.every(({ kind }) => kind === 'ankan');
 
+interface RiichiConditions {
+  melds: Meld[];
+  points: number;
+  liveTilesLeft: number;
+}
+
+/** What Riichi needs besides a hand that is one tile away. */
+export const meetsRiichiConditions = ({ melds, points, liveTilesLeft }: RiichiConditions) =>
+  isClosed({ melds }) && points >= RIICHI_COST && liveTilesLeft >= MIN_LIVE_TILES_FOR_RIICHI;
+
 export const kanCount = (state: MatchState): number =>
   state.players.reduce((sum, player) => sum + player.melds.filter(isKan).length, 0);
 
@@ -63,7 +73,7 @@ const calledIndexOf = (meld: Meld): number =>
     meld.tiles.findIndex(({ id }) => id === meld.calledTileId),
   );
 
-export function winInputFor(state: MatchState, seat: Seat, winning: WinningTile): WinInput {
+function winInputFor(state: MatchState, seat: Seat, winning: WinningTile): WinInput {
   const player = state.players[seat]!;
   const { tile, by, source } = winning;
   const byTsumo = by === 'tsumo';
@@ -134,9 +144,11 @@ function riichiActions(state: MatchState, seat: Seat): Action[] {
   const player = state.players[seat]!;
   const allowed =
     !player.riichi &&
-    isClosed(player) &&
-    state.points[seat]! >= RIICHI_COST &&
-    liveTilesLeft(state.wall) >= MIN_LIVE_TILES_FOR_RIICHI;
+    meetsRiichiConditions({
+      melds: player.melds,
+      points: state.points[seat]!,
+      liveTilesLeft: liveTilesLeft(state.wall),
+    });
   if (!allowed || shanten(codes(player.hand)) > 0) return [];
   return player.hand
     .filter(({ id }) => waits(codes(without(player.hand, [id])), state.rules.players).length > 0)

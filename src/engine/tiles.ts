@@ -46,7 +46,7 @@ export const TILE_TYPES: readonly TileType[] = [
 
 const TYPE_ORDER = new Map(TILE_TYPES.map((type, index) => [type, index]));
 
-export const typeIndex = (type: TileType): number => TYPE_ORDER.get(type)!;
+const typeIndex = (type: TileType): number => TYPE_ORDER.get(type)!;
 export const rankOf = (type: TileType): number => Number(type.charAt(0));
 export const suitOf = (type: TileType): Suit | 'z' => type.charAt(1) as Suit | 'z';
 export const isHonor = (type: TileType): boolean => suitOf(type) === 'z';

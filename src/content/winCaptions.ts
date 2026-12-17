@@ -3,44 +3,44 @@ import type { Text } from './types';
 /** One sentence per yaku, shown while its tiles light up. */
 export const yakuCaptions = {
   riichi: {
-    en: 'Closed hand, one tile away, 1,000 points on the table.',
-    de: 'Geschlossene Hand, ein Stein fehlt, 1.000 Punkte auf dem Tisch.',
+    en: 'Your hand was closed, only one tile was missing, and you paid 1,000 points to say so.',
+    de: 'Deine Hand war geschlossen, nur ein Stein hat gefehlt, und du hast es für 1.000 Punkte angesagt.',
   },
   'double-riichi': {
-    en: 'Riichi on your very first turn.',
-    de: 'Riichi gleich in deinem ersten Zug.',
+    en: 'You declared Riichi on your very first turn.',
+    de: 'Du hast gleich in deinem ersten Zug Riichi erklärt.',
   },
   ippatsu: {
-    en: 'Won within one turn after Riichi, with no calls in between.',
-    de: 'Innerhalb einer Runde nach Riichi gewonnen, ohne Calls dazwischen.',
+    en: 'You won within one turn after Riichi, and nobody called in between.',
+    de: 'Du hast innerhalb einer Runde nach Riichi gewonnen, und niemand hat dazwischen gerufen.',
   },
   'menzen-tsumo': {
-    en: 'Closed hand, and you drew the winning tile yourself.',
-    de: 'Geschlossene Hand, und du hast den letzten Stein selbst gezogen.',
+    en: 'Your hand was closed, and you drew the winning tile yourself.',
+    de: 'Deine Hand war geschlossen, und du hast den letzten Stein selbst gezogen.',
   },
   pinfu: {
-    en: 'Four sequences, a worthless pair and a two-sided wait.',
-    de: 'Vier Sequences, ein wertloses Paar und ein beidseitiger Wait.',
+    en: 'Four sequences, a pair that isn’t worth anything and a two-sided wait.',
+    de: 'Vier Sequenzen, ein Paar ohne Wert und beidseitiges Warten.',
   },
   tanyao: {
-    en: 'Only 2 to 8. No terminals, no honors.',
-    de: 'Nur 2 bis 8. Keine Terminals, keine Honors.',
+    en: 'Only numbers from 2 to 8, with no terminals or honors.',
+    de: 'Nur Zahlen von 2 bis 8, ohne Endsteine und Ehrensteine.',
   },
   iipeikou: {
     en: 'The same sequence twice.',
-    de: 'Zweimal dieselbe Sequence.',
+    de: 'Zweimal dieselbe Sequenz.',
   },
   ryanpeikou: {
-    en: 'Two different twin sequences.',
-    de: 'Zwei verschiedene doppelte Sequences.',
+    en: 'Two different sequences, and each of them twice.',
+    de: 'Zwei verschiedene Sequenzen, und jede davon zweimal.',
   },
   sanshoku: {
     en: 'The same sequence in all three suits.',
-    de: 'Dieselbe Sequence in allen drei Farben.',
+    de: 'Dieselbe Sequenz in allen drei Farben.',
   },
   'sanshoku-doukou': {
     en: 'The same triplet in all three suits.',
-    de: 'Dasselbe Triplet in allen drei Farben.',
+    de: 'Derselbe Drilling in allen drei Farben.',
   },
   ittsuu: {
     en: '1 to 9 in one suit.',
@@ -48,133 +48,133 @@ export const yakuCaptions = {
   },
   chanta: {
     en: 'A terminal or honor in every group and in the pair.',
-    de: 'Ein Terminal oder Honor in jeder Gruppe und im Paar.',
+    de: 'Ein Endstein oder Ehrenstein in jeder Gruppe und im Paar.',
   },
   junchan: {
-    en: 'A terminal in every group and in the pair. No honors.',
-    de: 'Ein Terminal in jeder Gruppe und im Paar. Keine Honors.',
+    en: 'A terminal in every group and in the pair, but no honors.',
+    de: 'Ein Endstein in jeder Gruppe und im Paar, aber keine Ehrensteine.',
   },
   honroutou: {
     en: 'Only terminals and honors.',
-    de: 'Nur Terminals und Honors.',
+    de: 'Nur Endsteine und Ehrensteine.',
   },
   toitoi: {
-    en: 'Four triplets or quads. No sequences.',
-    de: 'Vier Triplets oder Quads. Keine Sequences.',
+    en: 'Four triplets or quads and no sequences.',
+    de: 'Vier Drillinge oder Vierlinge und keine Sequenzen.',
   },
   sanankou: {
-    en: 'Three triplets you drew entirely yourself.',
-    de: 'Drei Triplets, die du komplett selbst gezogen hast.',
+    en: 'Three triplets where you drew every tile yourself.',
+    de: 'Drei Drillinge, bei denen du jeden Stein selbst gezogen hast.',
   },
   suuankou: {
-    en: 'Four triplets you drew entirely yourself.',
-    de: 'Vier Triplets, die du komplett selbst gezogen hast.',
+    en: 'Four triplets where you drew every tile yourself.',
+    de: 'Vier Drillinge, bei denen du jeden Stein selbst gezogen hast.',
   },
   'suuankou-tanki': {
     en: 'Four concealed triplets, and the last tile finished the pair.',
-    de: 'Vier verdeckte Triplets, und der letzte Stein hat das Paar vollendet.',
+    de: 'Vier verdeckte Drillinge, und der letzte Stein hat das Paar vollendet.',
   },
-  sankantsu: { en: 'Three quads.', de: 'Drei Quads.' },
-  suukantsu: { en: 'Four quads.', de: 'Vier Quads.' },
+  sankantsu: { en: 'Three quads.', de: 'Drei Vierlinge.' },
+  suukantsu: { en: 'Four quads.', de: 'Vier Vierlinge.' },
   shousangen: {
     en: 'Two dragon triplets and a pair of the third dragon.',
-    de: 'Zwei Dragon-Triplets und ein Paar vom dritten Dragon.',
+    de: 'Zwei Drachen-Drillinge und ein Paar vom dritten Drachen.',
   },
   daisangen: {
     en: 'Triplets of all three dragons.',
-    de: 'Triplets von allen drei Dragons.',
+    de: 'Drillinge von allen drei Drachen.',
   },
   honitsu: {
     en: 'One suit plus honors.',
-    de: 'Eine Farbe plus Honors.',
+    de: 'Eine Farbe plus Ehrensteine.',
   },
   chinitsu: {
-    en: 'One suit only. No honors.',
-    de: 'Nur eine Farbe. Keine Honors.',
+    en: 'All tiles are from one suit, with no honors.',
+    de: 'Alle Steine haben dieselbe Farbe, und es gibt keine Ehrensteine.',
   },
   chiitoitsu: {
     en: 'Seven different pairs.',
     de: 'Sieben verschiedene Paare.',
   },
   kokushi: {
-    en: 'One of every terminal and honor, plus one double.',
-    de: 'Jeder Terminal und Honor einmal, einer davon doppelt.',
+    en: 'One of every terminal and honor, and one of them twice.',
+    de: 'Jeder Endstein und Ehrenstein einmal, einer davon doppelt.',
   },
   'kokushi-13': {
-    en: 'All 13 were there already, so any of them completed the hand.',
-    de: 'Alle 13 waren schon da, also hat jeder davon die Hand vollendet.',
+    en: 'You already had all 13, so any of them finished the hand.',
+    de: 'Du hattest schon alle 13, also hat jeder davon die Hand fertig gemacht.',
   },
   shousuushii: {
     en: 'Three wind triplets and a pair of the fourth wind.',
-    de: 'Drei Wind-Triplets und ein Paar vom vierten Wind.',
+    de: 'Drillinge von drei Winden und ein Paar vom vierten.',
   },
   daisuushii: {
     en: 'Triplets of all four winds.',
-    de: 'Triplets von allen vier Winds.',
+    de: 'Drillinge von allen vier Winden.',
   },
-  tsuuiisou: { en: 'Only honors.', de: 'Nur Honors.' },
-  chinroutou: { en: 'Only terminals.', de: 'Nur Terminals.' },
+  tsuuiisou: { en: 'Only honors.', de: 'Nur Ehrensteine.' },
+  chinroutou: { en: 'Only terminals.', de: 'Nur Endsteine.' },
   ryuuiisou: {
     en: 'Only tiles that are completely green.',
     de: 'Nur Steine, die ganz grün sind.',
   },
   chuuren: {
-    en: '1112345678999 in one suit, plus any one more of that suit.',
+    en: '1112345678999 in one suit, plus one more tile from that suit.',
     de: '1112345678999 in einer Farbe, plus ein weiterer Stein dieser Farbe.',
   },
   'junsei-chuuren': {
-    en: 'You held 1112345678999, so all nine tiles of the suit completed it.',
-    de: 'Du hattest 1112345678999, also haben alle neun Steine der Farbe gepasst.',
+    en: 'You had 1112345678999, so every tile from that suit finished the hand.',
+    de: 'Du hattest 1112345678999, also hat jeder Stein dieser Farbe die Hand fertig gemacht.',
   },
   haitei: {
-    en: 'You drew the winning tile as the last tile of the wall.',
-    de: 'Dein Gewinnstein war der letzte Stein der Wall.',
+    en: 'You won with the last tile of the wall.',
+    de: 'Du hast mit dem letzten Stein der Mauer gewonnen.',
   },
   houtei: {
-    en: 'You won on the very last discard.',
-    de: 'Du hast mit dem allerletzten Discard gewonnen.',
+    en: 'You won with the very last discard.',
+    de: 'Du hast mit dem allerletzten Abwurf gewonnen.',
   },
   rinshan: {
-    en: 'The replacement tile completed your hand.',
-    de: 'Der Ersatzstein hat deine Hand vollendet.',
+    en: 'You won with the replacement tile.',
+    de: 'Du hast mit dem Ersatzstein gewonnen.',
   },
   chankan: {
     en: 'You took the tile someone added to their Pon.',
     de: 'Du hast den Stein genommen, den jemand an sein Pon anlegen wollte.',
   },
   tenhou: {
-    en: 'The dealer was dealt a complete hand.',
-    de: 'Der Dealer hatte von Anfang an eine fertige Hand.',
+    en: 'The dealer had a finished hand right from the start.',
+    de: 'Der Geber hatte von Anfang an eine fertige Hand.',
   },
   chiihou: {
-    en: 'Your very first draw completed the hand.',
-    de: 'Dein allererster Stein hat die Hand vollendet.',
+    en: 'Your very first draw finished the hand.',
+    de: 'Schon dein erster gezogener Stein hat die Hand fertig gemacht.',
   },
 } satisfies Record<string, Text>;
 
 export const yakuhaiCaptions = {
-  haku: { en: 'A triplet of White Dragon.', de: 'Ein Triplet White Dragon.' },
-  hatsu: { en: 'A triplet of Green Dragon.', de: 'Ein Triplet Green Dragon.' },
-  chun: { en: 'A triplet of Red Dragon.', de: 'Ein Triplet Red Dragon.' },
+  haku: { en: 'A triplet of White Dragon.', de: 'Ein Drilling vom weißen Drachen.' },
+  hatsu: { en: 'A triplet of Green Dragon.', de: 'Ein Drilling vom grünen Drachen.' },
+  chun: { en: 'A triplet of Red Dragon.', de: 'Ein Drilling vom roten Drachen.' },
   'round-wind': {
     en: 'A triplet of the prevailing wind.',
-    de: 'Ein Triplet vom Prevailing Wind.',
+    de: 'Ein Drilling vom Rundenwind.',
   },
-  'seat-wind': { en: 'A triplet of your own wind.', de: 'Ein Triplet von deinem Seat Wind.' },
+  'seat-wind': { en: 'A triplet of your own wind.', de: 'Ein Drilling von deinem Platzwind.' },
 } satisfies Record<string, Text>;
 
 export const bonusCaptions = {
   dora: {
-    en: 'The indicator points at the next tile. Each one adds 1 han.',
-    de: 'Der Indicator zeigt auf den nächsten Stein. Jeder bringt 1 Han.',
+    en: 'The dora is the tile after the indicator. Each one is worth 1 han.',
+    de: 'Dora ist der Stein nach dem Anzeiger. Jeder davon bringt 1 Han.',
   },
   kandora: {
     en: 'Every Kan reveals one more indicator.',
-    de: 'Jedes Kan deckt einen weiteren Indicator auf.',
+    de: 'Jedes Kan deckt einen weiteren Anzeiger auf.',
   },
   uradora: {
-    en: 'After Riichi, the tile under the indicator counts too.',
-    de: 'Nach Riichi zählt auch der Stein unter dem Indicator.',
+    en: 'After Riichi, the tile under the indicator is an indicator too.',
+    de: 'Nach Riichi ist auch der Stein unter dem Anzeiger ein Anzeiger.',
   },
   'red-tiles': {
     en: 'Each red five adds 1 han.',
@@ -182,19 +182,19 @@ export const bonusCaptions = {
   },
   kita: {
     en: 'Each North set aside adds 1 han.',
-    de: 'Jeder abgelegte North bringt 1 Han.',
+    de: 'Jeder abgelegte Nordwind bringt 1 Han.',
   },
 } satisfies Record<string, Text>;
 
 export const fuCaptions = {
   base: { en: 'Every hand', de: 'Jede Hand' },
-  chiitoitsu: { en: 'Seven Pairs, always 25', de: 'Seven Pairs, immer 25' },
-  triplet: { en: 'Triplet', de: 'Triplet' },
-  quad: { en: 'Quad', de: 'Quad' },
+  chiitoitsu: { en: 'Seven Pairs, always 25', de: 'Chiitoitsu, immer 25' },
+  triplet: { en: 'Triplet', de: 'Drilling' },
+  quad: { en: 'Quad', de: 'Vierling' },
   pair: { en: 'Value pair', de: 'Wertvolles Paar' },
-  'pair-wait': { en: 'Pair wait', de: 'Wait auf das Paar' },
-  'closed-wait': { en: 'Middle wait', de: 'Wait auf die Mitte' },
-  'edge-wait': { en: 'Edge wait', de: 'Wait am Rand' },
+  'pair-wait': { en: 'Pair wait', de: 'Warten auf das Paar' },
+  'closed-wait': { en: 'Middle wait', de: 'Warten auf die Mitte' },
+  'edge-wait': { en: 'Edge wait', de: 'Warten am Rand' },
   'closed-ron': { en: 'Closed hand with Ron', de: 'Geschlossene Hand mit Ron' },
   tsumo: { en: 'Tsumo', de: 'Tsumo' },
 } satisfies Record<string, Text>;
@@ -202,10 +202,10 @@ export const fuCaptions = {
 export const badgeLabels = {
   'riichi-stick': { en: 'Riichi stick', de: 'Riichi-Stab' },
   'one-turn': { en: 'Within one turn', de: 'Innerhalb einer Runde' },
-  'own-draw': { en: 'From the wall', de: 'Aus der Wall' },
+  'own-draw': { en: 'From the wall', de: 'Aus der Mauer' },
   concealed: { en: 'Drawn yourself', de: 'Selbst gezogen' },
   'last-tile': { en: 'Last tile', de: 'Letzter Stein' },
-  'dead-wall': { en: 'From the dead wall', de: 'Aus der Dead Wall' },
+  'dead-wall': { en: 'From the dead wall', de: 'Aus der Toten Mauer' },
   'robbed-kan': { en: 'Taken from a Kan', de: 'Aus einem Kan' },
   'first-turn': { en: 'First turn', de: 'Erster Zug' },
 } satisfies Record<string, Text>;

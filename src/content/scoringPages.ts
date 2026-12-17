@@ -1,3 +1,4 @@
+import { inHan } from './units';
 import type { Text } from './types';
 
 interface ScoringPage {
@@ -15,16 +16,16 @@ export const scoringPages: ScoringPage[] = [
     id: 'han',
     title: same('Han'),
     intro: {
-      en: 'Add up the han of every [[yaku]] and every bonus tile.',
-      de: 'Zähl die Han aller [[yaku]] und aller Bonus-Steine zusammen.',
+      en: 'Add up the han of all your [[yaku]] and all your bonus tiles.',
+      de: 'Zähl die Han aller deiner [[yaku]] und Bonus-Steine zusammen.',
     },
     facts: [
-      { label: same('1–4 han'), value: { en: 'Fu decides too', de: 'Fu entscheidet mit' } },
-      { label: same('5 han'), value: same('Mangan') },
-      { label: same('6–7 han'), value: same('Haneman') },
-      { label: same('8–10 han'), value: same('Baiman') },
-      { label: same('11–12 han'), value: same('Sanbaiman') },
-      { label: same('13+ han'), value: same('Yakuman') },
+      { label: inHan('1–4'), value: { en: 'Fu counts too', de: 'Fu zählt auch' } },
+      { label: inHan(5), value: same('Mangan') },
+      { label: inHan('6–7'), value: same('Haneman') },
+      { label: inHan('8–10'), value: same('Baiman') },
+      { label: inHan('11–12'), value: same('Sanbaiman') },
+      { label: inHan('13+'), value: same('Yakuman') },
     ],
     outro: {
       en: 'Below 5 han, each extra han doubles the points.',
@@ -35,8 +36,8 @@ export const scoringPages: ScoringPage[] = [
     id: 'fu',
     title: same('Fu'),
     intro: {
-      en: 'Start at 20, add what the hand earned, then round up to the next ten.',
-      de: 'Beginne bei 20, addiere, was die Hand bringt, und runde auf den nächsten Zehner auf.',
+      en: 'Start at 20, add everything your hand gets, then round up to the next ten.',
+      de: 'Fang bei 20 an, zähl alles dazu, was deine Hand bekommt, und runde auf den nächsten Zehner auf.',
     },
     facts: [
       {
@@ -48,54 +49,57 @@ export const scoringPages: ScoringPage[] = [
         value: same('+2'),
       },
       {
-        label: { en: 'Middle, edge or pair wait', de: 'Wait auf Mitte, Rand oder Paar' },
+        label: { en: 'Middle, edge or pair wait', de: 'Warten auf Mitte, Rand oder Paar' },
         value: same('+2'),
       },
       {
-        label: { en: 'Pair of dragons or your winds', de: 'Paar aus Dragons oder deinen Winds' },
+        label: {
+          en: 'Pair of dragons, your wind or the round wind',
+          de: 'Paar aus Drachen, deinem Wind oder dem Rundenwind',
+        },
         value: same('+2'),
       },
       {
-        label: { en: 'Triplet {555p}: open, concealed', de: 'Triplet {555p}: offen, verdeckt' },
+        label: { en: 'Triplet {555p}: open, concealed', de: 'Drilling {555p}: offen, verdeckt' },
         value: same('+2, +4'),
       },
       {
-        label: { en: 'Triplet {111z}: open, concealed', de: 'Triplet {111z}: offen, verdeckt' },
+        label: { en: 'Triplet {111z}: open, concealed', de: 'Drilling {111z}: offen, verdeckt' },
         value: same('+4, +8'),
       },
       {
-        label: { en: 'Quad {5555p}: open, concealed', de: 'Quad {5555p}: offen, verdeckt' },
+        label: { en: 'Quad {5555p}: open, concealed', de: 'Vierling {5555p}: offen, verdeckt' },
         value: same('+8, +16'),
       },
       {
-        label: { en: 'Quad {1111z}: open, concealed', de: 'Quad {1111z}: offen, verdeckt' },
+        label: { en: 'Quad {1111z}: open, concealed', de: 'Vierling {1111z}: offen, verdeckt' },
         value: same('+16, +32'),
       },
       { label: same('[[chiitoitsu]]'), value: { en: 'always 25', de: 'immer 25' } },
       {
-        label: { en: 'Open hand', de: 'Offene Hand' },
+        label: { en: '[[open-hand|Open hand]]', de: '[[open-hand|Offene Hand]]' },
         value: { en: 'at least 30', de: 'mindestens 30' },
       },
     ],
     outro: {
-      en: 'Shortcut: closed Ron is usually 40, Pinfu Tsumo is 20, almost everything else is 30.',
-      de: 'Faustregel: Geschlossen mit Ron meist 40, Pinfu mit Tsumo 20, fast alles andere 30.',
+      en: 'A quick rule: closed Ron is usually 40, Pinfu Tsumo is 20, and almost everything else is 30.',
+      de: 'Schnell gemerkt: Ron mit geschlossener Hand ist meistens 40, Pinfu mit Tsumo ist 20, und fast alles andere ist 30.',
     },
   },
   {
     id: 'payments',
     title: { en: 'Payments', de: 'Zahlungen' },
     intro: {
-      en: 'With [[ron]] one player pays. With [[tsumo]] everybody does.',
-      de: 'Bei [[ron]] zahlt eine Person. Bei [[tsumo]] zahlen alle.',
+      en: 'With [[ron]], one player pays everything. With [[tsumo]], everybody pays.',
+      de: 'Bei [[ron]] zahlt eine Person alles. Bei [[tsumo]] zahlen alle.',
     },
     facts: [
       {
-        label: { en: 'Non-dealer wins by Tsumo', de: 'Non-Dealer gewinnt mit Tsumo' },
-        value: { en: 'dealer pays half', de: 'Dealer zahlt die Hälfte' },
+        label: { en: 'Non-dealer wins by Tsumo', de: 'Nichtgeber gewinnt mit Tsumo' },
+        value: { en: 'dealer pays half', de: 'Geber zahlt die Hälfte' },
       },
       {
-        label: { en: 'Dealer wins', de: 'Dealer gewinnt' },
+        label: { en: 'Dealer wins', de: 'Geber gewinnt' },
         value: { en: '1.5 times as much', de: 'das 1,5-Fache' },
       },
       {
@@ -108,8 +112,8 @@ export const scoringPages: ScoringPage[] = [
       },
     ],
     outro: {
-      en: 'With Ron, the discarder covers the honba of everyone: 300 each.',
-      de: 'Bei Ron zahlt die Person, die abgelegt hat, für alle: 300 pro Honba.',
+      en: 'With Ron, the player who discarded pays the honba for everyone, which is 300 each, or 200 with three players.',
+      de: 'Bei Ron zahlt die Person, die abgeworfen hat, die Honba für alle. Das sind 300 pro Honba, zu dritt 200.',
     },
   },
 ];

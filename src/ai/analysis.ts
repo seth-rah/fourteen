@@ -88,7 +88,7 @@ export function waitsAfter(view: PlayerView, discardId: number | null): Waits {
     ...view.players[view.seat]!.river.map(({ tile }) => tile.type),
     ...view.hand.filter(({ id }) => id === discardId).map(({ type }) => type),
   ];
-  const isLocked = discardId === null && view.furiten;
+  const isLocked = view.furiten && (discardId === null || view.players[view.seat]!.riichi);
   return { waits, isFuriten: isLocked || waits.some(({ type }) => discarded.includes(type)) };
 }
 
@@ -159,7 +159,7 @@ const passedAfterRiichi = (view: PlayerView, opponent: PublicPlayer): RiverTile[
 };
 
 /** Types this opponent cannot win on by Ron. */
-export const genbutsuOf = (view: PlayerView, opponent: PublicPlayer): Set<TileType> =>
+const genbutsuOf = (view: PlayerView, opponent: PublicPlayer): Set<TileType> =>
   new Set([...opponent.river, ...passedAfterRiichi(view, opponent)].map(({ tile }) => tile.type));
 
 const typeAt = (rank: number, suit: string): TileType => `${rank}${suit}` as TileType;

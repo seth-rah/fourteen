@@ -15,6 +15,10 @@ export const craftTrack: Track = {
     {
       id: 'recipes',
       title: { en: 'Recipes you know', de: 'Rezepte, die du kennst' },
+      goal: {
+        en: 'Turn crafting recipes into sets of tiles.',
+        de: 'Verwandle Rezepte in Gruppen aus Steinen.',
+      },
       lessons: [
         {
           id: 'stairs',
@@ -28,16 +32,16 @@ export const craftTrack: Track = {
               bag: { cobblestone: 6, dirt: 2, stick: 2 },
               becomes: '123p',
               why: {
-                en: 'One, two, three blocks high. Each tile shows as many circles.',
-                de: 'Ein, zwei, drei Blöcke hoch. Jeder Stein zeigt genauso viele Kreise.',
+                en: 'One, two and three blocks high. Each tile shows just as many circles.',
+                de: 'Ein, zwei und drei Blöcke hoch. Jeder Stein zeigt genauso viele Kreise.',
               },
             },
             {
               type: 'say',
               themed: true,
               text: {
-                en: 'One, two, three blocks. In mahjong, stairs are a [[sequence|sequence]].',
-                de: 'Ein, zwei, drei Blöcke. In Mahjong ist eine Treppe eine [[sequence|Sequence]].',
+                en: 'In mahjong, stairs like these are called a [[sequence|sequence]].',
+                de: 'In Mahjong heißt so eine Treppe [[sequence|Sequenz]].',
               },
               tiles: ['123p'],
             },
@@ -45,7 +49,7 @@ export const craftTrack: Track = {
               type: 'build',
               themed: true,
               text: {
-                en: 'Stairs may start higher up. Tap three columns that form stairs.',
+                en: 'Stairs can also start higher up. Tap three columns that form stairs.',
                 de: 'Eine Treppe darf weiter oben beginnen. Tippe drei Säulen an, die eine bilden.',
               },
               tiles: '1245689p',
@@ -54,7 +58,7 @@ export const craftTrack: Track = {
             {
               type: 'pick',
               themed: true,
-              text: { en: 'Which one is stairs?', de: 'Was ist eine Treppe?' },
+              text: { en: 'Which of these is stairs?', de: 'Was davon ist eine Treppe?' },
               options: [{ tiles: '345p' }, { tiles: '335p' }, { tiles: '357p' }],
               why: {
                 en: 'Each column is exactly one block higher than the last.',
@@ -74,7 +78,10 @@ export const craftTrack: Track = {
               recipe: 'slab',
               bag: { cobblestone: 5, stick: 2 },
               becomes: '111p',
-              why: { en: 'One block high, so one circle.', de: 'Ein Block hoch, also ein Kreis.' },
+              why: {
+                en: 'It’s one block high, so the tile has one circle.',
+                de: 'Sie ist einen Block hoch, also hat der Stein einen Kreis.',
+              },
             },
             {
               type: 'craft',
@@ -83,16 +90,16 @@ export const craftTrack: Track = {
               bag: { cobblestone: 6, planks: 3 },
               becomes: '222p',
               why: {
-                en: 'Two blocks high, so two circles.',
-                de: 'Zwei Blöcke hoch, also zwei Kreise.',
+                en: 'It’s two blocks high, so the tile has two circles.',
+                de: 'Sie ist zwei Blöcke hoch, also hat der Stein zwei Kreise.',
               },
             },
             {
               type: 'say',
               themed: true,
               text: {
-                en: 'Three columns of the same height. That is a [[triplet|triplet]].',
-                de: 'Drei gleich hohe Säulen. Das ist ein [[triplet|Triplet]].',
+                en: 'Three columns of the same height are called a [[triplet|triplet]].',
+                de: 'Drei gleich hohe Säulen heißen [[triplet|Drilling]].',
               },
               tiles: ['222p|555p'],
             },
@@ -120,8 +127,8 @@ export const craftTrack: Track = {
               bag: { planks: 6, cobblestone: 3 },
               becomes: '33m',
               why: {
-                en: 'Three blocks high. Count the black strokes at the top.',
-                de: 'Drei Blöcke hoch. Zähl die schwarzen Striche oben.',
+                en: 'It’s three blocks high. Count the black strokes at the top.',
+                de: 'Sie ist drei Blöcke hoch. Zähl die schwarzen Striche oben.',
               },
             },
             {
@@ -160,7 +167,7 @@ export const craftTrack: Track = {
               type: 'say',
               themed: true,
               text: {
-                en: 'Bamboo becomes Sou. Count the sticks, only the 1 is a bird.',
+                en: 'Bamboo becomes Sou. Count the sticks, except on the 1, which is a bird.',
                 de: 'Bambus wird zu Sou. Zähl die Stäbe, nur die 1 ist ein Vogel.',
               },
               tiles: ['123456789s'],
@@ -181,19 +188,19 @@ export const craftTrack: Track = {
                 de: 'Welcher Stein ist eine Säule aus 4 Bambus?',
               },
               options: [{ tiles: '4s' }, { tiles: '4p' }, { tiles: '5s' }],
-              why: { en: '{4s}: four sticks.', de: '{4s}: vier Stäbe.' },
+              why: { en: '{4s} has four sticks.', de: '{4s} hat vier Stäbe.' },
             },
             {
               type: 'pick',
               themed: true,
               text: {
-                en: 'Stairs need a single material. Which one works?',
-                de: 'Eine Treppe braucht ein einziges Material. Welche geht?',
+                en: 'Stairs have to be made of one material. Which of these works?',
+                de: 'Eine Treppe muss aus einem einzigen Material sein. Welche geht?',
               },
               options: [{ tiles: '567s' }, { tiles: '5s6p7m' }, { tiles: '56p7s' }],
               why: {
-                en: 'Mixed materials never form a group.',
-                de: 'Gemischte Materialien bilden nie eine Gruppe.',
+                en: 'You can’t mix materials in a group.',
+                de: 'In einer Gruppe darfst du keine Materialien mischen.',
               },
             },
           ],
@@ -203,6 +210,10 @@ export const craftTrack: Track = {
     {
       id: 'building',
       title: { en: 'Build a house', de: 'Bau ein Haus' },
+      goal: {
+        en: 'Put the parts together into a full hand.',
+        de: 'Setze die Teile zu einer ganzen Hand zusammen.',
+      },
       lessons: [
         {
           id: 'house',
@@ -213,8 +224,8 @@ export const craftTrack: Track = {
               type: 'say',
               themed: true,
               text: {
-                en: 'A house has four walls or stairs, and one door. That is a full mahjong hand: 14 tiles.',
-                de: 'Ein Haus hat vier Mauern oder Treppen und eine Tür. Das ist eine ganze Mahjong-Hand: 14 Steine.',
+                en: 'A house has four walls or stairs and one door. That’s a full mahjong hand with 14 tiles.',
+                de: 'Ein Haus hat vier Mauern oder Treppen und eine Tür. Das ist eine ganze Mahjong-Hand mit 14 Steinen.',
               },
               tiles: ['123p|555p|234m|789s|66m'],
             },
@@ -240,14 +251,14 @@ export const craftTrack: Track = {
               type: 'pick',
               themed: true,
               text: {
-                en: 'Six parts, but a house only has five. Which one goes?',
-                de: 'Sechs Teile, aber ein Haus hat nur fünf. Welches kommt weg?',
+                en: 'You have six parts, but a house only needs five. Which one can go?',
+                de: 'Du hast sechs Teile, aber ein Haus braucht nur fünf. Welches kann weg?',
               },
               tiles: ['123p|555p|88s|67p|34s|1m9m'],
               options: [{ tiles: '1m9m' }, { tiles: '67p' }, { tiles: '123p' }],
               why: {
-                en: 'Columns of 1 and 9 never fit together. The others are done or nearly done.',
-                de: 'Säulen mit 1 und 9 passen nie zusammen. Die anderen sind fertig oder fast fertig.',
+                en: 'Columns of 1 and 9 can’t go together. The other parts are done or nearly done.',
+                de: 'Säulen mit 1 und 9 passen nicht zusammen. Die anderen Teile sind fertig oder fast fertig.',
               },
             },
           ],
@@ -261,7 +272,7 @@ export const craftTrack: Track = {
               type: 'solo',
               themed: true,
               text: {
-                en: 'Each turn you drop one column, then you find a new one. Build one wall or stairs, and a door.',
+                en: 'Each turn you drop one column and then find a new one. Build one wall or stairs, and a door.',
                 de: 'In jedem Zug wirfst du eine Säule weg und findest dann eine neue. Baue eine Mauer oder Treppe und eine Tür.',
               },
               setup: { size: 5, draws: 'pin' },
@@ -270,8 +281,8 @@ export const craftTrack: Track = {
               type: 'solo',
               themed: true,
               text: {
-                en: 'Now with two walls or stairs.',
-                de: 'Jetzt mit zwei Mauern oder Treppen.',
+                en: 'This time you need two walls or stairs.',
+                de: 'Diesmal brauchst du zwei Mauern oder Treppen.',
               },
               setup: { size: 8, draws: 'numbers' },
             },
@@ -279,8 +290,17 @@ export const craftTrack: Track = {
               type: 'solo',
               themed: true,
               text: {
-                en: 'And now the whole house.',
-                de: 'Und jetzt das ganze Haus.',
+                en: 'Now you need three walls or stairs, from two materials.',
+                de: 'Jetzt brauchst du drei Mauern oder Treppen, aus zwei Materialien.',
+              },
+              setup: { size: 11, draws: 'pin-and-sou' },
+            },
+            {
+              type: 'solo',
+              themed: true,
+              text: {
+                en: 'And now build the whole house.',
+                de: 'Und jetzt baust du das ganze Haus.',
               },
               setup: { size: 14, draws: 'numbers' },
             },
@@ -291,25 +311,29 @@ export const craftTrack: Track = {
     {
       id: 'recipe-book',
       title: { en: 'The recipe book', de: 'Das Rezeptbuch' },
+      goal: {
+        en: 'Learn the patterns a hand needs to win.',
+        de: 'Lerne die Muster, die eine Hand zum Gewinnen braucht.',
+      },
       lessons: [
         {
           id: 'recipe-tanyao',
-          title: { en: 'First recipe', de: 'Das erste Rezept' },
+          title: { en: 'The first recipe', de: 'Das erste Rezept' },
           teaches: ['needs-yaku', 'tanyao'],
           screens: [
             {
               type: 'say',
               text: {
-                en: 'A finished house only counts if it matches the recipe book. Each recipe is called a [[yaku]].',
-                de: 'Ein fertiges Haus zählt nur, wenn es im Rezeptbuch steht. Jedes Rezept heißt [[yaku]].',
+                en: 'A finished house only counts if it’s in the recipe book. A recipe is called a [[yaku]].',
+                de: 'Ein fertiges Haus zählt nur, wenn es im Rezeptbuch steht. So ein Rezept heißt [[yaku]].',
               },
             },
             {
               type: 'say',
               themed: true,
               text: {
-                en: '[[tanyao]]: only columns from 2 to 8 high.',
-                de: '[[tanyao]]: nur Säulen mit 2 bis 8 Blöcken.',
+                en: 'For [[tanyao]] you can only use columns that are 2 to 8 high.',
+                de: 'Für [[tanyao]] darfst du nur Säulen mit 2 bis 8 Blöcken nehmen.',
               },
               tiles: ['234m|678m|345p|666s|88p'],
             },
@@ -334,8 +358,8 @@ export const craftTrack: Track = {
               type: 'say',
               themed: true,
               text: {
-                en: 'Wool, wheat and TNT become the [[dragon-tiles|dragons]]. They have no height, so they never form stairs.',
-                de: 'Wolle, Weizen und TNT werden zu [[dragon-tiles|Dragons]]. Sie haben keine Höhe und bilden nie eine Treppe.',
+                en: 'Wool, wheat and TNT become the [[dragon-tiles|dragons]]. They have no height, so you can’t make stairs with them.',
+                de: 'Wolle, Weizen und TNT werden zu [[dragon-tiles|Drachen]]. Sie haben keine Höhe, also kannst du damit keine Treppe bauen.',
               },
               tiles: ['567z'],
             },
@@ -343,8 +367,8 @@ export const craftTrack: Track = {
               type: 'say',
               themed: true,
               text: {
-                en: 'Three of the same are a recipe on their own: [[yakuhai]].',
-                de: 'Drei gleiche sind allein schon ein Rezept: [[yakuhai]].',
+                en: 'Three of the same are already a recipe. It’s called [[yakuhai]].',
+                de: 'Drei gleiche sind schon ein Rezept. Es heißt [[yakuhai]].',
               },
               tiles: ['666z'],
             },
@@ -374,30 +398,30 @@ export const craftTrack: Track = {
             {
               type: 'say',
               text: {
-                en: 'You gathered every column yourself. That is a [[closed-hand|closed hand]].',
-                de: 'Du hast jede Säule selbst gesammelt. Das ist eine [[closed-hand|geschlossene Hand]].',
+                en: 'You gathered every column yourself. That’s called a [[closed-hand|closed hand]].',
+                de: 'Du hast jede Säule selbst gesammelt. Das nennt man eine [[closed-hand|geschlossene Hand]].',
               },
             },
             {
               type: 'say',
               text: {
-                en: 'One column short? Declare [[riichi]], a recipe for every closed house.',
-                de: 'Eine Säule fehlt noch? Erkläre [[riichi]], ein Rezept für jedes allein gebaute Haus.',
+                en: 'If only one column is missing, you can declare [[riichi]]. This recipe works with every house you built alone.',
+                de: 'Fehlt nur noch eine Säule, kannst du [[riichi]] erklären. Das Rezept geht mit jedem Haus, das du allein gebaut hast.',
               },
             },
             {
               type: 'say',
               text: {
-                en: 'It costs 1,000 points and locks your plan. After that you can only wait.',
-                de: 'Es kostet 1.000 Punkte und legt deinen Plan fest. Danach kannst du nur noch warten.',
+                en: 'It costs 1,000 points, and you can’t change your house any more. After that you can only wait.',
+                de: 'Das kostet 1.000 Punkte, und du kannst dein Haus nicht mehr ändern. Danach kannst du nur noch warten.',
               },
             },
             {
               type: 'solo',
               themed: true,
               text: {
-                en: 'Get one column away, turn on Riichi, then discard.',
-                de: 'Bring das Haus auf eine Säule, schalte Riichi ein und wirf dann ab.',
+                en: 'Build until only one column is missing. Then turn on Riichi and discard.',
+                de: 'Bau, bis nur noch eine Säule fehlt. Schalte dann Riichi ein und wirf ab.',
               },
               setup: {
                 size: 14,

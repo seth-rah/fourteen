@@ -14,7 +14,7 @@
       {#each types as type (type)}
         <li>
           <Tile tile={type} marks={false} />
-          <span><strong>{tileName(type)}</strong> {t(readingHooks[type])}</span>
+          <span><strong>{t(tileName(type))}</strong> {t(readingHooks[type])}</span>
         </li>
       {/each}
     </ul>

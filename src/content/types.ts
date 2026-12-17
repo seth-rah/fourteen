@@ -15,6 +15,8 @@ export interface Term {
   /** German meaning, shown next to the name. Yaku have none. */
   de?: string;
   kanji?: string;
+  /** Set for things that players name in their own language. */
+  leadsWith?: 'meaning';
 }
 
 export type Level = 'essential' | 'useful' | 'advanced' | 'niche';

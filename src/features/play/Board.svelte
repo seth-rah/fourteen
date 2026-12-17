@@ -9,7 +9,7 @@
   import OpenMeld from './OpenMeld.svelte';
   import River from './River.svelte';
   import { positionNames, positionOf } from '../../content/positions';
-  import { WIND_NAMES } from './seats';
+  import { windMarks, windNames } from '../../content/tileNames';
   import Tile from '../../ui/Tile.svelte';
 
   interface Props {
@@ -29,7 +29,7 @@
     })),
   );
   const acting = $derived(view.turn ?? view.offered?.from);
-  const roundName = $derived(`${WIND_NAMES[view.roundWind]} ${view.dealer + 1}`);
+  const roundName = $derived(`${t(windNames[view.roundWind]!)} ${view.dealer + 1}`);
 </script>
 
 <div class="board">
@@ -39,9 +39,13 @@
       <span>{t(ui.tilesLeft, { n: view.liveTilesLeft })}</span>
     </p>
     {#each seats as { player, position } (player.seat)}
-      <p class="info {position}" class:acting={acting === player.seat}>
-        <span class="wind" title={WIND_NAMES[player.seatWind]}>
-          {WIND_NAMES[player.seatWind]!.charAt(0)}
+      <p
+        class="info {position}"
+        class:acting={acting === player.seat}
+        aria-current={acting === player.seat}
+      >
+        <span class="wind" title={t(windNames[player.seatWind]!)}>
+          {t(windMarks[player.seatWind]!)}
         </span>
         <span class="visually-hidden">{t(positionNames[position])}</span>
         {formatNumber(player.points)}
@@ -166,6 +170,8 @@
   }
 
   .acting .wind {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
     background: var(--accent);
     color: var(--on-accent);
   }

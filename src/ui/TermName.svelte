@@ -1,17 +1,25 @@
 <script lang="ts">
   import { t } from '../app/language.svelte';
-  import { shortTermName } from '../content/terms';
+  import { leadingName, meaningOf } from '../content/terms';
   import type { Term } from '../content/types';
 
   let { term }: { term: Term } = $props();
 
-  const name = $derived(shortTermName(term));
-  const meaning = $derived(t({ en: term.en, de: term.de ?? term.en }));
+  const name = $derived(t(leadingName(term)));
+  const meaning = $derived(t(meaningOf(term)));
 </script>
 
+{#snippet kanji()}
+  {#if term.kanji}<span class="kanji" lang="ja">{term.kanji}</span>{/if}
+{/snippet}
+
 <span class="name">{name}</span>
-{#if term.kanji}<span class="kanji" lang="ja">{term.kanji}</span>{/if}
-{#if meaning !== name}<span>({meaning})</span>{/if}
+{#if name !== meaning}
+  {@render kanji()}
+  <span>({meaning})</span>
+{:else if term.jp}
+  <span>({term.jp} {@render kanji()})</span>
+{/if}
 
 <style>
   .name {

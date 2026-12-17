@@ -33,6 +33,7 @@
 
   {#each track.stages as stage (stage.id)}
     <h2>{t(stage.title)}</h2>
+    <p class="goal">{t(stage.goal)}</p>
     <ol>
       {#each stage.lessons as listed (listed.id)}
         {@const known = isKnown(listed, progress.skills)}
@@ -51,7 +52,7 @@
   {/each}
 
   {#if otherTracks.length > 0}
-    <h2>{t(ui.otherTracks)}</h2>
+    <h2>{t(track === tracks[0] ? ui.themedTracks : ui.mainTrack)}</h2>
     <ul>
       {#each otherTracks as other (other.id)}
         <li><a href={linkTo('learn', other.id)}>{t(other.title)}</a></li>
@@ -62,8 +63,13 @@
 
 <style>
   h2 {
-    margin: 2rem 0 0.6rem;
+    margin: 2rem 0 0.2rem;
     font-size: 1.1rem;
+  }
+
+  .goal {
+    margin: 0 0 0.7rem;
+    color: var(--muted);
   }
 
   ol,

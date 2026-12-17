@@ -2,18 +2,22 @@ import type { Stage } from '../types';
 
 export const stageA: Stage = {
   id: 'a',
-  title: { en: 'One suit, just you', de: 'Eine Farbe, nur du' },
+  title: { en: 'The basics: sets and pairs', de: 'Grundlagen: Gruppen und Paare' },
+  goal: {
+    en: 'Learn which tiles go together and finish a few small hands.',
+    de: 'Lerne, welche Steine zusammengehören, und mach ein paar kleine Hände fertig.',
+  },
   lessons: [
     {
       id: 'meet-pin',
-      title: { en: 'Meet Pin', de: 'Das ist Pin' },
+      title: { en: 'The Pin tiles', de: 'Die Pin-Steine' },
       teaches: ['pin'],
       screens: [
         {
           type: 'say',
           text: {
-            en: 'These tiles are called Pin, also dots or wheels. Count the circles: 1 to 9.',
-            de: 'Diese Steine heißen Pin, auch Punkte oder Räder. Zähl die Kreise: 1 bis 9.',
+            en: 'These tiles are called Pin, or dots. The number of circles is the number of the tile, from 1 to 9.',
+            de: 'Diese Steine heißen Pin, manche sagen auch Kreise. Die Anzahl der Kreise ist die Zahl des Steins, von 1 bis 9.',
           },
           tiles: ['123456789p'],
         },
@@ -22,14 +26,14 @@ export const stageA: Stage = {
           text: { en: 'Which one is 7 Pin?', de: 'Welcher Stein ist 7 Pin?' },
           options: [{ tiles: '7p' }, { tiles: '8p' }, { tiles: '6p' }],
           why: {
-            en: '{7p} has a diagonal of three over a block of four.',
-            de: '{7p} hat eine Schräge aus drei über einem Viererblock.',
+            en: '{7p} has three circles in a diagonal above a block of four.',
+            de: 'Bei {7p} liegen drei Kreise schräg über einem Viererblock.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'Every tile exists four times.',
+            en: 'There are four of every tile.',
             de: 'Jeden Stein gibt es viermal.',
           },
           tiles: ['5555p'],
@@ -45,34 +49,37 @@ export const stageA: Stage = {
             { label: { en: 'Three', de: 'Drei' } },
             { label: { en: 'Four', de: 'Vier' } },
           ],
-          why: { en: 'Four copies, minus your two.', de: 'Vier Kopien, minus deine zwei.' },
+          why: {
+            en: 'There are four in the game, and you have two of them.',
+            de: 'Es gibt vier davon, und zwei hast du.',
+          },
         },
       ],
     },
     {
       id: 'sequences',
-      title: { en: 'Sequences', de: 'Sequences' },
+      title: { en: 'Sequences', de: 'Sequenzen' },
       teaches: ['sequence'],
       screens: [
         {
           type: 'say',
           text: {
-            en: 'Three numbers in a row are a [[sequence|sequence]].',
-            de: 'Drei Zahlen in Folge sind eine [[sequence|Sequence]].',
+            en: 'Three numbers in a row make a [[sequence|sequence]].',
+            de: 'Drei Zahlen hintereinander sind eine [[sequence|Sequenz]].',
           },
           tiles: ['345p'],
         },
         {
           type: 'pick',
-          text: { en: 'Which one is a sequence?', de: 'Was ist eine Sequence?' },
+          text: { en: 'Which of these is a sequence?', de: 'Was davon ist eine Sequenz?' },
           options: [{ tiles: '234p' }, { tiles: '244p' }, { tiles: '246p' }],
-          why: { en: '2, 3, 4: no gap, no double.', de: '2, 3, 4: keine Lücke, nichts doppelt.' },
+          why: { en: '2, 3, 4, with no gap in between.', de: '2, 3, 4, ohne Lücke dazwischen.' },
         },
         {
           type: 'build',
           text: {
             en: 'Tap three tiles that make a sequence.',
-            de: 'Tippe drei Steine an, die eine Sequence bilden.',
+            de: 'Tippe drei Steine an, die eine Sequenz bilden.',
           },
           tiles: '1245689p',
           goal: 'sequence',
@@ -80,8 +87,8 @@ export const stageA: Stage = {
         {
           type: 'say',
           text: {
-            en: 'It does not wrap around. After 9 it simply ends.',
-            de: 'Sie geht nicht im Kreis. Nach 9 ist einfach Schluss.',
+            en: 'A sequence can’t go from 9 back to 1.',
+            de: 'Nach der 9 geht es nicht mit der 1 weiter.',
           },
           tiles: ['89p|1p'],
         },
@@ -89,42 +96,45 @@ export const stageA: Stage = {
           type: 'pick',
           text: {
             en: 'Which tile turns {78p} into a sequence?',
-            de: 'Welcher Stein macht aus {78p} eine Sequence?',
+            de: 'Welcher Stein macht aus {78p} eine Sequenz?',
           },
           options: [{ tiles: '6p' }, { tiles: '1p' }, { tiles: '7p' }],
-          why: { en: '{678p}. {9p} would work too.', de: '{678p}. {9p} würde auch passen.' },
+          why: {
+            en: 'With {6p} you get {678p}. {9p} would work too.',
+            de: 'Mit {6p} hast du {678p}. {9p} würde auch passen.',
+          },
         },
       ],
     },
     {
       id: 'triplets',
-      title: { en: 'Triplets', de: 'Triplets' },
+      title: { en: 'Triplets', de: 'Drillinge' },
       teaches: ['triplet'],
       screens: [
         {
           type: 'say',
           text: {
-            en: 'Three identical tiles are a [[triplet|triplet]].',
-            de: 'Drei gleiche Steine sind ein [[triplet|Triplet]].',
+            en: 'Three of the same tile are a [[triplet|triplet]].',
+            de: 'Drei gleiche Steine sind ein [[triplet|Drilling]].',
           },
           tiles: ['777p'],
         },
         {
           type: 'build',
-          text: { en: 'Find the triplet.', de: 'Finde das Triplet.' },
+          text: { en: 'Find the triplet.', de: 'Finde den Drilling.' },
           tiles: '2244468p',
           goal: 'triplet',
         },
         {
           type: 'pick',
           text: {
-            en: 'A group is a sequence or a triplet. Which one is no group?',
-            de: 'Eine Gruppe ist eine Sequence oder ein Triplet. Was ist keine Gruppe?',
+            en: 'A group is either a sequence or a triplet. Which of these is neither?',
+            de: 'Eine Gruppe ist eine Sequenz oder ein Drilling. Was davon ist keins von beiden?',
           },
           options: [{ tiles: '557p' }, { tiles: '555p' }, { tiles: '567p' }],
           why: {
-            en: '{557p} is neither three in a row nor three of a kind.',
-            de: '{557p} sind weder drei in Folge noch drei gleiche.',
+            en: '{557p} has two of the same and one that doesn’t fit.',
+            de: '{557p} sind zwei gleiche und einer, der nicht dazu passt.',
           },
         },
       ],
@@ -137,7 +147,7 @@ export const stageA: Stage = {
         {
           type: 'say',
           text: {
-            en: 'Two identical tiles are a [[pair|pair]]. A finished hand has exactly one.',
+            en: 'Two of the same tile are a [[pair|pair]]. A finished hand has exactly one pair.',
             de: 'Zwei gleiche Steine sind ein [[pair|Paar]]. Eine fertige Hand hat genau eins.',
           },
           tiles: ['99p'],
@@ -151,7 +161,7 @@ export const stageA: Stage = {
         {
           type: 'pick',
           text: {
-            en: 'One group plus one pair is a mini hand. Which one is complete?',
+            en: 'One group and one pair make a mini hand. Which one is complete?',
             de: 'Eine Gruppe und ein Paar sind eine Mini-Hand. Welche ist fertig?',
           },
           options: [{ tiles: '12388p' }, { tiles: '12378p' }, { tiles: '13588p' }],
@@ -170,112 +180,26 @@ export const stageA: Stage = {
         {
           type: 'solo',
           text: {
-            en: 'Each turn you discard one tile, then draw a new one. Finish one group and one pair.',
-            de: 'In jedem Zug wirfst du einen Stein ab und ziehst dann einen neuen. Mach eine Gruppe und ein Paar fertig.',
+            en: 'Each turn you discard one tile and then draw a new one. Try to finish one group and one pair.',
+            de: 'In jedem Zug wirfst du einen Stein ab und ziehst dann einen neuen. Sammle eine Gruppe und ein Paar.',
           },
           setup: { size: 5, draws: 'pin' },
         },
         {
           type: 'solo',
           text: {
-            en: 'Now two groups and one pair.',
-            de: 'Jetzt zwei Gruppen und ein Paar.',
+            en: 'One more. Keep tiles that are close to each other.',
+            de: 'Und noch einmal. Behalte Steine, die nah beieinander liegen.',
+          },
+          setup: { size: 5, draws: 'pin' },
+        },
+        {
+          type: 'solo',
+          text: {
+            en: 'This time you need two groups and one pair.',
+            de: 'Diesmal brauchst du zwei Gruppen und ein Paar.',
           },
           setup: { size: 8, draws: 'pin' },
-        },
-        {
-          type: 'solo',
-          text: {
-            en: 'Three groups and one pair.',
-            de: 'Drei Gruppen und ein Paar.',
-          },
-          setup: { size: 11, draws: 'pin' },
-        },
-      ],
-    },
-    {
-      id: 'five-blocks',
-      title: { en: 'Five blocks', de: 'Fünf Blöcke' },
-      teaches: ['blocks'],
-      screens: [
-        {
-          type: 'say',
-          text: {
-            en: 'A full hand has 14 tiles: four groups and one pair. That makes five [[blocks|blocks]].',
-            de: 'Eine ganze Hand hat 14 Steine: vier Gruppen und ein Paar. Das sind fünf [[blocks|Blöcke]].',
-          },
-          tiles: ['123p|456p|777p|789p|22p'],
-        },
-        {
-          type: 'blocks',
-          text: {
-            en: 'Split this hand into its five blocks.',
-            de: 'Teile diese Hand in ihre fünf Blöcke.',
-          },
-          tiles: '11223345678999p',
-        },
-        {
-          type: 'say',
-          text: {
-            en: 'Two tiles can be an unfinished block. One more tile completes it.',
-            de: 'Zwei Steine können ein unfertiger Block sein. Ein Stein macht ihn fertig.',
-          },
-          tiles: ['45p|88p'],
-        },
-        {
-          type: 'blocks',
-          text: {
-            en: 'One tile is missing here. Make the blocks, then finish the last one.',
-            de: 'Hier fehlt ein Stein. Bilde die Blöcke und mach dann den letzten fertig.',
-          },
-          tiles: '234678p55599p67p',
-        },
-        {
-          type: 'pick',
-          text: {
-            en: 'You have six blocks, one too many. Which one goes?',
-            de: 'Du hast sechs Blöcke, einen zu viel. Welcher geht?',
-          },
-          tiles: ['123p|555p|88p|67p|34p|1p9p'],
-          options: [{ tiles: '1p9p' }, { tiles: '67p' }, { tiles: '123p' }],
-          why: {
-            en: '{1p} and {9p} do not work together. Finished and nearly finished blocks stay.',
-            de: '{1p} und {9p} passen nicht zusammen. Fertige und fast fertige Blöcke bleiben.',
-          },
-        },
-        {
-          type: 'pick',
-          text: {
-            en: 'Which unfinished block has the best chances?',
-            de: 'Welcher unfertige Block hat die besten Chancen?',
-          },
-          options: [{ tiles: '45p' }, { tiles: '46p' }, { tiles: '12p' }],
-          why: {
-            en: '{45p} takes {3p} or {6p}. The others need one exact tile.',
-            de: '{45p} nimmt {3p} oder {6p}. Die anderen brauchen genau einen Stein.',
-          },
-        },
-      ],
-    },
-    {
-      id: 'first-win',
-      title: { en: 'Your first full win', de: 'Dein erster ganzer Sieg' },
-      teaches: ['full-hand'],
-      screens: [
-        {
-          type: 'solo',
-          text: {
-            en: 'Four groups and one pair. Take your time.',
-            de: 'Vier Gruppen und ein Paar. Lass dir Zeit.',
-          },
-          setup: { size: 14, draws: 'pin' },
-        },
-        {
-          type: 'say',
-          text: {
-            en: 'That is the heart of mahjong. Everything else builds on it.',
-            de: 'Das ist der Kern von Mahjong. Alles andere baut darauf auf.',
-          },
         },
       ],
     },

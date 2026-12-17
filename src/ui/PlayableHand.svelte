@@ -32,6 +32,8 @@
     ondiscard,
   }: Props = $props();
 
+  let list = $state<HTMLElement>();
+
   const { nameOf } = useTileSkin();
 
   const ordered = $derived([
@@ -46,6 +48,7 @@
       return;
     }
     selectedId = null;
+    list?.focus();
     ondiscard(id);
   }
 
@@ -56,7 +59,7 @@
   };
 </script>
 
-<ul aria-label={label}>
+<ul aria-label={label} tabindex="-1" bind:this={list}>
   {#each ordered as tile (tile.id)}
     <li class:drawn={tile.id === drawnId}>
       <button
@@ -76,6 +79,7 @@
 
 <style>
   ul {
+    outline: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem 2px;

@@ -12,6 +12,8 @@ export interface DictionaryEntry {
   /** Other spellings people search for. */
   aliases?: string[];
   summary: Text;
+  /** What can go wrong, shown before everything else. */
+  risks?: Text[];
   points?: Text[];
   related?: TermId[];
   tryIt?: Shortcut;

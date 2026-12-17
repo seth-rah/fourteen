@@ -26,7 +26,7 @@ export const drills: Drill[] = [
   {
     id: 'tiles',
     title: { en: 'Learning tiles', de: 'Steine lernen' },
-    hint: { en: 'Name the tile.', de: 'Benenne den Stein.' },
+    hint: { en: 'Which tile is this?', de: 'Welcher Stein ist das?' },
     cards: 10,
     makeCard: makeTileCard,
   },
@@ -45,7 +45,7 @@ export const drills: Drill[] = [
     id: 'blocks',
     title: { en: 'Finding blocks', de: 'Blöcke finden' },
     hint: {
-      en: 'Sort a hand into 5 blocks, then finish what is incomplete.',
+      en: 'Sort a hand into 5 blocks, then finish the ones that are unfinished.',
       de: 'Sortiere eine Hand in 5 Blöcke und mach fertig, was unfertig ist.',
     },
     cards: 5,
@@ -67,14 +67,14 @@ export const drills: Drill[] = [
   },
   {
     id: 'discards',
-    title: { en: 'Pure tile efficiency', de: 'Pure Tile Efficiency' },
+    title: { en: 'Pure tile efficiency', de: 'Reine Steineffizienz' },
     hint: {
-      en: 'Find the discard that brings you closest to tenpai.',
-      de: 'Finde den Discard, der dich am nächsten an Tenpai bringt.',
+      en: 'Find the discard that brings you closest to Tenpai.',
+      de: 'Finde den Abwurf, der dich am nächsten an Tenpai bringt.',
     },
     note: {
-      en: 'This drill only counts how fast you reach [[tenpai]]. In a game, a better wait, more value or a safer tile can be the smarter discard.',
-      de: 'Hier zählt nur, wie schnell du [[tenpai]] erreichst. Im Spiel kann ein besserer Wait, mehr Wert oder ein sicherer Stein der klügere Discard sein.',
+      en: 'This drill only looks at how fast you get to [[tenpai]]. In a real game you might throw something else, for example to get a better wait, more points or a safer discard.',
+      de: 'Hier geht es nur darum, wie schnell du [[tenpai]] erreichst. Im echten Spiel wirfst du vielleicht etwas anderes ab, zum Beispiel für bessere Wartesteine, mehr Punkte oder einen sichereren Abwurf.',
     },
     cards: 10,
     makeCard: makeDiscardCard,
@@ -82,21 +82,21 @@ export const drills: Drill[] = [
   {
     id: 'yaku',
     title: { en: 'Learning yaku', de: 'Yaku lernen' },
-    hint: { en: 'Spot the pattern.', de: 'Erkenne das Muster.' },
+    hint: { en: 'Which pattern is this?', de: 'Welches Muster ist das?' },
     cards: 10,
     makeCard: makeYakuCard,
   },
   {
     id: 'han',
     title: { en: 'Counting han', de: 'Han zählen' },
-    hint: { en: 'Yaku plus dora.', de: 'Yaku plus Dora.' },
+    hint: { en: 'Add up yaku and dora.', de: 'Yaku und Dora zusammenzählen.' },
     cards: 10,
     makeCard: makeHanCard,
   },
   {
     id: 'fu',
     title: { en: 'Counting fu', de: 'Fu zählen' },
-    hint: { en: 'Add up, then round up.', de: 'Zusammenzählen, dann aufrunden.' },
+    hint: { en: 'Add them up, then round up.', de: 'Zusammenzählen, dann aufrunden.' },
     cards: 10,
     makeCard: makeFuCard,
   },
@@ -104,7 +104,7 @@ export const drills: Drill[] = [
     id: 'points',
     title: { en: 'Counting points', de: 'Punkte zählen' },
     hint: {
-      en: 'Count han and fu yourself, then work out the points.',
+      en: 'Count han and fu yourself, then find the points.',
       de: 'Zähl Han und Fu selbst und finde dann die Punkte.',
     },
     cards: 10,

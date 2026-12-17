@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '../../app/language.svelte';
+  import { ui } from '../../content/ui';
   import type { RiverTile } from '../../engine/state';
   import { codeOf, type TileType } from '../../engine/tiles';
   import Tile from '../../ui/Tile.svelte';
@@ -36,6 +38,8 @@
             sideways={riichi}
             state={tile.type === pointedType && !called ? 'highlight' : 'normal'}
           />
+          {#if called}<span class="visually-hidden">{t(ui.takenByOther)}</span>
+          {:else if tsumogiri}<span class="visually-hidden">{t(ui.discardedAsDrawn)}</span>{/if}
         </span>
       {/each}
     </li>

@@ -1,3 +1,5 @@
+import { t } from '../../app/language.svelte';
+import { ui } from '../../content/ui';
 import type { Action, Meld } from '../../engine/state';
 import { codeOf, compareTiles } from '../../engine/tiles';
 import type { PlayerView } from '../../engine/view';
@@ -12,7 +14,7 @@ export interface ActionOption {
   isWin?: boolean;
 }
 
-const ACTION_NAMES: Record<Exclude<Action['type'], 'discard'>, string> = {
+const JAPANESE_NAMES = {
   tsumo: 'Tsumo',
   ron: 'Ron',
   kan: 'Kan',
@@ -20,15 +22,17 @@ const ACTION_NAMES: Record<Exclude<Action['type'], 'discard'>, string> = {
   chi: 'Chi',
   kita: 'Kita',
   kyuushu: 'Kyuushu Kyuuhai',
-  pass: 'Skip',
 };
+
+const actionName = (type: Exclude<Action['type'], 'discard'>): string =>
+  type === 'pass' ? t(ui.pass) : JAPANESE_NAMES[type];
 
 /** Names a move, with the tile of a discard as a marker for rich text. */
 export function moveName(view: PlayerView, action: Action): string {
-  if (action.type !== 'discard') return ACTION_NAMES[action.type];
+  if (action.type !== 'discard') return actionName(action.type);
   const tile = view.hand.find(({ id }) => id === action.tileId);
   const code = tile ? `{${codeOf(tile)}}` : '';
-  return action.riichi ? `Riichi ${code}` : `Discard ${code}`;
+  return action.riichi ? `Riichi ${code}` : t(ui.discardTile, { tile: code });
 }
 
 type CallAction = Extract<Action, { type: 'chi' | 'pon' | 'kan' }>;
@@ -56,7 +60,7 @@ export const actionOptions = (view: PlayerView): ActionOption[] =>
     action.type === 'discard'
       ? []
       : {
-          label: ACTION_NAMES[action.type],
+          label: actionName(action.type),
           ownTileIds: isCall(action) ? action.tileIds : [],
           meld: isCall(action) ? meldAfter(view, action) : undefined,
           action,

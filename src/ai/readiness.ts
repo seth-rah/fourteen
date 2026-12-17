@@ -1,6 +1,5 @@
 import type { TermId } from '../content/terms';
-import { isClosed } from '../engine/legal';
-import { MIN_LIVE_TILES_FOR_RIICHI, RIICHI_COST } from '../engine/rules';
+import { isClosed, meetsRiichiConditions } from '../engine/legal';
 import { scoreWin } from '../engine/score';
 import {
   codeOf,
@@ -50,13 +49,8 @@ export const hasOpenHand = (view: PlayerView): boolean => !isClosed(ownPlayer(vi
 
 /** Whether Riichi can be declared now or on a later turn. */
 export const canStillRiichi = (view: PlayerView): boolean => {
-  const { points, riichi } = ownPlayer(view);
-  return (
-    !riichi &&
-    !hasOpenHand(view) &&
-    points >= RIICHI_COST &&
-    view.liveTilesLeft >= MIN_LIVE_TILES_FOR_RIICHI
-  );
+  const { melds, points, riichi } = ownPlayer(view);
+  return !riichi && meetsRiichiConditions({ melds, points, liveTilesLeft: view.liveTilesLeft });
 };
 
 function yakuOn(view: PlayerView, hand: Tile[], winTile: TileType): TermId[] {
@@ -75,6 +69,10 @@ function yakuOn(view: PlayerView, hand: Tile[], winTile: TileType): TermId[] {
   });
   return result ? yakuIn(result) : [];
 }
+
+/** Whether a hand that is already complete has a yaku, whichever of its tiles came last. */
+export const hasYakuWhenComplete = (view: PlayerView): boolean =>
+  view.hand.some(({ id, type }) => yakuOn(view, withoutTile(view.hand, id), type).length > 0);
 
 /** What the hand waits for after this discard, or right now when there is none. */
 export function readyNow(view: PlayerView, discardId: number | null): Readiness | null {

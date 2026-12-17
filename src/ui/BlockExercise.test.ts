@@ -47,7 +47,7 @@ async function makeTheOtherBlocks() {
 it('praises a real block and shows what it leaves behind', async () => {
   start();
   await makeBlock('3 Pin', '4 Pin', '5 Pin');
-  expect(feedback()).toHaveTextContent(/well spotted.*alone.*edge/);
+  expect(feedback()).toHaveTextContent(/well spotted.*nothing goes with.*edge/);
   expect(namesIn(feedback())).toEqual(['3 Pin', '4 Pin', '5 Pin', '2 Pin', '6 Pin']);
 
   await press('Look again');
@@ -75,15 +75,15 @@ it.each([
   start();
   await makeTheOtherBlocks();
   for (const block of blocks) await makeBlock(...block);
-  expect(feedback()).toHaveTextContent('Clean split');
+  expect(feedback()).toHaveTextContent('best way to split');
 
   await finishWith(wrong);
-  expect(feedback()).toHaveTextContent(/does not finish/);
+  expect(feedback()).toHaveTextContent(/doesn’t finish/);
   expect(onsolved).not.toHaveBeenCalled();
 
   await finishWith(right);
-  expect(feedback()).toHaveTextContent(/takes/);
-  expect(feedback()).toHaveTextContent('Four groups and one pair. Done!');
+  expect(feedback()).toHaveTextContent(/finishes/);
+  expect(feedback()).toHaveTextContent('Four groups and one pair. You did it!');
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
 
@@ -94,7 +94,7 @@ it('counts a split finished without a wrong tile as right', async () => {
   await makeBlock('5 Pin', '6 Pin');
   expect(screen.getAllByRole('img', { name: 'Missing tile' })).toHaveLength(2);
   await finishWith('7 Pin');
-  expect(feedback()).toHaveTextContent(/whole hand is waiting for/);
+  expect(feedback()).toHaveTextContent(/hand is waiting for/);
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(true);
 });
 
@@ -102,8 +102,8 @@ it('points out loose tiles that still fit together', async () => {
   start();
   await makeTheOtherBlocks();
   await makeBlock('2 Pin', '3 Pin', '4 Pin');
-  await press('That is all');
-  expect(feedback()).toHaveTextContent(/still fit together/);
+  await press('That’s all');
+  expect(feedback()).toHaveTextContent(/can still put/);
   expect(namesIn(feedback())).toEqual(['5 Pin', '6 Pin']);
 });
 
@@ -122,13 +122,15 @@ it('praises a weaker split and explains to the end why another one is stronger',
   await makeBlock('9 Man', '9 Man');
   await makeBlock('1 Pin', '2 Pin');
   await makeBlock('7 Pin', '7 Pin');
-  await press('That is all');
+  await press('That’s all');
   await finishWith('9 Man');
   await finishWith('3 Pin');
-  expect(feedback()).toHaveTextContent(/Four groups and one pair. Done!/);
-  expect(feedback()).toHaveTextContent(/Well done, that works!.*stronger split/);
-  expect(feedback()).toHaveTextContent(/You left unfinished.*One of the pairs .* 4 left/);
-  expect(feedback()).toHaveTextContent(/Stronger to leave unfinished.*both sides: .* 8 left/);
+  expect(feedback()).toHaveTextContent(/Four groups and one pair. You did it!/);
+  expect(feedback()).toHaveTextContent(/Well done, that works!.*even better/);
+  expect(feedback()).toHaveTextContent(
+    /In your split, this is unfinished.*One of the pairs .* 4 left/,
+  );
+  expect(feedback()).toHaveTextContent(/better to have this unfinished.*both sides.*left: 8/);
 });
 
 it('shows the whole stronger split and which of its blocks is unfinished', async () => {
@@ -140,13 +142,13 @@ it('shows the whole stronger split and which of its blocks is unfinished', async
   await makeBlock('8 Sou', '8 Sou');
   expect(feedback()).toHaveTextContent(/^Well done, that works!$/);
   await finishWith('9 Pin');
-  const stronger = within(feedback()).getByRole('list', { name: 'The stronger split' });
+  const stronger = within(feedback()).getByRole('list', { name: 'The better split' });
   const blocks = within(stronger).getAllByRole('listitem');
   expect(blocks).toHaveLength(5);
   const unfinished = blocks.filter((block) => /unfinished/.test(block.textContent!));
   expect(unfinished.map(namesIn)).toEqual([['6 Sou', '7 Sou']]);
   expect(feedback()).toHaveTextContent(/One of the pairs .* 3 left/);
-  expect(feedback()).toHaveTextContent(/both sides: .* 4 left/);
+  expect(feedback()).toHaveTextContent(/both sides.*left: 4/);
 });
 
 it('labels the block that is unfinished until its tile is found', async () => {
@@ -168,7 +170,7 @@ it('says when a hand has no better split than one with a gap', async () => {
   await makeBlock('6 Pin', '6 Pin');
   await makeBlock('1 Man', '2 Man');
   await finishWith('3 Man');
-  expect(feedback()).toHaveTextContent(/no better split.*at the edge: only/);
+  expect(feedback()).toHaveTextContent(/best way to split.*hard to finish.*at the edge: only/);
 });
 
 it('asks for a pair instead of accepting a split that has none', async () => {
@@ -177,7 +179,7 @@ it('asks for a pair instead of accepting a split that has none', async () => {
   await makeBlock('5 Pin', '6 Pin', '7 Pin');
   await makeBlock('6 Sou', '7 Sou', '8 Sou');
   await makeBlock('West', 'West', 'West');
-  await press('That is all');
+  await press('That’s all');
   expect(feedback()).toHaveTextContent(/also needs a pair/);
 
   await press('Show me');
@@ -191,7 +193,7 @@ it('asks for another block when too many tiles are left alone', async () => {
   await makeBlock('1 Pin', '2 Pin', '3 Pin');
   await makeBlock('7 Pin', '8 Pin', '9 Pin');
   await makeBlock('9 Sou', '9 Sou');
-  await press('That is all');
+  await press('That’s all');
   expect(feedback()).toHaveTextContent(/one more block/);
   expect(namesIn(feedback())).toEqual(['1 Pin', '8 Sou']);
   expect(screen.getByRole('button', { name: 'Look again' })).toBeVisible();
@@ -204,7 +206,7 @@ it('never accepts a block whose missing tile is already used up', async () => {
   await makeBlock('9 Sou', '9 Sou');
   await makeBlock('East', 'East', 'East');
   await makeBlock('5 Man', '7 Man');
-  expect(feedback()).toHaveTextContent(/you already hold all four/);
+  expect(feedback()).toHaveTextContent(/you already have all four/);
   await press('Look again');
   expect(within(loose()).getAllByRole('button')).toHaveLength(2);
 });
@@ -215,7 +217,7 @@ it('points out a loose block that looks like one already made', async () => {
   await makeBlock('4 Pin', '6 Pin');
   await makeBlock('9 Pin', '9 Pin');
   await makeBlock('North', 'North', 'North');
-  await press('That is all');
+  await press('That’s all');
   expect(namesIn(feedback())).toEqual(['3 Pin', '4 Pin', '5 Pin']);
 });
 

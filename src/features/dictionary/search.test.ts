@@ -65,6 +65,10 @@ describe('search', () => {
     expect(titles('red five')[0]).toBe('Akadora');
   });
 
+  it('finds what an entry warns about', () => {
+    expect(titles('rob it')).toContain('Kan');
+  });
+
   it('searches the text of the chosen language', () => {
     const german = searchEntries('Zugreihenfolge', 'de').map(({ title }) => title);
     expect(german).toContain('wind-tiles');
@@ -100,10 +104,23 @@ describe('entries', () => {
     expect(allTerms.filter((id) => !entryFor(id))).toEqual([]);
   });
 
+  it('explain what an open hand is wherever they mention one', () => {
+    for (const { id, summary, risks = [], points = [] } of dictionary) {
+      if (id === 'open-hand') continue;
+      for (const { en, de } of [summary, ...risks, ...points]) {
+        if (!/open hand|hand becomes|opens your hand|when \[*open/i.test(en)) continue;
+        expect(en, id).toContain('[[open-hand|');
+        expect(de, id).toContain('[[open-hand|');
+      }
+    }
+    expect(entryFor('open-hand')!.level).toBe('essential');
+  });
+
   it('stay brief and contain only valid tiles and links', () => {
-    for (const { id, summary, points = [] } of dictionary) {
+    for (const { id, summary, risks = [], points = [] } of dictionary) {
       expect(points.length, id).toBeLessThanOrEqual(4);
-      for (const text of [summary, ...points]) {
+      expect(risks.length, id).toBeLessThanOrEqual(3);
+      for (const text of [summary, ...risks, ...points]) {
         for (const source of Object.values(text)) {
           expect(() => parseRichText(source), id).not.toThrow();
         }

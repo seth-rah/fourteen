@@ -2,7 +2,7 @@
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
   import { entryFor, type DictionaryEntry } from '../../content/dictionary';
-  import { terms } from '../../content/terms';
+  import { leadingName, terms } from '../../content/terms';
   import { ui } from '../../content/ui';
   import { yakuEntry } from '../../content/yaku';
   import DeadWall from '../../ui/DeadWall.svelte';
@@ -40,6 +40,15 @@
     </ul>
   {/if}
 
+  {#if entry.risks}
+    <section class="risks" aria-labelledby="risks">
+      <h2 id="risks">⚠ {t(ui.risks)}</h2>
+      <ul>
+        {#each entry.risks as risk (risk.en)}<li><RichText text={risk} /></li>{/each}
+      </ul>
+    </section>
+  {/if}
+
   {#if entry.points}
     <ul class="points">
       {#each entry.points as point (point.en)}<li><RichText text={point} /></li>{/each}
@@ -61,7 +70,7 @@
     <ul class="related">
       {#each entry.related.filter((id) => entryFor(id)) as id (id)}
         <li>
-          <a class="button" href={linkTo('dictionary', id)}>{terms[id].jp ?? terms[id].en}</a>
+          <a class="button" href={linkTo('dictionary', id)}>{t(leadingName(terms[id]))}</a>
         </li>
       {/each}
     </ul>
@@ -86,6 +95,25 @@
 
   .summary {
     font-size: 1.15rem;
+  }
+
+  .risks {
+    margin-block: 1.2rem;
+    padding: 0.9rem 1.1rem;
+    border: 2px solid var(--accent);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .risks h2 {
+    margin: 0 0 0.6rem;
+  }
+
+  .risks ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-left: 1.2rem;
   }
 
   .points {

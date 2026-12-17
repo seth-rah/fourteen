@@ -1,3 +1,4 @@
+import { readWithoutMarks } from '../shortcuts';
 import type { DictionaryEntry } from './types';
 
 export const tileEntries: DictionaryEntry[] = [
@@ -6,27 +7,28 @@ export const tileEntries: DictionaryEntry[] = [
     categories: ['tiles'],
     level: 'essential',
     summary: {
-      en: '136 tiles: 34 different ones, four copies of each.',
-      de: '136 Steine: 34 verschiedene, jeder viermal.',
+      en: 'There are 136 tiles: 34 different ones, and four of each.',
+      de: 'Es gibt 136 Steine: 34 verschiedene, und jeden viermal.',
     },
     points: [
       { en: 'Man: {123456789m}', de: 'Man: {123456789m}' },
       { en: 'Pin: {123456789p}', de: 'Pin: {123456789p}' },
       { en: 'Sou: {123456789s}', de: 'Sou: {123456789s}' },
-      { en: 'Honors: {1234567z}', de: 'Honors: {1234567z}' },
+      { en: 'Honors: {1234567z}', de: 'Ehrensteine: {1234567z}' },
     ],
     related: ['number-tiles', 'honor-tiles', 'reading-tiles'],
   },
   {
     id: 'reading-tiles',
     categories: ['tiles'],
-    level: 'essential',
+    level: 'advanced',
     aliases: ['corner marks', 'kanji', 'learn tiles'],
     summary: {
-      en: 'Every tile looks like something. Use these pictures and you can switch the marks off.',
-      de: 'Jeder Stein sieht nach etwas aus. Mit diesen Bildern kannst du die Zeichen ausschalten.',
+      en: 'Real tiles have no marks in the corner, but each one looks like something. Once you know these pictures, you can turn the marks off in the settings.',
+      de: 'Echte Steine haben keine Zeichen in der Ecke, aber jeder erinnert an etwas. Wenn du diese Bilder kennst, kannst du die Zeichen in den Einstellungen ausschalten.',
     },
     related: ['mahjong-tiles'],
+    tryIt: readWithoutMarks,
   },
   {
     id: 'number-tiles',
@@ -45,8 +47,8 @@ export const tileEntries: DictionaryEntry[] = [
       'sticks',
     ],
     summary: {
-      en: 'Three suits, each from 1 to 9. Only these can form a [[sequence|sequence]].',
-      de: 'Drei Farben, jeweils von 1 bis 9. Nur sie können eine [[sequence|Sequence]] bilden.',
+      en: 'There are three suits, each with numbers from 1 to 9. You can only make a [[sequence|sequence]] with these tiles.',
+      de: 'Es gibt drei Farben, jeweils mit Zahlen von 1 bis 9. Nur mit diesen Steinen kannst du eine [[sequence|Sequenz]] bilden.',
     },
     points: [
       {
@@ -71,14 +73,17 @@ export const tileEntries: DictionaryEntry[] = [
     topics: ['terminal-tiles'],
     aliases: ['yaochuu', 'orphans'],
     summary: {
-      en: 'Terminals are the 1s and 9s. Together with the honors they are the hardest tiles to use.',
-      de: 'Terminals sind die 1en und 9en. Zusammen mit den Honors sind sie am schwersten zu verwenden.',
+      en: 'The 1s and 9s are called terminals. Together with the honors they’re the hardest tiles to use.',
+      de: 'Die 1en und 9en heißen Endsteine. Zusammen mit den Ehrensteinen kannst du sie am schlechtesten gebrauchen.',
     },
     points: [
-      { en: 'Terminals: {19m19p19s}', de: 'Terminals: {19m19p19s}' },
-      { en: 'Honors: {1234567z}', de: 'Honors: {1234567z}' },
-      { en: 'They block [[tanyao]].', de: 'Sie verhindern [[tanyao]].' },
-      { en: 'Triplets of them earn more [[fu]].', de: 'Triplets daraus bringen mehr [[fu]].' },
+      { en: 'Terminals: {19m19p19s}', de: 'Endsteine: {19m19p19s}' },
+      { en: 'Honors: {1234567z}', de: 'Ehrensteine: {1234567z}' },
+      {
+        en: 'You can’t have any of them for [[tanyao]].',
+        de: 'Für [[tanyao]] darfst du keinen davon haben.',
+      },
+      { en: 'Triplets of them give you more [[fu]].', de: 'Drillinge daraus bringen mehr [[fu]].' },
     ],
     related: ['simple-tiles', 'honor-tiles', 'chanta', 'kokushi'],
   },
@@ -88,14 +93,17 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['tanyaohai', 'middle tiles'],
     summary: {
-      en: 'The numbers 2 to 8. They fit into many sequences, so they are the most useful tiles.',
-      de: 'Die Zahlen 2 bis 8. Sie passen in viele Sequences und sind deshalb am nützlichsten.',
+      en: 'The numbers from 2 to 8. They fit into a lot of sequences, so they’re the most useful tiles.',
+      de: 'Die Zahlen von 2 bis 8. Sie passen in viele Sequenzen, deshalb kannst du sie am besten gebrauchen.',
     },
     points: [
-      { en: 'A hand of only these is [[tanyao]].', de: 'Eine Hand nur daraus ist [[tanyao]].' },
       {
-        en: '3 to 7 are the strongest. {5p} fits {345p}, {456p} and {567p}.',
-        de: '3 bis 7 sind am stärksten. {5p} passt in {345p}, {456p} und {567p}.',
+        en: 'If your hand has nothing else, it’s [[tanyao]].',
+        de: 'Besteht deine Hand nur daraus, ist es [[tanyao]].',
+      },
+      {
+        en: '3 to 7 are the best ones. {5p} fits {345p}, {456p} and {567p}.',
+        de: 'Am besten sind 3 bis 7. {5p} passt in {345p}, {456p} und {567p}.',
       },
     ],
     related: ['terminals-honors', 'tile-efficiency'],
@@ -106,15 +114,15 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['tsuupai', 'honours'],
     summary: {
-      en: 'Four winds and three dragons. They never form a sequence, only pairs, triplets and quads.',
-      de: 'Vier Winds und drei Dragons. Sie bilden nie eine Sequence, nur Paare, Triplets und Quads.',
+      en: 'There are four winds and three dragons. You can’t make sequences with them, only pairs, triplets and quads.',
+      de: 'Es gibt vier Winde und drei Drachen. Damit kannst du keine Sequenzen bilden, nur Paare, Drillinge und Vierlinge.',
     },
     points: [
-      { en: 'Winds: {1234z}', de: 'Winds: {1234z}' },
-      { en: 'Dragons: {567z}', de: 'Dragons: {567z}' },
+      { en: 'Winds: {1234z}', de: 'Winde: {1234z}' },
+      { en: 'Dragons: {567z}', de: 'Drachen: {567z}' },
       {
-        en: 'A lone honor is usually the first tile to discard.',
-        de: 'Ein einzelner Honor ist meist dein erster Discard.',
+        en: 'If you only have one of an honor, it’s usually the first tile you throw.',
+        de: 'Hast du von einem Ehrenstein nur einen, wirfst du ihn meistens als Erstes ab.',
       },
     ],
     related: ['wind-tiles', 'dragon-tiles', 'yakuhai'],
@@ -126,21 +134,21 @@ export const tileEntries: DictionaryEntry[] = [
     topics: ['prevailing-wind', 'seat-wind'],
     aliases: ['round wind', 'own wind', 'prevailing winds', 'seat winds', 'ton nan shaa pei'],
     summary: {
-      en: 'East, South, West, North: {1234z}. A triplet only counts as [[yakuhai]] if the wind is yours or the round’s.',
-      de: 'East, South, West, North: {1234z}. Ein Triplet zählt nur als [[yakuhai]], wenn der Wind deiner oder der der Runde ist.',
+      en: 'East, South, West and North: {1234z}. A triplet is only [[yakuhai]] if it’s your own wind or the wind of the round.',
+      de: 'Ost, Süd, West und Nord: {1234z}. Ein Drilling ist nur [[yakuhai]], wenn es dein eigener Wind oder der Wind der Runde ist.',
     },
     points: [
       {
-        en: 'Seat wind: the dealer is East, then South, West and North in turn order.',
-        de: 'Seat Wind: Der Dealer ist East, danach South, West und North in Zugreihenfolge.',
+        en: 'Seat wind: the dealer is East. South, West and North follow in turn order.',
+        de: 'Platzwind: Der Geber ist Ost. Danach kommen Süd, West und Nord in Zugreihenfolge.',
       },
       {
         en: 'Prevailing wind: East in the East round, South in the South round.',
-        de: 'Prevailing Wind: East in der East-Runde, South in der South-Runde.',
+        de: 'Rundenwind: Ost in der Ostrunde, Süd in der Südrunde.',
       },
       {
-        en: 'If both are the same wind, its triplet gives 2 han.',
-        de: 'Sind beide derselbe Wind, bringt das Triplet 2 Han.',
+        en: 'If both are the same wind, the triplet gives you 2 han.',
+        de: 'Ist beides derselbe Wind, bringt der Drilling 2 Han.',
       },
     ],
     related: ['yakuhai', 'round', 'dealer-non-dealer'],
@@ -152,12 +160,12 @@ export const tileEntries: DictionaryEntry[] = [
     aliases: ['haku', 'hatsu', 'chun', 'white dragon', 'green dragon', 'red dragon'],
     summary: {
       en: 'White, Green and Red: {567z}. A triplet of any dragon is always [[yakuhai]].',
-      de: 'White, Green und Red: {567z}. Ein Triplet aus Dragons ist immer [[yakuhai]].',
+      de: 'Weiß, Grün und Rot: {567z}. Ein Drilling aus Drachen ist immer [[yakuhai]].',
     },
     points: [
-      { en: 'White is called Haku.', de: 'White heißt Haku.' },
-      { en: 'Green is called Hatsu.', de: 'Green heißt Hatsu.' },
-      { en: 'Red is called Chun.', de: 'Red heißt Chun.' },
+      { en: 'White is called Haku.', de: 'Der weiße Drache heißt Haku.' },
+      { en: 'Green is called Hatsu.', de: 'Der grüne Drache heißt Hatsu.' },
+      { en: 'Red is called Chun.', de: 'Der rote Drache heißt Chun.' },
     ],
     related: ['yakuhai', 'shousangen', 'daisangen'],
   },
@@ -167,15 +175,15 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['sets', 'melds', 'block theory', 'five blocks', 'groups'],
     summary: {
-      en: 'A normal hand is five blocks: four groups of three and one pair.',
-      de: 'Eine normale Hand besteht aus fünf Blöcken: vier Dreiergruppen und ein Paar.',
+      en: 'A normal hand has five blocks: four groups of three and one pair.',
+      de: 'Eine normale Hand hat fünf Blöcke: vier Dreiergruppen und ein Paar.',
     },
     points: [
       { en: 'Finished: {234p}{777s}{55m}', de: 'Fertig: {234p}{777s}{55m}' },
       { en: 'Unfinished: {45m} or {88p}', de: 'Unfertig: {45m} oder {88p}' },
       {
-        en: 'With six blocks, discard the weakest one.',
-        de: 'Bei sechs Blöcken wirfst du den schwächsten ab.',
+        en: 'If you have six blocks, throw away the weakest one.',
+        de: 'Hast du sechs Blöcke, wirf den schwächsten weg.',
       },
     ],
     related: ['sequence', 'triplet', 'pair', 'taatsu'],
@@ -186,19 +194,19 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['run', 'straight', 'sequences'],
     summary: {
-      en: 'Three numbers in a row in one suit, such as {456s}.',
-      de: 'Drei Zahlen in Folge in einer Farbe, zum Beispiel {456s}.',
+      en: 'Three numbers in a row from one suit, like {456s}.',
+      de: 'Drei Zahlen hintereinander in einer Farbe, zum Beispiel {456s}.',
     },
     points: [
       {
-        en: 'No wrapping: {891m} is not a sequence.',
-        de: 'Kein Umlauf: {891m} ist keine Sequence.',
+        en: 'It can’t go past 9, so {891m} isn’t a sequence.',
+        de: 'Nach der 9 geht es nicht weiter, {891m} ist also keine Sequenz.',
       },
       {
-        en: 'No mixing: {2m3p4s} is not one either.',
-        de: 'Kein Mischen: {2m3p4s} ist auch keine.',
+        en: 'You can’t mix suits, so {2m3p4s} isn’t one either.',
+        de: 'Farben darfst du nicht mischen, {2m3p4s} ist also auch keine.',
       },
-      { en: 'Honors never form one.', de: 'Honors bilden nie eine.' },
+      { en: 'It doesn’t work with honors.', de: 'Mit Ehrensteinen geht es nicht.' },
     ],
     related: ['triplet', 'chi', 'pinfu'],
   },
@@ -208,15 +216,21 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['triplets', 'ankou', 'minkou', 'three of a kind'],
     summary: {
-      en: 'Three identical tiles, such as {777p}.',
+      en: 'Three of the same tile, like {777p}.',
       de: 'Drei gleiche Steine, zum Beispiel {777p}.',
     },
     points: [
-      { en: 'Drawn yourself, it stays concealed.', de: 'Selbst gezogen bleibt es verdeckt.' },
-      { en: 'Called with [[pon]], it is open.', de: 'Mit [[pon]] gecallt ist es offen.' },
       {
-        en: 'It earns more [[fu]] than a sequence.',
-        de: 'Es bringt mehr [[fu]] als eine Sequence.',
+        en: 'If you drew all three yourself, it’s concealed.',
+        de: 'Hast du alle drei selbst gezogen, ist er verdeckt.',
+      },
+      {
+        en: 'If you called [[pon]] for it, it’s open.',
+        de: 'Hast du dafür [[pon]] gerufen, ist er offen.',
+      },
+      {
+        en: 'It gives you more [[fu]] than a sequence.',
+        de: 'Er bringt dir mehr [[fu]] als eine Sequenz.',
       },
     ],
     related: ['sequence', 'quad', 'toitoi'],
@@ -227,17 +241,17 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['quads', 'four of a kind', 'ankan', 'minkan'],
     summary: {
-      en: 'Four identical tiles, declared with [[kan]]. It still counts as one group.',
-      de: 'Vier gleiche Steine, mit [[kan]] angesagt. Sie zählen weiter als eine Gruppe.',
+      en: 'Four of the same tile that you declared with [[kan]]. They still count as one group.',
+      de: 'Vier gleiche Steine, die du mit [[kan]] angesagt hast. Sie zählen trotzdem nur als eine Gruppe.',
     },
     points: [
       {
-        en: 'You draw a replacement tile, so the hand still has enough tiles.',
-        de: 'Du ziehst einen Ersatzstein, damit deine Hand vollständig bleibt.',
+        en: 'You draw a replacement tile so that your hand still has enough tiles.',
+        de: 'Du ziehst einen Ersatzstein, damit deine Hand genug Steine hat.',
       },
       {
-        en: 'Four in hand without Kan are just a triplet plus one.',
-        de: 'Vier auf der Hand ohne Kan sind nur ein Triplet plus ein Stein.',
+        en: 'If you have all four but don’t declare Kan, they’re just a triplet and one extra tile.',
+        de: 'Hast du alle vier, sagst aber kein Kan an, sind es nur ein Drilling und ein einzelner Stein.',
       },
     ],
     related: ['kan', 'kandora-uradora', 'dead-wall-rinshan'],
@@ -248,17 +262,17 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['pairs', 'head', 'atama', 'eyes'],
     summary: {
-      en: 'Two identical tiles, such as {99m}. A normal hand needs exactly one.',
-      de: 'Zwei gleiche Steine, zum Beispiel {99m}. Eine normale Hand braucht genau eins.',
+      en: 'Two of the same tile, like {99m}. A normal hand needs exactly one pair.',
+      de: 'Zwei gleiche Steine, zum Beispiel {99m}. Eine normale Hand braucht genau ein Paar.',
     },
     points: [
       {
-        en: 'A second pair can still grow into a triplet.',
-        de: 'Ein zweites Paar kann noch ein Triplet werden.',
+        en: 'A second pair can still become a triplet.',
+        de: 'Ein zweites Paar kann noch ein Drilling werden.',
       },
       {
-        en: 'Seven pairs are a hand too: [[chiitoitsu]].',
-        de: 'Sieben Paare sind auch eine Hand: [[chiitoitsu]].',
+        en: 'You can also win with seven pairs, which is called [[chiitoitsu]].',
+        de: 'Du kannst auch mit sieben Paaren gewinnen, das heißt [[chiitoitsu]].',
       },
     ],
     related: ['blocks', 'chiitoitsu'],
@@ -269,8 +283,8 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['ryanmen', 'kanchan', 'penchan', 'two-sided', 'protorun', 'incomplete sequence'],
     summary: {
-      en: 'Two tiles that need one more to become a sequence.',
-      de: 'Zwei Steine, denen einer zur Sequence fehlt.',
+      en: 'Two tiles that only need one more to be a sequence.',
+      de: 'Zwei Steine, denen nur noch einer zur Sequenz fehlt.',
     },
     points: [
       {
@@ -288,13 +302,16 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['red five', 'red fives', 'aka', 'aka dora'],
     summary: {
-      en: 'One 5 in each suit is red: {0m0p0s}. Each adds 1 han, but none is a yaku.',
+      en: 'One 5 in each suit is red: {0m0p0s}. Each one is worth 1 han, but it isn’t a yaku.',
       de: 'Eine 5 pro Farbe ist rot: {0m0p0s}. Jede bringt 1 Han, ist aber kein Yaku.',
     },
     points: [
-      { en: 'It plays like any other 5.', de: 'Sie spielt sich wie jede andere 5.' },
-      { en: 'If 5 is also dora, it counts twice.', de: 'Ist die 5 auch Dora, zählt sie doppelt.' },
-      { en: 'With 3 players only {0p0s} are used.', de: 'Zu dritt gibt es nur {0p0s}.' },
+      { en: 'Apart from that it’s a normal 5.', de: 'Sonst ist sie eine ganz normale 5.' },
+      {
+        en: 'If 5 is dora as well, it counts twice.',
+        de: 'Ist die 5 auch Dora, zählt sie doppelt.',
+      },
+      { en: 'With 3 players there’s only {0p0s}.', de: 'Zu dritt gibt es nur {0p0s}.' },
     ],
     related: ['dora', 'kandora-uradora'],
   },
@@ -305,17 +322,17 @@ export const tileEntries: DictionaryEntry[] = [
     topics: ['kandora', 'uradora'],
     aliases: ['kan dora', 'ura dora', 'kan ura'],
     summary: {
-      en: 'Extra dora: one more indicator per Kan, and hidden ones for players who win after [[riichi]].',
-      de: 'Zusätzliche Dora: ein weiterer Indicator pro Kan, und verdeckte für alle, die nach [[riichi]] gewinnen.',
+      en: 'There are two more kinds of dora. Every Kan opens another indicator, and if you win with [[riichi]] you get the hidden ones too.',
+      de: 'Es gibt noch zwei Arten von Dora. Jedes Kan öffnet einen weiteren Anzeiger, und wer mit [[riichi]] gewinnt, bekommt auch die verdeckten.',
     },
     points: [
       {
-        en: 'Kandora counts for everyone, not only for the player with the Kan.',
+        en: 'Kandora counts for everyone, not just for the player with the Kan.',
         de: 'Kandora zählt für alle, nicht nur für die Person mit dem Kan.',
       },
       {
-        en: 'Uradora lies under each indicator and is checked after the win.',
-        de: 'Uradora liegt unter jedem Indicator und wird nach dem Sieg aufgedeckt.',
+        en: 'For Uradora there’s a second indicator under the first one. You only look at it after the win.',
+        de: 'Für Uradora liegt unter dem ersten Anzeiger noch ein zweiter. Er wird erst nach dem Sieg aufgedeckt.',
       },
     ],
     related: ['dora', 'kan', 'riichi'],
@@ -327,25 +344,25 @@ export const tileEntries: DictionaryEntry[] = [
     topics: ['dead-wall', 'rinshan-tiles'],
     aliases: ['rinshan', 'rinshanpai', 'replacement tile'],
     summary: {
-      en: '14 tiles at the end of the wall that nobody draws normally. They hold the dora indicators and the replacement tiles.',
-      de: '14 Steine am Ende der Wall, die niemand normal zieht. Dort liegen die Dora Indicators und die Ersatzsteine.',
+      en: 'The last 14 tiles of the wall, which nobody draws in normal play. The dora indicators and the replacement tiles are in there.',
+      de: 'Die letzten 14 Steine der Mauer, die normalerweise niemand zieht. Dort liegen die Dora-Anzeiger und die Ersatzsteine.',
     },
     points: [
       {
-        en: 'Five tiles of the upper row are dora indicators. One is open from the start, each [[kan]] opens another.',
-        de: 'Fünf Steine der oberen Reihe sind Dora Indicators. Einer ist von Anfang an offen, jedes [[kan]] öffnet einen weiteren.',
+        en: 'Five tiles in the upper row are dora indicators. One is open from the start, and each [[kan]] opens another.',
+        de: 'Fünf Steine in der oberen Reihe sind Dora-Anzeiger. Einer ist von Anfang an offen, und jedes [[kan]] öffnet einen weiteren.',
       },
       {
-        en: 'The five below are for [[uradora]]. Only a win after [[riichi]] turns them over.',
-        de: 'Die fünf darunter sind für [[uradora]]. Nur ein Sieg nach [[riichi]] deckt sie auf.',
+        en: 'The five below are for [[uradora]]. They’re only turned over if someone wins after [[riichi]].',
+        de: 'Die fünf darunter sind für [[uradora]]. Sie werden nur aufgedeckt, wenn jemand nach [[riichi]] gewinnt.',
       },
       {
-        en: 'The other four are replacement tiles, drawn after a Kan or Kita. Winning on one is [[rinshan]].',
-        de: 'Die anderen vier sind Ersatzsteine, die du nach Kan oder Kita ziehst. Ein Sieg damit ist [[rinshan]].',
+        en: 'The other four are replacement tiles for a Kan or Kita. If you win on one, it’s [[rinshan]].',
+        de: 'Die anderen vier sind Ersatzsteine für Kan oder Kita. Gewinnst du mit so einem, ist das [[rinshan]].',
       },
       {
-        en: 'Each one drawn makes the normal wall one tile shorter.',
-        de: 'Jeder gezogene macht die normale Wall um einen Stein kürzer.',
+        en: 'Every time one is drawn, the normal wall gets one tile shorter.',
+        de: 'Jedes Mal, wenn einer gezogen wird, hat die normale Mauer einen Stein weniger.',
       },
     ],
     related: ['kan', 'kandora-uradora'],

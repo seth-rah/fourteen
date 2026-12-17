@@ -46,6 +46,7 @@ import {
   reasonToKeep,
   type ActionOf,
 } from './bots';
+import { hasOpenHand, hasYakuWhenComplete } from './readiness';
 
 export interface Advice {
   action: Action;
@@ -80,9 +81,11 @@ function safetyOf(tile: Tile, view: PlayerView): Safety {
   return SAFETY_ORDER[Math.min(...levels)]!;
 }
 
-/** Only an open hand can be complete on its own turn and still not win. */
+/** A complete hand that may not win. Right after a call it may not win either, but can have a yaku. */
 const lacksYaku = (view: PlayerView): boolean =>
-  shantenOf(view.hand) < 0 && actionsOf(view, 'tsumo').length === 0;
+  shantenOf(view.hand) < 0 &&
+  actionsOf(view, 'tsumo').length === 0 &&
+  (view.drawnId !== null || !hasYakuWhenComplete(view));
 
 const copies = (view: PlayerView, tile: Tile): number =>
   view.hand.filter(({ type }) => type === tile.type).length;
@@ -188,10 +191,11 @@ function discardReason(view: PlayerView, action: ActionOf<'discard'>): Text {
 
 function passReason(view: PlayerView): Text {
   const outcomes = actionsOf(view, 'chi', 'pon').map((action) => evaluateCall(view, action));
-  if (outcomes.length === 0) return coachTexts.skipKan;
   const helpful = outcomes.filter(({ before, after }) => after < before);
   if (helpful.length === 0) return coachTexts.skipNoHelp;
-  return helpful.some(({ plan }) => plan) ? coachTexts.skipStayClosed : coachTexts.skipNoYaku;
+  if (!helpful.some(({ plan }) => plan)) return coachTexts.skipNoYaku;
+  if (bestCall(view)) return coachTexts.skipDanger;
+  return hasOpenHand(view) ? coachTexts.skipFewLeft : coachTexts.skipStayClosed;
 }
 
 function callReason(view: PlayerView): Text {

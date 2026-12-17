@@ -107,7 +107,7 @@ export const yakuEntries: YakuEntry[] = [
     tab: '1',
     summary: {
       en: 'A triplet of dragons, of your own wind or of the prevailing wind.',
-      de: 'Ein Triplet aus Dragons, deinem Seat Wind oder dem Prevailing Wind.',
+      de: 'Ein Drilling aus Drachen, deinem Platzwind oder dem Rundenwind.',
     },
     closedHan: 1,
     openHan: 1,
@@ -247,20 +247,20 @@ export const yakuEntries: YakuEntry[] = [
   yakuman('daisuushii', example('99p11122233344z', '4z'), { tab: 'double-yakuman' }),
 
   draw('exhaustive-draw', {
-    en: 'The wall runs out. Players in Tenpai split 3,000 points paid by the others.',
-    de: 'Die Wall ist leer. Wer Tenpai ist, teilt sich 3.000 Punkte von den anderen.',
+    en: 'The wall is empty. The players in Tenpai share 3,000 points (2,000 with three players), and the others pay them.',
+    de: 'Die Mauer ist leer. Wer in Tenpai ist, bekommt einen Teil von 3.000 Punkten (zu dritt 2.000), und die anderen zahlen sie.',
   }),
   draw('nagashi-mangan', {
     en: 'You only discarded terminals and honors, and nobody called any of them.',
-    de: 'Du hast nur Terminals und Honors abgelegt, und niemand hat einen davon gecallt.',
+    de: 'Du hast nur Endsteine und Ehrensteine abgeworfen, und niemand hat einen davon gerufen.',
   }),
   draw('kyuushu-kyuuhai', {
-    en: 'Nine different terminals and honors on your first turn. You may stop the hand.',
-    de: 'Neun verschiedene Terminals und Honors im ersten Zug. Du darfst die Hand abbrechen.',
+    en: 'You have nine different terminals and honors on your first turn. You can stop the hand.',
+    de: 'Du hast im ersten Zug neun verschiedene Endsteine und Ehrensteine. Du darfst die Hand abbrechen.',
   }),
   draw('four-winds', {
-    en: 'All four players open with the same wind tile.',
-    de: 'Alle vier beginnen mit demselben Wind.',
+    en: 'All four players throw the same wind first.',
+    de: 'Alle vier werfen zuerst denselben Wind ab.',
   }),
   draw('four-riichi', {
     en: 'All four players declare Riichi.',

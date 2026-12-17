@@ -67,7 +67,7 @@ it.each(['not a code', btoa('{}'), btoa('{"version":99}'), btoa('[1]')])(
   async (code) => {
     await openSettings(PROGRESS);
     await enterCode(code);
-    expect(screen.getByText('This code does not work. Nothing was changed.')).toBeVisible();
+    expect(screen.getByText('This code doesn’t work. Nothing was changed.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Replace' })).not.toBeInTheDocument();
     expect(savedNow().progress).toEqual(PROGRESS.progress);
   },
@@ -92,7 +92,7 @@ it('ignores unknown values in a save instead of breaking', async () => {
 
 it('switches the ready notice off and remembers it', async () => {
   await openSettings();
-  const notice = screen.getByRole('checkbox', { name: 'Show when I can be ready' });
+  const notice = screen.getByRole('checkbox', { name: 'Show when I can be in Tenpai' });
   expect(notice).toBeChecked();
   await userEvent.click(notice);
   await vi.waitFor(() => expect(savedNow().settings.readyNotice).toBe(false));

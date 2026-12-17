@@ -35,6 +35,10 @@
     if (position === cards.length) recordDrillScore(drill.id, score);
   }
 
+  const takeFocus = (element: HTMLElement) => {
+    if (round > 0 || position > 0) element.focus();
+  };
+
   function restart() {
     cards = dealCards();
     position = 0;
@@ -58,9 +62,11 @@
   </section>
 {:else if card}
   {#if isRepeat}<p class="repeat">{t(ui.onceMore)}</p>{/if}
-  {#key `${round}-${position}`}<DrillCard {card} onnext={next} />{/key}
+  {#key `${round}-${position}`}
+    <div tabindex="-1" {@attach takeFocus}><DrillCard {card} onnext={next} /></div>
+  {/key}
 {:else}
-  <section>
+  <section tabindex="-1" {@attach takeFocus}>
     <p role="status">
       <strong>{t(ui.drillResult, { score, total: drill.cards })}</strong>
     </p>

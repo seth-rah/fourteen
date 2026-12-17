@@ -4,6 +4,7 @@
   import type { Text } from '../../content/types';
   import { ui } from '../../content/ui';
   import Tabs from '../../ui/Tabs.svelte';
+  import { isTermOpen } from '../../ui/termCard';
   import DictionaryPage from '../dictionary/DictionaryPage.svelte';
   import ScoringPage from '../scoring/ScoringPage.svelte';
   import YakuPage from '../yaku/YakuPage.svelte';
@@ -28,7 +29,7 @@
   const takeFocus = (element: HTMLElement) => element.focus();
 
   function closeOnEscape(event: KeyboardEvent) {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || isTermOpen()) return;
     event.stopPropagation();
     onclose();
   }

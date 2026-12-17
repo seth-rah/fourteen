@@ -2,7 +2,7 @@
   import { t } from '../app/language.svelte';
   import { linkTo } from '../app/router.svelte';
   import { entryFor } from '../content/dictionary';
-  import { shortTermName, terms, type TermId } from '../content/terms';
+  import { leadingName, terms, type TermId } from '../content/terms';
   import { ui } from '../content/ui';
   import RichText from './RichText.svelte';
   import TermName from './TermName.svelte';
@@ -18,13 +18,13 @@
 </script>
 
 <button type="button" class="term" popovertarget={popoverId}>
-  {label ?? shortTermName(term)}
+  {label ?? t(leadingName(term))}
 </button><span
   id={popoverId}
   popover="auto"
   class="card"
   role="dialog"
-  aria-label={shortTermName(term)}
+  aria-label={t(leadingName(term))}
   onbeforetoggle={({ newState }) => (isOpen = newState === 'open')}
 >
   <span class="name"><TermName {term} /></span>

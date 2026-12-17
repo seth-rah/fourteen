@@ -11,10 +11,21 @@ const turnsToWin = (setup: SoloSetup): number => {
   return state.draws;
 };
 
-it.each([5, 8, 11, 14] as const)('a %i-tile hand is always won with sensible discards', (size) => {
+it.each([
+  { size: 5, draws: 'pin' },
+  { size: 8, draws: 'pin' },
+  { size: 11, draws: 'pin-and-sou' },
+  { size: 14, draws: 'numbers' },
+] as const)('a hand of $size tiles is always won with sensible discards', (setup) => {
   for (let seed = 0; seed < 200; seed++) {
-    expect(turnsToWin({ size, seed, draws: 'pin' })).toBeLessThanOrEqual(18);
+    expect(turnsToWin({ ...setup, seed })).toBeLessThanOrEqual(18);
   }
+});
+
+it('goes on however long the player takes', () => {
+  let state = startSolo({ size: 5, draws: 'pin', seed: 1 });
+  for (let turn = 0; turn < 100; turn++) state = discardSolo(state, state.drawnId);
+  expect(state.hand).toHaveLength(5);
 });
 
 it('warns before a discard that breaks a finished block', () => {

@@ -14,6 +14,9 @@ export const t = (text: Text, values: Record<string, string | number> = {}): str
 
 export const formatNumber = (value: number): string => value.toLocaleString(settings.language);
 
+export const formatChange = (value: number): string =>
+  `${value > 0 ? '+' : ''}${formatNumber(value)}`;
+
 /** Adopts `?lang=de` from a shared link, then removes it so a later manual switch survives reloads. */
 export function adoptLanguageFromLink(): void {
   const url = new URL(location.href);

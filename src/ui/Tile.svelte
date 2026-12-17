@@ -49,7 +49,9 @@
       {#if !faceDown}
         <img src={faceUrl} alt="" draggable="false" />
         {#if marks}
-          <span class="mark" class:red={isRedFive(tile)} aria-hidden="true">{tileMark(tile)}</span>
+          <span class="mark" class:red={isRedFive(tile)} aria-hidden="true">
+            {t(tileMark(tile))}
+          </span>
         {/if}
         {#if isDora}<span class="sparkle" aria-hidden="true">✦</span>{/if}
       {/if}

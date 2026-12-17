@@ -1,16 +1,9 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
   import { settings } from '../../app/store.svelte';
+  import { tileKindNames } from '../../content/tileNames';
   import { ui } from '../../content/ui';
   import { TILE_KINDS, type TileKind } from '../../engine/tiles';
-
-  const NAMES: Record<TileKind, string> = {
-    man: 'Man',
-    pin: 'Pin',
-    sou: 'Sou',
-    winds: 'Winds',
-    dragons: 'Dragons',
-  };
 
   const isOnlyOne = (kind: TileKind) =>
     settings.readingKinds.length === 1 && settings.readingKinds.includes(kind);
@@ -26,7 +19,7 @@
         disabled={isOnlyOne(kind)}
         bind:group={settings.readingKinds}
       />
-      {NAMES[kind]}
+      {t(tileKindNames[kind])}
     </label>
   {/each}
 </fieldset>

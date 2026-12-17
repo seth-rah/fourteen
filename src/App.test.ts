@@ -44,7 +44,7 @@ describe('the purpose of the app', () => {
     await openApp('/#/');
     const notice = screen.getByRole('region', { name: /tool for learning/ });
     expect(notice).toHaveTextContent(/not for professional play/);
-    expect(notice).toHaveTextContent(/Don't expect this help in other apps/);
+    expect(notice).toHaveTextContent(/won’t get this help in other apps/);
 
     document.body.innerHTML = '';
     await openApp('/#/yaku');
@@ -67,6 +67,33 @@ describe('saved data', () => {
     await openApp();
     expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible();
     expect(localStorage.getItem('fourteen.broken')).toBe('{broken');
+  });
+});
+
+it('opens from a damaged link', async () => {
+  await openApp('/#/dictionary/100%');
+  expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible();
+});
+
+describe('the app in two tabs', () => {
+  const saved = () => JSON.parse(localStorage.getItem('fourteen')!);
+
+  function finishLessonInOtherTab() {
+    const state = saved();
+    state.progress.lessons.push('standard/meet-pin');
+    localStorage.setItem('fourteen', JSON.stringify(state));
+  }
+
+  it.each([
+    ['while both are open', () => new StorageEvent('storage', { key: 'fourteen' })],
+    ['when the browser goes back', () => new PageTransitionEvent('pageshow', { persisted: true })],
+  ])('keeps the progress made in the other one %s', async (_, announce) => {
+    await openApp();
+    await userEvent.click(screen.getByRole('radio', { name: 'DE' }));
+    finishLessonInOtherTab();
+    dispatchEvent(announce());
+    await userEvent.click(screen.getByRole('radio', { name: 'EN' }));
+    expect(saved().progress.lessons).toEqual(['standard/meet-pin']);
   });
 });
 
@@ -116,7 +143,7 @@ describe('permission to keep the progress', () => {
 
     document.body.innerHTML = '';
     await finishDrill();
-    expect(screen.getByText(/right at the first try/)).toBeVisible();
+    expect(screen.getByText(/right on the first try/)).toBeVisible();
     expect(notice()).not.toBeInTheDocument();
     expect(persist).not.toHaveBeenCalled();
   });
@@ -130,9 +157,52 @@ describe('permission to keep the progress', () => {
 
   it('can still be given in the settings', async () => {
     await openApp('/#/settings');
-    expect(await screen.findByText(/may delete this progress/)).toBeVisible();
+    expect(await screen.findByText(/may delete your progress/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
-    expect(await screen.findByText(/agreed to keep this progress/)).toBeVisible();
+    expect(await screen.findByText(/agreed to keep your progress/)).toBeVisible();
+  });
+});
+
+describe('the dictionary', () => {
+  const heading = () => screen.getByRole('heading', { level: 1 });
+
+  it.each([
+    ['/#/dictionary/sequence', 'Sequence (Shuntsu 順子)'],
+    ['/?lang=de#/dictionary/sequence', 'Sequenz (Shuntsu 順子)'],
+    ['/#/dictionary/furiten', 'Furiten 振聴 (Blocked From Ron)'],
+    ['/?lang=de#/dictionary/furiten', 'Furiten 振聴 (Für Ron gesperrt)'],
+    ['/#/dictionary/menzen-tsumo', 'Menzen Tsumo 門前清自摸和 (Closed Hand Tsumo)'],
+  ])('names things in plain words and mechanics in Japanese first: %s', async (url, name) => {
+    await openApp(url);
+    expect(heading()).toHaveTextContent(name);
+  });
+
+  it.each([
+    ['/#/dictionary/chi', 'Calling Tiles', 'Pon'],
+    ['/?lang=de#/dictionary/chi', 'Steine rufen', 'Pon'],
+  ])('calls related entries by the name that comes first: %s', async (url, thing, mechanic) => {
+    await openApp(url);
+    expect(screen.getByRole('link', { name: thing })).toBeVisible();
+    expect(screen.getByRole('link', { name: mechanic })).toBeVisible();
+  });
+
+  it.each([
+    ['calling', /Without a yaku you can’t win/],
+    ['pon', /can’t win without a yaku/],
+    ['chi', /can’t win without a yaku/],
+    ['kan', /helps everyone/],
+  ])('warns about the dangers of %s', async (entry, danger) => {
+    await openApp(`/#/dictionary/${entry}`);
+    expect(screen.getByRole('region', { name: /Watch out/ })).toHaveTextContent(danger);
+  });
+
+  it('treats reading without marks as an advanced skill that has its own drill', async () => {
+    await openApp('/#/dictionary/reading-tiles');
+    expect(screen.getByText('Advanced')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Practise reading' })).toHaveAttribute(
+      'href',
+      '#/drills/reading',
+    );
   });
 });
 
