@@ -1,4 +1,9 @@
 import { expect, it } from 'vitest';
+import { coachTexts } from '../content/coach';
+import { fill } from '../content/fill';
+import { positionNames } from '../content/positions';
+import { ui } from '../content/ui';
+import { oneOf, wording } from '../content/wording.testkit';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
 import { rulesFor } from '../engine/rules';
 import type { Action } from '../engine/state';
@@ -10,6 +15,9 @@ import { playBotMatch } from './botMatches.testkit';
 import { advise, compareDiscard } from './coach';
 
 const LEARNER = 0;
+
+const nudges = coachTexts.nudge;
+const asksAboutLooseTiles = oneOf(nudges.loose, nudges.looseOne);
 
 const discardDrawn = ({ legal, drawnId }: PlayerView): Action =>
   legal.find((action) => action.type === 'discard' && action.tileId === drawnId) ?? {
@@ -38,8 +46,8 @@ const idOf = (view: PlayerView, code: string) =>
 
 it('asks about the tiles that belong to no block, without naming the move', () => {
   const { nudge, blocks } = advise(firstTurn('234p345p678s99m1z4s', '3z'));
-  expect(nudge!.en).toMatch(/belong to any block/);
-  expect(nudge!.en).not.toMatch(/Discard/);
+  expect(nudge!.en).toMatch(asksAboutLooseTiles);
+  expect(nudge!.en).not.toMatch(wording(ui.discardTile));
   expect(blocks!.missing).toBe(2);
 });
 
@@ -49,8 +57,9 @@ it('names who is dangerous and drops the blocks while folding', () => {
     ({ players, turn }) => turn === LEARNER && players[1]!.riichi,
   );
   const { nudge, blocks, helpful } = advise(view);
-  expect(nudge!.en).toMatch(/^Right may be about to win/);
-  expect(nudge!.de).toMatch(/^Rechts könnte/);
+  const asked = fill(nudges.fold, { who: positionNames.right });
+  expect(nudge!.en).toBe(asked.en);
+  expect(nudge!.de).toBe(asked.de);
   expect(blocks).toBeNull();
   expect(helpful).toEqual([]);
 });
@@ -59,18 +68,18 @@ it('asks about the block and the yaku when a discard can be taken', () => {
   const view = playUntil({ hands: ['55p234s678s99m123z'], draws: '1z5p' }, ({ offered }) =>
     Boolean(offered),
   );
-  expect(advise(view).nudge!.en).toMatch(/Would \{5p\} finish a block\?.*yaku\?/);
+  expect(advise(view).nudge!.en).toBe(fill(nudges.offer, { tile: '{5p}' }).en);
 });
 
 it('talks about pairs when the hand is closer to Seven Pairs', () => {
   const { nudge, blocks } = advise(firstTurn('11m44m99p22s66s3z5z7z', '9m'));
-  expect(nudge!.en).toMatch(/chiitoitsu/);
+  expect(nudge!.en).toBe(nudges.pairs.en);
   expect(blocks).toBeNull();
 });
 
 it('talks about blocks when no other kind of hand is near', () => {
   const { nudge, blocks } = advise(firstTurn('147m258p369s1234z', '5z'));
-  expect(nudge!.en).toMatch(/belong to any block/);
+  expect(nudge!.en).toMatch(asksAboutLooseTiles);
   expect(blocks).not.toBeNull();
 });
 
@@ -78,7 +87,9 @@ it('says what another discard would cost', () => {
   const view = firstTurn('234p345p678s56s99m', '1z');
   const advice = advise(view);
   expect(advice.action).toMatchObject({ riichi: true, tileId: idOf(view, '1z') });
-  expect(compareDiscard(view, advice, idOf(view, '9m'))!.en).toMatch(/one step further/);
+  expect(compareDiscard(view, advice, idOf(view, '9m'))!.en).toMatch(
+    wording(coachTexts.compare.slower),
+  );
   expect(compareDiscard(view, advice, idOf(view, '1z'))).toBeNull();
 });
 
@@ -116,15 +127,15 @@ it('explains that a complete open hand without a yaku may not win', () => {
   const view = afterCalls({ hands: ['23p789p456s999m11z'], draws: '2z3z5z1p' }, 1);
   const { nudge, reason } = advise(view);
   expect(view.legal.some(({ type }) => type === 'tsumo')).toBe(false);
-  expect(nudge!.en).toMatch(/complete.*without a yaku/);
-  expect(reason.en).toMatch(/no yaku, so you can’t win/);
+  expect(nudge!.en).toBe(nudges.noYaku.en);
+  expect(reason.en).toBe(coachTexts.noYaku.en);
 });
 
 it('sees the yaku of a hand that a call has just completed', () => {
   const view = afterCalls({ hands: ['23p789p456s555z11z'], draws: '2z3z4z1p' }, 1);
   const { nudge, reason } = advise(view);
-  expect(nudge?.en).not.toMatch(/without a yaku/);
-  expect(reason.en).toMatch(/only need one more tile/);
+  expect(nudge?.en).not.toBe(nudges.noYaku.en);
+  expect(reason.en).toMatch(wording(coachTexts.tenpai));
 });
 
 it('only calls another discard just as good when it keeps the same value', () => {
@@ -134,7 +145,9 @@ it('only calls another discard just as good when it keeps the same value', () =>
     ({ id }) => 'tileId' in advice.action && id === advice.action.tileId,
   );
   const [other] = [idOf(view, '1z'), idOf(view, '5z')].filter((id) => id !== advised!.id);
-  expect(compareDiscard(view, advice, other!)!.en).toBe('{1z} is a dora.');
+  expect(compareDiscard(view, advice, other!)!.en).toBe(
+    `${fill(coachTexts.keep.dora, { tile: '{1z}' }).en}.`,
+  );
 });
 
 /** Every decision in several matches between strong bots, as the player who takes it sees it. */
@@ -162,9 +175,11 @@ it('speaks of keeping the hand closed only while it is closed', () => {
     .filter(({ advice }) => advice.action.type === 'pass');
   const reasonsWhen = (wanted: boolean) =>
     declined.filter(({ isOpen }) => isOpen === wanted).map(({ advice }) => advice.reason.en);
-  expect(reasonsWhen(false).filter((reason) => /hand closed/.test(reason))).not.toHaveLength(0);
+  expect(
+    reasonsWhen(false).filter((reason) => reason === coachTexts.skipStayClosed.en),
+  ).not.toHaveLength(0);
   expect(reasonsWhen(true)).not.toHaveLength(0);
-  expect(reasonsWhen(true).filter((reason) => /hand closed/.test(reason))).toEqual([]);
+  expect(reasonsWhen(true).filter((reason) => reason === coachTexts.skipStayClosed.en)).toEqual([]);
 });
 
 it('asks only questions whose answer is the advised move, and gives true reasons', () => {
@@ -173,16 +188,16 @@ it('asks only questions whose answer is the advised move, and gives true reasons
     const { action, nudge, blocks, reason } = advise(view);
     if (action.type !== 'discard' || !nudge) continue;
     const discard = codeOf(view.hand.find(({ id }) => id === action.tileId)!);
-    if (/belong to any block/.test(nudge.en)) {
+    if (asksAboutLooseTiles.test(nudge.en)) {
       seen.loose++;
       expect(blocks!.loose.map(typeOf)).toContain(typeOf(discard));
     }
-    if (/only need/.test(nudge.en)) {
+    if (wording(nudges.extra).test(nudge.en)) {
       seen.extra++;
       const unfinished = blocks!.blocks.filter(({ length }) => length < 3).flat();
       expect(unfinished.map(typeOf)).toContain(typeOf(discard));
     }
-    if (/leaves fewer/.test(reason.en)) {
+    if (wording(coachTexts.speed.most).test(reason.en)) {
       seen.fastest++;
       const [first, second] = discardOptions(view);
       expect(typeOf(codeOf(first!.tile))).toBe(typeOf(discard));
@@ -197,27 +212,29 @@ it('asks only questions whose answer is the advised move, and gives true reasons
 it('explains a weak block by what could still finish it', () => {
   const view = firstTurn('12p67p79p567s79s44z', '5s');
   const { action, nudge, reason } = advise(view);
-  expect(nudge!.en).toBe('You have 6 blocks but only need 5. Which one is the weakest?');
+  expect(nudge!.en).toBe(fill(nudges.extra, { n: 6, wanted: 5 }).en);
   const discard = codeOf(view.hand.find(({ id }) => 'tileId' in action && id === action.tileId)!);
   expect(reason.en).toContain(discard.charAt(0));
-  expect(reason.en).toMatch(/so \{\d+[ps]\} can go|is the weakest, because only/);
+  expect(reason.en).toMatch(oneOf(coachTexts.why.spareBlock, coachTexts.why.weakestBlock));
 });
 
 it('asks what four equal tiles are good for when a Kan is advised', () => {
   const { action, nudge, blocks } = advise(firstTurn('234p345p678s1111z', '9m'));
   expect(action.type).toBe('kan');
-  expect(nudge!.en).toBe('You hold all four {1z}. What can you do with them?');
+  expect(nudge!.en).toBe(fill(nudges.fourAlike, { tile: '{1z}' }).en);
   expect(blocks!.blocks).toContainEqual(['1z', '1z', '1z', '1z']);
 });
 
 it('says why a possible Kan is not advised', () => {
   const needed = advise(firstTurn('333345p678s789m1z', '2z'));
   expect(needed.action.type).toBe('discard');
-  expect(needed.aside!.en).toMatch(/Kan with \{3p\}, but you need/);
+  expect(needed.aside!.en).toBe(fill(coachTexts.kanNeeded, { tile: '{3p}' }).en);
 
   const risky = playUntil(
     { hands: ['234p345p678s1111z', '234p345p678s56s99m'], draws: '9m5z9m9p1p2m' },
     ({ players, turn }) => turn === LEARNER && players[1]!.riichi,
   );
-  expect(advise(risky).aside!.en).toMatch(/new dora might help Right too/);
+  expect(advise(risky).aside!.en).toBe(
+    fill(coachTexts.kanRisky, { tile: '{1z}', who: positionNames.right }).en,
+  );
 });

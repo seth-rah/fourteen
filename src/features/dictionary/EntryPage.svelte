@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
+  import { wideScreen } from '../../app/wideScreen';
   import { entryFor, type DictionaryEntry } from '../../content/dictionary';
   import { leadingName, terms } from '../../content/terms';
   import { ui } from '../../content/ui';
@@ -24,7 +25,9 @@
   const yaku = $derived(yakuEntry(entry.id));
 </script>
 
-<p class="back"><a href={linkTo('dictionary')}>← {t(ui.allTerms)}</a></p>
+{#if !wideScreen.current}
+  <p class="back"><a href={linkTo('dictionary')}>← {t(ui.allTerms)}</a></p>
+{/if}
 
 <article>
   <h1><TermName term={terms[entry.id]} /></h1>

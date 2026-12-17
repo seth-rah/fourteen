@@ -35,8 +35,8 @@
       label={t(ui.players)}
       bind:value={players}
       options={[
-        { value: '4', label: '4' },
-        { value: '3', label: '3 (Sanma)' },
+        { value: '4', label: t(ui.fourPlayers) },
+        { value: '3', label: t(ui.threePlayers) },
       ]}
     />
     <Choice
@@ -44,7 +44,7 @@
       bind:value={length}
       options={[
         { value: 'east', label: t(ui.eastOnly) },
-        { value: 'south', label: 'Hanchan' },
+        { value: 'south', label: t(ui.hanchan) },
       ]}
     />
     <Choice

@@ -162,7 +162,7 @@ These are the app's rules. The app must not claim they match Riichi City or Mahj
 - Text limits: a lesson screen has at most 2 short sentences. A dictionary summary has at most 2
   sentences, plus up to 4 bullets and 3 risks. Write everything in our own words.
 - Tests cover requirements through public entry points (`applyAction`, `scoreWin`, rendered roles
-  and text), never internal helpers or CSS classes.
+  and text), never internal helpers or CSS classes. They take wording from the content files, so texts can change freely.
 - Colour never carries meaning alone: levels also show their name, red fives also show a dot.
 
 ---
@@ -335,6 +335,9 @@ Levels: 🟢 essential (needed to play your own hand while ignoring the others, 
    starts with the query, title or topic contains it, alias matches, then text matches. Ignores case,
    accents, hyphens and long-vowel spelling (`ryuukyoku` = `ryukyoku`). Yaku are included as titles.
 5. `src/features/dictionary/`: tabs All, FAQ, Tiles, Match, Scoring, Other; level filter; search on top.
+   From a width of 60rem, search, filters and list stay on the left and the open entry is on the right, marked in the list.
+   Without a choice the first entry is open. A filter keeps the open entry if the new list has it, otherwise the first one
+   of the new list opens. A search never switches the entry. Narrower screens show the list or the entry.
 6. `src/content/yaku.ts` + `src/features/yaku/`. Each card shows the Japanese and English name, the example hand and the Phase 3
    breakdown, closed and open han, and "closed only" where it applies. Tabs:
    - **1 Han (no yaku):** Dora, Red Five, Kan Dora, Ura Dora, Kita

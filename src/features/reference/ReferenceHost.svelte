@@ -64,7 +64,7 @@
 <div class="host" {@attach catchLinks}>
   <div class="host" inert={isOpen}>{@render children()}</div>
   {#if isOpen && backLabel}
-    <ReferenceWindow {place} {backLabel} onclose={() => history.back()} />
+    <ReferenceWindow {place} {backLabel} onopen={lookUp} onclose={() => history.back()} />
   {/if}
 </div>
 

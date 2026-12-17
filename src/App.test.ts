@@ -1,6 +1,13 @@
 import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { entryFor } from './content/dictionary';
+import { learningNotice } from './content/learningNotice';
+import { readWithoutMarks } from './content/shortcuts';
+import { terms } from './content/terms';
+import { tileMark } from './content/tileNames';
+import { levelNames, ui } from './content/ui';
+import { startingWith, wording } from './content/wording.testkit';
 
 async function openApp(url = '/') {
   history.replaceState(null, '', url);
@@ -12,6 +19,8 @@ async function openApp(url = '/') {
   render(App);
 }
 
+const whiteMark = tileMark('5z').en;
+
 beforeEach(() => {
   localStorage.clear();
   document.body.innerHTML = '';
@@ -20,44 +29,43 @@ beforeEach(() => {
 describe('language', () => {
   it('starts in English', async () => {
     await openApp();
-    expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible();
+    expect(screen.getByRole('link', { name: ui.settings.en })).toBeVisible();
   });
 
   it('switches menus to German and remembers it', async () => {
     await openApp();
     await userEvent.click(screen.getByRole('radio', { name: 'DE' }));
-    expect(screen.getByRole('link', { name: 'Einstellungen' })).toBeVisible();
+    expect(screen.getByRole('link', { name: ui.settings.de })).toBeVisible();
 
     document.body.innerHTML = '';
     await openApp();
-    expect(screen.getByRole('link', { name: 'Einstellungen' })).toBeVisible();
+    expect(screen.getByRole('link', { name: ui.settings.de })).toBeVisible();
   });
 
   it('opens in German from a shared German link', async () => {
     await openApp('/?lang=de');
-    expect(screen.getByRole('link', { name: 'Einstellungen' })).toBeVisible();
+    expect(screen.getByRole('link', { name: ui.settings.de })).toBeVisible();
   });
 });
 
 describe('the purpose of the app', () => {
   it('is stated on the front page and on every other one', async () => {
     await openApp('/#/');
-    const notice = screen.getByRole('region', { name: /tool for learning/ });
-    expect(notice).toHaveTextContent(/not for professional play/);
-    expect(notice).toHaveTextContent(/won’t get this help in other apps/);
+    const notice = screen.getByRole('region', { name: wording(learningNotice.title) });
+    expect(notice).toHaveTextContent(wording(learningNotice.text));
 
     document.body.innerHTML = '';
     await openApp('/#/yaku');
-    expect(screen.getByText('Learning tool')).toBeVisible();
+    expect(screen.getByText(learningNotice.appTag.en)).toBeVisible();
   });
 });
 
 describe('corner marks', () => {
   it('can be switched off', async () => {
     await openApp('/#/settings');
-    expect(screen.getAllByText('Wh').length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Corner marks on tiles' }));
-    expect(screen.queryByText('Wh')).not.toBeInTheDocument();
+    expect(screen.getAllByText(whiteMark).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('checkbox', { name: ui.tileMarks.en }));
+    expect(screen.queryByText(whiteMark)).not.toBeInTheDocument();
   });
 });
 
@@ -65,14 +73,14 @@ describe('saved data', () => {
   it('survives unreadable data and keeps a copy of it', async () => {
     localStorage.setItem('fourteen', '{broken');
     await openApp();
-    expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible();
+    expect(screen.getByRole('link', { name: ui.settings.en })).toBeVisible();
     expect(localStorage.getItem('fourteen.broken')).toBe('{broken');
   });
 });
 
 it('opens from a damaged link', async () => {
   await openApp('/#/dictionary/100%');
-  expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible();
+  expect(screen.getByRole('link', { name: ui.settings.en })).toBeVisible();
 });
 
 describe('the app in two tabs', () => {
@@ -99,7 +107,7 @@ describe('the app in two tabs', () => {
 
 describe('permission to keep the progress', () => {
   const persist = vi.fn(async () => true);
-  const notice = () => screen.queryByRole('region', { name: 'Keep your progress?' });
+  const notice = () => screen.queryByRole('region', { name: ui.keepTitle.en });
 
   const useBrowser = (userAgent: string) =>
     vi.stubGlobal('navigator', {
@@ -119,18 +127,18 @@ describe('permission to keep the progress', () => {
     for (let card = 0; card < 10; card++) {
       const name = screen.getAllByRole('img')[0]!.getAttribute('aria-label')!;
       await userEvent.click(screen.getByRole('button', { name }));
-      await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      await userEvent.click(screen.getByRole('button', { name: ui.continue.en }));
     }
   }
 
   it('is explained before the browser asks', async () => {
     await finishDrill();
     await vi.waitFor(() => expect(notice()).toBeVisible());
-    expect(notice()).toHaveTextContent(/lessons, scores and settings.*may delete/);
-    expect(notice()).toHaveTextContent(/If you say no, everything here still works/);
+    expect(notice()).toHaveTextContent(wording(ui.keepPurpose));
+    expect(notice()).toHaveTextContent(wording(ui.keepDeclined));
     expect(persist).not.toHaveBeenCalled();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    await userEvent.click(screen.getByRole('button', { name: ui.keepIt.en }));
     expect(persist).toHaveBeenCalledOnce();
     expect(notice()).not.toBeInTheDocument();
   });
@@ -138,12 +146,12 @@ describe('permission to keep the progress', () => {
   it('is never asked for again after "Not now"', async () => {
     await finishDrill();
     await vi.waitFor(() => expect(notice()).toBeVisible());
-    await userEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    await userEvent.click(screen.getByRole('button', { name: ui.notNow.en }));
     expect(notice()).not.toBeInTheDocument();
 
     document.body.innerHTML = '';
     await finishDrill();
-    expect(screen.getByText(/right on the first try/)).toBeVisible();
+    expect(screen.getByText(wording(ui.drillResult))).toBeVisible();
     expect(notice()).not.toBeInTheDocument();
     expect(persist).not.toHaveBeenCalled();
   });
@@ -157,9 +165,9 @@ describe('permission to keep the progress', () => {
 
   it('can still be given in the settings', async () => {
     await openApp('/#/settings');
-    expect(await screen.findByText(/may delete your progress/)).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
-    expect(await screen.findByText(/agreed to keep your progress/)).toBeVisible();
+    expect(await screen.findByText(wording(ui.isNotKept))).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: ui.keepIt.en }));
+    expect(await screen.findByText(wording(ui.isKept))).toBeVisible();
   });
 });
 
@@ -167,39 +175,37 @@ describe('the dictionary', () => {
   const heading = () => screen.getByRole('heading', { level: 1 });
 
   it.each([
-    ['/#/dictionary/sequence', 'Sequence (Shuntsu 順子)'],
-    ['/?lang=de#/dictionary/sequence', 'Sequenz (Shuntsu 順子)'],
-    ['/#/dictionary/furiten', 'Furiten 振聴 (Blocked From Ron)'],
-    ['/?lang=de#/dictionary/furiten', 'Furiten 振聴 (Für Ron gesperrt)'],
-    ['/#/dictionary/menzen-tsumo', 'Menzen Tsumo 門前清自摸和 (Closed Hand Tsumo)'],
+    ['/#/dictionary/sequence', `${terms.sequence.en} (Shuntsu 順子)`],
+    ['/?lang=de#/dictionary/sequence', `${terms.sequence.de} (Shuntsu 順子)`],
+    ['/#/dictionary/furiten', `Furiten 振聴 (${terms.furiten.en})`],
+    ['/?lang=de#/dictionary/furiten', `Furiten 振聴 (${terms.furiten.de})`],
+    ['/#/dictionary/menzen-tsumo', `Menzen Tsumo 門前清自摸和 (${terms['menzen-tsumo'].en})`],
   ])('names things in plain words and mechanics in Japanese first: %s', async (url, name) => {
     await openApp(url);
     expect(heading()).toHaveTextContent(name);
   });
 
   it.each([
-    ['/#/dictionary/chi', 'Calling Tiles', 'Pon'],
-    ['/?lang=de#/dictionary/chi', 'Steine rufen', 'Pon'],
+    ['/#/dictionary/chi', terms.calling.en, 'Pon'],
+    ['/?lang=de#/dictionary/chi', terms.calling.de!, 'Pon'],
   ])('calls related entries by the name that comes first: %s', async (url, thing, mechanic) => {
     await openApp(url);
     expect(screen.getByRole('link', { name: thing })).toBeVisible();
     expect(screen.getByRole('link', { name: mechanic })).toBeVisible();
   });
 
-  it.each([
-    ['calling', /Without a yaku you can’t win/],
-    ['pon', /can’t win without a yaku/],
-    ['chi', /can’t win without a yaku/],
-    ['kan', /helps everyone/],
-  ])('warns about the dangers of %s', async (entry, danger) => {
+  it.each(['calling', 'pon', 'chi', 'kan'])('warns about the dangers of %s', async (entry) => {
     await openApp(`/#/dictionary/${entry}`);
-    expect(screen.getByRole('region', { name: /Watch out/ })).toHaveTextContent(danger);
+    const { risks } = entryFor(entry)!;
+    expect(risks!.length).toBeGreaterThan(0);
+    const warning = screen.getByRole('region', { name: wording(ui.risks) });
+    for (const risk of risks!) expect(warning).toHaveTextContent(wording(risk));
   });
 
   it('treats reading without marks as an advanced skill that has its own drill', async () => {
     await openApp('/#/dictionary/reading-tiles');
-    expect(screen.getByText('Advanced')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Practise reading' })).toHaveAttribute(
+    expect(screen.getByText(levelNames.advanced.en)).toBeVisible();
+    expect(screen.getByRole('link', { name: readWithoutMarks.label.en })).toHaveAttribute(
       'href',
       '#/drills/reading',
     );
@@ -207,7 +213,7 @@ describe('the dictionary', () => {
 });
 
 describe('credits', () => {
-  const creditsLink = () => screen.queryByRole('link', { name: 'Credits' });
+  const creditsLink = () => screen.queryByRole('link', { name: ui.credits.en });
 
   it('are linked on the front page only', async () => {
     await openApp('/#/');
@@ -222,16 +228,16 @@ describe('credits', () => {
 
 describe('looking things up', () => {
   const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }));
-  const lookUp = () => screen.queryByRole('dialog', { name: 'Look up' });
+  const lookUp = () => screen.queryByRole('dialog', { name: ui.lookUp.en });
 
   it('keeps the place in a lesson', async () => {
     await openApp('/#/learn/standard/sequences');
-    await press('Continue');
+    await press(ui.continue.en);
     const progress = screen.getByRole('progressbar').getAttribute('value');
-    await press(/^Look up/);
+    await press(startingWith(ui.lookUp));
     await userEvent.click(within(lookUp()!).getByRole('link', { name: /^Tenpai/ }));
     expect(within(lookUp()!).getByRole('heading', { level: 1, name: /Tenpai/ })).toBeVisible();
-    await press('Back to the lesson');
+    await press(ui.backToLesson.en);
     await vi.waitFor(() => expect(lookUp()).not.toBeInTheDocument());
     expect(screen.getByRole('progressbar')).toHaveAttribute('value', progress);
     expect(progress).not.toBe('0');
@@ -241,7 +247,7 @@ describe('looking things up', () => {
     await openApp('/#/drills/tiles');
     const tile = () => screen.getAllByRole('img')[0]!.getAttribute('aria-label');
     const asked = tile();
-    await press(/^Look up/);
+    await press(startingWith(ui.lookUp));
     expect(lookUp()).toBeVisible();
     history.back();
     await vi.waitFor(() => expect(lookUp()).not.toBeInTheDocument());
@@ -251,15 +257,15 @@ describe('looking things up', () => {
 
   it('leaves the list of drills as usual, because nothing is lost there', async () => {
     await openApp('/#/drills');
-    expect(screen.queryByRole('button', { name: /^Look up/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Dictionary' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: startingWith(ui.lookUp) })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ui.dictionary.en })).toBeVisible();
   });
 });
 
 describe('dictionary', () => {
   it('draws the dead wall where it explains it', async () => {
     await openApp('/#/dictionary/dead-wall');
-    expect(screen.getByRole('group', { name: 'Dead wall' })).toBeVisible();
-    expect(screen.getByText('Replacement tiles')).toBeVisible();
+    expect(screen.getByRole('group', { name: ui.deadWall.en })).toBeVisible();
+    expect(screen.getByText(ui.replacementTiles.en)).toBeVisible();
   });
 });

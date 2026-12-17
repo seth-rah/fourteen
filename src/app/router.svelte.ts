@@ -31,3 +31,8 @@ export const linkTo = (...path: string[]): string => `#/${path.map(encodeURIComp
 export const goTo = (...path: string[]): void => {
   location.hash = linkTo(...path);
 };
+
+/** Goes there without a step that the browser's back button would return to. */
+export const switchTo = (...path: string[]): void => {
+  location.replace(linkTo(...path));
+};

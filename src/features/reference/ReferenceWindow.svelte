@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
+  import { wideScreen } from '../../app/wideScreen';
   import type { Text } from '../../content/types';
   import { ui } from '../../content/ui';
   import Tabs from '../../ui/Tabs.svelte';
@@ -13,10 +14,13 @@
   interface Props {
     place: ReferencePlace;
     backLabel: Text;
+    onopen: (place: ReferencePlace) => void;
     onclose: () => void;
   }
 
-  let { place, backLabel, onclose }: Props = $props();
+  let { place, backLabel, onopen, onclose }: Props = $props();
+
+  let page = $state<HTMLElement>();
 
   const tabs = $derived(
     (['dictionary', 'yaku', 'scoring'] as const).map((section) => ({
@@ -26,7 +30,15 @@
     })),
   );
 
-  const takeFocus = (element: HTMLElement) => element.focus();
+  /** Without focus in the window, Escape would no longer close it. */
+  function startPage() {
+    page?.scrollTo?.(0, 0);
+    if (!page?.contains(document.activeElement)) page?.focus();
+  }
+
+  $effect(() => {
+    if (place) startPage();
+  });
 
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || isTermOpen()) return;
@@ -47,10 +59,19 @@
     <Tabs label={t(ui.lookUp)} {tabs} />
     <button type="button" class="button primary" onclick={onclose}>{t(backLabel)}</button>
   </div>
-  {#key place}
-    <div class="page" tabindex="-1" {@attach takeFocus}>
+  {#key place.section}
+    <div
+      class="page"
+      class:wide={place.section === 'dictionary' && wideScreen.current}
+      tabindex="-1"
+      bind:this={page}
+    >
       {#if place.section === 'dictionary'}
-        <DictionaryPage path={place.path} showsTryIt={false} />
+        <DictionaryPage
+          path={place.path}
+          onopen={(id) => onopen({ section: 'dictionary', path: [id] })}
+          showsTryIt={false}
+        />
       {:else if place.section === 'yaku'}
         <YakuPage path={place.path} />
       {:else}
@@ -88,7 +109,12 @@
   .page {
     overflow: auto;
     overscroll-behavior: contain;
-    padding: 0.5rem max(1rem, calc((100% - 62rem) / 2)) 1.5rem;
+    padding: 0.5rem max(1rem, calc((100% - var(--page-width)) / 2)) 1.5rem;
     outline: none;
+  }
+
+  .wide {
+    --page-width: 74rem;
+    padding-bottom: 0;
   }
 </style>

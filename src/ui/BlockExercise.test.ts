@@ -1,14 +1,18 @@
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
+import { fill } from '../content/fill';
+import { tileName } from '../content/tileNames';
+import { blockOutlooks, kindNames, ui } from '../content/ui';
+import { inThisOrder, wording } from '../content/wording.testkit';
 import { parseTiles } from '../engine/tiles';
 import BlockExercise from './BlockExercise.svelte';
 
 const onsolved = vi.fn<(isRight: boolean) => void>();
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
-const loose = () => screen.getByRole('list', { name: 'Your tiles' });
-const choices = () => screen.getByRole('list', { name: 'Which tile finishes this block?' });
+const loose = () => screen.getByRole('list', { name: ui.yourTiles.en });
+const choices = () => screen.getByRole('list', { name: ui.finishBlocks.en });
 
 async function makeBlock(...names: string[]) {
   for (const name of names) {
@@ -17,7 +21,7 @@ async function makeBlock(...names: string[]) {
       .find((button) => button.getAttribute('aria-pressed') === 'false')!;
     await userEvent.click(tile);
   }
-  await press('Make a block');
+  await press(ui.makeBlock.en);
 }
 
 const finishWith = (name: string) =>
@@ -47,10 +51,10 @@ async function makeTheOtherBlocks() {
 it('praises a real block and shows what it leaves behind', async () => {
   start();
   await makeBlock('3 Pin', '4 Pin', '5 Pin');
-  expect(feedback()).toHaveTextContent(/well spotted.*nothing goes with.*edge/);
+  expect(feedback()).toHaveTextContent(wording(ui.nudgeEdge));
   expect(namesIn(feedback())).toEqual(['3 Pin', '4 Pin', '5 Pin', '2 Pin', '6 Pin']);
 
-  await press('Look again');
+  await press(ui.lookAgain.en);
   expect(within(loose()).getAllByRole('button')).toHaveLength(13);
 });
 
@@ -75,15 +79,15 @@ it.each([
   start();
   await makeTheOtherBlocks();
   for (const block of blocks) await makeBlock(...block);
-  expect(feedback()).toHaveTextContent('best way to split');
+  expect(feedback()).toHaveTextContent(ui.bestSplit.en);
 
   await finishWith(wrong);
-  expect(feedback()).toHaveTextContent(/doesn’t finish/);
+  expect(feedback()).toHaveTextContent(wording(ui.doesNotFit));
   expect(onsolved).not.toHaveBeenCalled();
 
   await finishWith(right);
-  expect(feedback()).toHaveTextContent(/finishes/);
-  expect(feedback()).toHaveTextContent('Four groups and one pair. You did it!');
+  expect(feedback()).toHaveTextContent(wording(ui.takes));
+  expect(feedback()).toHaveTextContent(ui.blocksDone.en);
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
 
@@ -92,9 +96,9 @@ it('counts a split finished without a wrong tile as right', async () => {
   await makeTheOtherBlocks();
   await makeBlock('2 Pin', '3 Pin', '4 Pin');
   await makeBlock('5 Pin', '6 Pin');
-  expect(screen.getAllByRole('img', { name: 'Missing tile' })).toHaveLength(2);
+  expect(screen.getAllByRole('img', { name: ui.missingTile.en })).toHaveLength(2);
   await finishWith('7 Pin');
-  expect(feedback()).toHaveTextContent(/hand is waiting for/);
+  expect(feedback()).toHaveTextContent(wording(ui.wholeHandWaits));
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(true);
 });
 
@@ -102,15 +106,15 @@ it('points out loose tiles that still fit together', async () => {
   start();
   await makeTheOtherBlocks();
   await makeBlock('2 Pin', '3 Pin', '4 Pin');
-  await press('That’s all');
-  expect(feedback()).toHaveTextContent(/can still put/);
+  await press(ui.allBlocks.en);
+  expect(feedback()).toHaveTextContent(wording(ui.looseFit));
   expect(namesIn(feedback())).toEqual(['5 Pin', '6 Pin']);
 });
 
 it('shows a good split on request and reports that it did', async () => {
   start();
   await makeBlock('3 Pin', '4 Pin', '5 Pin');
-  await press('Show me');
+  await press(ui.showMe.en);
   await finishWith('4 Pin');
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
@@ -122,15 +126,17 @@ it('praises a weaker split and explains to the end why another one is stronger',
   await makeBlock('9 Man', '9 Man');
   await makeBlock('1 Pin', '2 Pin');
   await makeBlock('7 Pin', '7 Pin');
-  await press('That’s all');
+  await press(ui.allBlocks.en);
   await finishWith('9 Man');
   await finishWith('3 Pin');
-  expect(feedback()).toHaveTextContent(/Four groups and one pair. You did it!/);
-  expect(feedback()).toHaveTextContent(/Well done, that works!.*even better/);
+  expect(feedback()).toHaveTextContent(wording(ui.blocksDone));
+  expect(feedback()).toHaveTextContent(inThisOrder(ui.goodSplit, ui.hasBetterSplit));
   expect(feedback()).toHaveTextContent(
-    /In your split, this is unfinished.*One of the pairs .* 4 left/,
+    inThisOrder(ui.leftUnfinished, fill(blockOutlooks.pair, { n: 4 })),
   );
-  expect(feedback()).toHaveTextContent(/better to have this unfinished.*both sides.*left: 8/);
+  expect(feedback()).toHaveTextContent(
+    inThisOrder(ui.strongerUnfinished, fill(blockOutlooks['two-sided'], { n: 8 })),
+  );
 });
 
 it('shows the whole stronger split and which of its blocks is unfinished', async () => {
@@ -140,15 +146,15 @@ it('shows the whole stronger split and which of its blocks is unfinished', async
   await makeBlock('5 Sou', '6 Sou', '7 Sou');
   await makeBlock('6 Sou', '7 Sou', '8 Sou');
   await makeBlock('8 Sou', '8 Sou');
-  expect(feedback()).toHaveTextContent(/^Well done, that works!$/);
+  expect(feedback()).toHaveTextContent(new RegExp(`^${wording(ui.goodSplit).source}$`));
   await finishWith('9 Pin');
-  const stronger = within(feedback()).getByRole('list', { name: 'The better split' });
+  const stronger = within(feedback()).getByRole('list', { name: ui.strongerSplit.en });
   const blocks = within(stronger).getAllByRole('listitem');
   expect(blocks).toHaveLength(5);
-  const unfinished = blocks.filter((block) => /unfinished/.test(block.textContent!));
+  const unfinished = blocks.filter((block) => wording(ui.unfinished).test(block.textContent!));
   expect(unfinished.map(namesIn)).toEqual([['6 Sou', '7 Sou']]);
-  expect(feedback()).toHaveTextContent(/One of the pairs .* 3 left/);
-  expect(feedback()).toHaveTextContent(/both sides.*left: 4/);
+  expect(feedback()).toHaveTextContent(wording(fill(blockOutlooks.pair, { n: 3 })));
+  expect(feedback()).toHaveTextContent(wording(fill(blockOutlooks['two-sided'], { n: 4 })));
 });
 
 it('labels the block that is unfinished until its tile is found', async () => {
@@ -156,10 +162,12 @@ it('labels the block that is unfinished until its tile is found', async () => {
   await makeTheOtherBlocks();
   await makeBlock('2 Pin', '3 Pin', '4 Pin');
   await makeBlock('5 Pin', '6 Pin');
-  const made = within(screen.getByRole('group', { name: 'Blocks' }));
-  expect(made.getByRole('button', { name: /unfinished/ })).toHaveTextContent('Two-sided');
+  const made = within(screen.getByRole('group', { name: ui.blocks.en }));
+  expect(made.getByRole('button', { name: wording(ui.unfinished) })).toHaveTextContent(
+    kindNames['two-sided'].en,
+  );
   await finishWith('7 Pin');
-  expect(made.queryByRole('button', { name: /unfinished/ })).not.toBeInTheDocument();
+  expect(made.queryByRole('button', { name: wording(ui.unfinished) })).not.toBeInTheDocument();
 });
 
 it('says when a hand has no better split than one with a gap', async () => {
@@ -170,7 +178,9 @@ it('says when a hand has no better split than one with a gap', async () => {
   await makeBlock('6 Pin', '6 Pin');
   await makeBlock('1 Man', '2 Man');
   await finishWith('3 Man');
-  expect(feedback()).toHaveTextContent(/best way to split.*hard to finish.*at the edge: only/);
+  expect(feedback()).toHaveTextContent(
+    inThisOrder(ui.bestSplit, ui.noBetterSplit, blockOutlooks.edge),
+  );
 });
 
 it('asks for a pair instead of accepting a split that has none', async () => {
@@ -178,11 +188,11 @@ it('asks for a pair instead of accepting a split that has none', async () => {
   await makeBlock('3 Man', '4 Man', '5 Man');
   await makeBlock('5 Pin', '6 Pin', '7 Pin');
   await makeBlock('6 Sou', '7 Sou', '8 Sou');
-  await makeBlock('West', 'West', 'West');
-  await press('That’s all');
-  expect(feedback()).toHaveTextContent(/also needs a pair/);
+  await makeBlock(...Array<string>(3).fill(tileName('3z').en));
+  await press(ui.allBlocks.en);
+  expect(feedback()).toHaveTextContent(wording(ui.needsPair));
 
-  await press('Show me');
+  await press(ui.showMe.en);
   await finishWith('2 Man');
   expect(onsolved).toHaveBeenCalledExactlyOnceWith(false);
 });
@@ -193,10 +203,10 @@ it('asks for another block when too many tiles are left alone', async () => {
   await makeBlock('1 Pin', '2 Pin', '3 Pin');
   await makeBlock('7 Pin', '8 Pin', '9 Pin');
   await makeBlock('9 Sou', '9 Sou');
-  await press('That’s all');
-  expect(feedback()).toHaveTextContent(/one more block/);
+  await press(ui.allBlocks.en);
+  expect(feedback()).toHaveTextContent(wording(ui.needsBlock));
   expect(namesIn(feedback())).toEqual(['1 Pin', '8 Sou']);
-  expect(screen.getByRole('button', { name: 'Look again' })).toBeVisible();
+  expect(screen.getByRole('button', { name: ui.lookAgain.en })).toBeVisible();
 });
 
 it('never accepts a block whose missing tile is already used up', async () => {
@@ -204,10 +214,10 @@ it('never accepts a block whose missing tile is already used up', async () => {
   await makeBlock('4 Man', '5 Man', '6 Man');
   await makeBlock('6 Man', '6 Man', '6 Man');
   await makeBlock('9 Sou', '9 Sou');
-  await makeBlock('East', 'East', 'East');
+  await makeBlock(...Array<string>(3).fill(tileName('1z').en));
   await makeBlock('5 Man', '7 Man');
-  expect(feedback()).toHaveTextContent(/you already have all four/);
-  await press('Look again');
+  expect(feedback()).toHaveTextContent(wording(ui.usedUp));
+  await press(ui.lookAgain.en);
   expect(within(loose()).getAllByRole('button')).toHaveLength(2);
 });
 
@@ -216,8 +226,8 @@ it('points out a loose block that looks like one already made', async () => {
   await makeBlock('3 Pin', '4 Pin', '5 Pin');
   await makeBlock('4 Pin', '6 Pin');
   await makeBlock('9 Pin', '9 Pin');
-  await makeBlock('North', 'North', 'North');
-  await press('That’s all');
+  await makeBlock(...Array<string>(3).fill(tileName('4z').en));
+  await press(ui.allBlocks.en);
   expect(namesIn(feedback())).toEqual(['3 Pin', '4 Pin', '5 Pin']);
 });
 
@@ -225,9 +235,9 @@ it('names the block that is in the way, not the one made last', async () => {
   start();
   await makeBlock('1 Man', '2 Man', '3 Man');
   await makeBlock('3 Pin', '4 Pin', '5 Pin');
-  const made = within(screen.getByRole('group', { name: 'Blocks' }));
+  const made = within(screen.getByRole('group', { name: ui.blocks.en }));
   await userEvent.click(made.getAllByRole('button')[0]!);
   expect(namesIn(feedback()).slice(0, 3)).toEqual(['3 Pin', '4 Pin', '5 Pin']);
-  await press('Look again');
+  await press(ui.lookAgain.en);
   expect(within(loose()).getAllByRole('button')).toHaveLength(13);
 });

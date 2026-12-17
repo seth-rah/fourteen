@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fill } from '../../content/fill';
 import { parseRichText } from '../../content/richText';
 import { bestArrangement, isFinishable, shapeKind } from '../../engine/arrangement';
 import { createRng } from '../../engine/rng';
@@ -14,11 +15,14 @@ import {
   TILE_TYPES,
   type TileCode,
 } from '../../engine/tiles';
-import { tileName } from '../../content/tileNames';
+import { tileKindNames, tileName } from '../../content/tileNames';
+import { ui } from '../../content/ui';
+import { inFu, inHan } from '../../content/units';
+import { wording } from '../../content/wording.testkit';
 import { yakuEntries } from '../../content/yaku';
 import { explainWin } from '../../explain/explainWin';
 import type { BlockCard, Card, QuestionCard } from './card';
-import { drills } from './drills';
+import { drillById, drills } from './drills';
 import { dealRound } from './round';
 
 const CARDS = 1000;
@@ -159,7 +163,8 @@ it('asks for the discard that leads to tenpai fastest, and never ranks finished 
     const [right] = card.options.map((option) => 'tiles' in option && option.tiles);
     const best = speeds.get(right as TileCode)!;
     expect(best.distance).toBeGreaterThan(0);
-    expect(card.why.en).toContain(`closer to Tenpai: ${best.copies}.`);
+    const numbers = card.why.en.replace(/\{[^}]*\}/g, '').match(/\d+/g);
+    expect(numbers).toContain(String(best.copies));
     for (const [tile, { distance, copies }] of speeds) {
       if (tile === right) continue;
       const isSlower =
@@ -171,16 +176,15 @@ it('asks for the discard that leads to tenpai fastest, and never ranks finished 
 
 it('says that pure tile efficiency is only about speed', async () => {
   await openDrill('discards');
-  expect(screen.getByRole('heading', { name: 'Pure tile efficiency' })).toBeVisible();
-  expect(screen.getByRole('heading', { name: /Tenpai fastest/ })).toBeVisible();
-  expect(screen.getByText(/only looks at how fast you get to/)).toBeVisible();
+  expect(screen.getByRole('heading', { name: drillById('discards')!.title.en })).toBeVisible();
+  expect(screen.getByText(wording(drillById('discards')!.note!))).toBeVisible();
 });
 
 it('counts shanten correctly', () => {
   for (const card of cardsOf('shanten')) {
     const distance = shanten(tilesOf(card));
-    const name = distance === 0 ? 'Tenpai' : `${distance}-shanten`;
-    expect(card.options[0]).toMatchObject({ label: { en: name } });
+    const name = distance === 0 ? 'Tenpai' : String(distance);
+    expect(card.options[0]).toMatchObject({ label: { en: expect.stringContaining(name) } });
   }
 });
 
@@ -211,7 +215,8 @@ it('asks about every yaku that depends on the tiles, and about none too often', 
   }
 });
 
-it('asks for the most valuable yaku of a hand with few others', () => {
+it('asks for the most valuable yaku only when a hand has a cheaper one too', () => {
+  const whenAsked = new Map<string, Set<boolean>>();
   cardsOf('yaku', RARE_CASE_CARDS).forEach(({ win, topic, question }) => {
     if (!win) return;
     const worth = new Map(
@@ -223,10 +228,14 @@ it('asks for the most valuable yaku of a hand with few others', () => {
     const own = worth.get(topic)!;
     worth.delete(topic);
     const isBest = [...worth.values()].every((han) => han < own);
-    const asksForBest = question.en.includes('worth the most');
     expect(Math.max(own, ...worth.values())).toBe(own);
-    expect(asksForBest, topic).toBe(worth.size > 0 && isBest);
+    const situations = whenAsked.get(question.en) ?? new Set();
+    whenAsked.set(question.en, situations.add(worth.size > 0 && isBest));
   });
+  expect([...whenAsked.values()].map((situations) => [...situations])).toEqual(
+    expect.arrayContaining([[true], [false]]),
+  );
+  expect(whenAsked.size).toBe(2);
 });
 
 it('starts with hands that have a single yaku', () => {
@@ -260,11 +269,12 @@ it('never calls a yaku wrong that another reading of the hand contains', () => {
 
 it('asks for points without giving han and fu away, and names them with the result', async () => {
   await openDrill('points');
-  expect(screen.getByRole('heading', { name: 'How many points?' })).toBeVisible();
-  expect(document.body).not.toHaveTextContent(/\d+ (han|fu)\b/);
-  const answers = within(screen.getByRole('group', { name: 'Answers' })).getAllByRole('button');
+  const anyHan = inHan('\\d+').en;
+  const anyFu = inFu('\\d+').en;
+  expect(document.body).not.toHaveTextContent(new RegExp(`${anyHan}|${anyFu}`));
+  const answers = within(screen.getByRole('group', { name: ui.answers.en })).getAllByRole('button');
   await userEvent.click(answers[0]!);
-  expect(screen.getByText(/\d+ han, \d+ fu, .*(Ron|Tsumo)/)).toBeVisible();
+  expect(screen.getByText(new RegExp(`${anyHan}, ${anyFu}, .*(Ron|Tsumo)`))).toBeVisible();
 });
 
 it('starts counting points with hands of few han and fu', () => {
@@ -282,17 +292,17 @@ it('says why an open hand without extra fu counts as 30', () => {
     ({ win }) => win!.fu === 30 && win!.reading.rawFu === 20,
   );
   expect(lifted.length).toBeGreaterThan(0);
-  for (const { why } of lifted) expect(why.en).toMatch(/open hand counts as at least 30/);
+  for (const { why } of lifted) expect(why.en).toMatch(wording(fill(ui.fuOpenMinimum, { fu: 30 })));
 });
 
 it('asks for the han and fu that scoring gives', () => {
   for (const { win, options } of cardsOf('han')) {
-    expect(options[0]).toMatchObject({ label: { en: `${scoreWin(win!.input)!.han} han` } });
+    expect(options[0]).toMatchObject({ label: inHan(scoreWin(win!.input)!.han) });
   }
   for (const { win, options, why } of cardsOf('fu')) {
     const { fu } = scoreWin(win!.input)!;
-    expect(options[0]).toMatchObject({ label: { en: `${fu} fu` } });
-    const [terms, sum] = why.en.split(/ = | fu/);
+    expect(options[0]).toMatchObject({ label: inFu(fu) });
+    const [, terms, sum] = why.en.match(/([\d +]+) = (\d+)/)!;
     const added = terms!.split(' + ').reduce((total, part) => total + Number(part), 0);
     expect(added, why.en).toBe(Number(sum));
   }
@@ -312,16 +322,18 @@ beforeEach(() => localStorage.clear());
 describe('reading without marks', () => {
   const choice = (name: string) => screen.getByRole('checkbox', { name });
   const answers = () =>
-    within(screen.getByRole('group', { name: 'Answers' }))
+    within(screen.getByRole('group', { name: ui.answers.en }))
       .getAllByRole('button')
       .map((option) => option.textContent.trim());
 
-  const start = () => userEvent.click(screen.getByRole('button', { name: 'Start' }));
+  const start = () => userEvent.click(screen.getByRole('button', { name: ui.startGame.en }));
 
   it('asks for the tiles before the first question and remembers the choice', async () => {
     await openDrill('reading');
-    expect(screen.queryByRole('group', { name: 'Answers' })).not.toBeInTheDocument();
-    for (const name of ['Pin', 'Man', 'Winds', 'Dragons']) await userEvent.click(choice(name));
+    expect(screen.queryByRole('group', { name: ui.answers.en })).not.toBeInTheDocument();
+    for (const kind of ['pin', 'man', 'winds', 'dragons'] as const) {
+      await userEvent.click(choice(tileKindNames[kind].en));
+    }
     expect(choice('Pin')).toBeDisabled();
     await start();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
@@ -337,13 +349,13 @@ describe('reading without marks', () => {
 
 it('says before sorting that one of the five blocks stays unfinished', async () => {
   await openDrill('blocks');
-  expect(screen.getByText(/Make 5 blocks.*One group stays unfinished/)).toBeVisible();
+  expect(screen.getByText(wording(ui.oneBlockUnfinished))).toBeVisible();
 });
 
 it('names the kinds of tiles in German', async () => {
   localStorage.setItem('fourteen', JSON.stringify({ version: 1, settings: { language: 'de' } }));
   await openDrill('reading');
-  for (const name of ['Winde', 'Drachen']) {
+  for (const name of [tileKindNames.winds.de, tileKindNames.dragons.de]) {
     expect(screen.getByRole('checkbox', { name })).toBeVisible();
   }
 });
@@ -353,14 +365,16 @@ describe('a round', () => {
 
   async function answer(isRight: boolean): Promise<string> {
     const shown = screen.getAllByRole('img').at(0)!.getAttribute('aria-label')!;
-    const answers = within(screen.getByRole('group', { name: 'Answers' })).getAllByRole('button');
+    const answers = within(screen.getByRole('group', { name: ui.answers.en })).getAllByRole(
+      'button',
+    );
     await userEvent.click(
       answers.find((option) => (option.textContent.trim() === shown) === isRight)!,
     );
-    expect(screen.getByText(isRight ? 'Right.' : 'Not quite.')).toBeVisible();
+    expect(screen.getByText(isRight ? ui.right.en : ui.wrong.en)).toBeVisible();
     expect(screen.getByText(new RegExp(`= ${shown}`))).toBeVisible();
-    expect(screen.queryAllByText(/see this one again at the end/)).toHaveLength(isRight ? 0 : 1);
-    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.queryAllByText(wording(ui.comesBack))).toHaveLength(isRight ? 0 : 1);
+    await userEvent.click(screen.getByRole('button', { name: ui.continue.en }));
     expect(document.body).not.toHaveFocus();
     return shown;
   }
@@ -368,10 +382,16 @@ describe('a round', () => {
   it('brings a missed card back at the end and keeps the best score', async () => {
     const missed = await answer(false);
     for (let card = 1; card < 10; card++) await answer(true);
-    expect(screen.getByText(/One more time/)).toBeVisible();
+    expect(screen.getByText(wording(ui.onceMore))).toBeVisible();
     expect(await answer(true)).toBe(missed);
-    expect(screen.getByRole('status')).toHaveTextContent('You got 9 of 10 right on the first try.');
-    await userEvent.click(screen.getByRole('link', { name: 'All drills' }));
-    expect(await screen.findByRole('link', { name: /Learning tiles.*Best\s*9\/10/ })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      fill(ui.drillResult, { score: 9, total: 10 }).en,
+    );
+    await userEvent.click(screen.getByRole('link', { name: ui.allDrills.en }));
+    expect(
+      await screen.findByRole('link', {
+        name: new RegExp(`${drillById('tiles')!.title.en}.*${ui.best.en}\\s*9/10`),
+      }),
+    ).toBeVisible();
   });
 });

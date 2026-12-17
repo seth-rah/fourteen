@@ -2,6 +2,7 @@
   import { formatNumber, t } from '../../../app/language.svelte';
   import { terms } from '../../../content/terms';
   import { ui } from '../../../content/ui';
+  import { inHan } from '../../../content/units';
   import { scoreWin, type WinInput } from '../../../engine/score';
   import { parseTiles } from '../../../engine/tiles';
   import { explainWin } from '../../../explain/explainWin';
@@ -57,7 +58,7 @@
     <div class="tiles"><Hand tiles={[...rest, ...called, winTile]} /></div>
     <ul>
       {#each closed.yaku as { term, han } (term)}
-        <li><span><TermName term={terms[term]} /></span> <strong>{han} han</strong></li>
+        <li><span><TermName term={terms[term]} /></span> <strong>{t(inHan(han))}</strong></li>
       {/each}
     </ul>
     {@render summary(closed.points)}
@@ -76,7 +77,7 @@
             <s><TermName term={terms[term]} /></s> <strong>✕ {t(ui.lost)}</strong>
           {:else}
             <span><TermName term={terms[term]} /></span>
-            <strong>{openHan < han ? `${han} → ${openHan}` : han} han</strong>
+            <strong>{t(inHan(openHan < han ? `${han} → ${openHan}` : han))}</strong>
           {/if}
         </li>
       {/each}

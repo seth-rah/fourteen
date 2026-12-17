@@ -47,6 +47,9 @@ Drill cards come from seeded makers in `src/features/drills/makers/`. The first 
 always the right one; the screen shuffles them. Each card names its `topic`, so that a round does not repeat it.
 Hands for the yaku drill come from one recipe per yaku in `makers/yakuHands.ts`.
 
+The dictionary shows its list and the open entry side by side from 60rem (`src/app/wideScreen.ts`), and one of the two below that.
+A filter may switch the open entry, a search never does.
+
 Dictionary, yaku and scoring open in a window on top of a game, lesson or drill (`src/features/reference/`), because
 leaving the page would end it. `ReferenceHost` sends every link to these pages there, so they take their `path` as a
 prop and never read `route`. `craft/` has no such window.
@@ -83,6 +86,8 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
 - A hand that the player builds or sorts in a lesson uses one suit only up to 8 tiles. Larger ones use at least two suits.
 - The title of a tutorial stage names what is learned; its `goal` says it in one line.
 - Inline markers: `{123p}` draws tiles, `[[furiten]]` links a term.
+- Tests never repeat the wording of the app. They read it from the content files, for parts of a sentence through
+  `src/content/wording.testkit.ts`, so that any text can be changed freely. README explains where each text is.
 - Colour never carries meaning alone.
 - The app is a tool for learning and says so visibly. Help at the table stands under an `AidTag` and is listed in
   `src/content/learningNotice.ts`.

@@ -1,6 +1,16 @@
 import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { coachTexts } from '../../content/coach';
+import { fill } from '../../content/fill';
+import { learningAids, learningNotice } from '../../content/learningNotice';
+import { positionNames } from '../../content/positions';
+import { leadingName, terms } from '../../content/terms';
+import { windNames } from '../../content/tileNames';
+import { ui, yakuTabs } from '../../content/ui';
+import { oneOf, startingWith, wording } from '../../content/wording.testkit';
+
+const namesTheMove = new RegExp(`${wording(ui.discardTile).source}|Riichi`);
 
 /** Lets the bots and all pauses run without waiting for them. */
 const settle = () => vi.advanceTimersByTimeAsync(60_000);
@@ -9,7 +19,7 @@ const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsyn
 
 const press = (name: string | RegExp) => user.click(screen.getByRole('button', { name }));
 
-const hand = () => screen.getByRole('list', { name: 'Your hand' });
+const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
 
 const handTiles = () => within(hand()).getAllByRole('button');
 
@@ -20,10 +30,10 @@ const kitaButton = () => screen.queryByRole('button', { name: 'Kita' });
 /** Skips every offer until it is the player's own turn, or the hand is over. */
 async function reachOwnTurn() {
   await settle();
-  for (let skip = screen.queryByRole('button', { name: 'Skip' }); skip;) {
+  for (let skip = screen.queryByRole('button', { name: ui.pass.en }); skip;) {
     await user.click(skip);
     await settle();
-    skip = screen.queryByRole('button', { name: 'Skip' });
+    skip = screen.queryByRole('button', { name: ui.pass.en });
   }
 }
 
@@ -44,66 +54,66 @@ afterEach(() => {
 });
 
 async function returnToGame() {
-  await press('Back to the game');
+  await press(ui.backToGame.en);
   await vi.advanceTimersByTimeAsync(100);
 }
 
-const notice = () => screen.queryByRole('region', { name: /tool for learning, not for pro/ });
+const notice = () => screen.queryByRole('region', { name: wording(learningNotice.title) });
 
 it('says before and during a game which help is only there for learning', async () => {
-  expect(notice()).toHaveTextContent(/Hints and a coach/);
-  await press('Start');
+  expect(notice()).toHaveTextContent(wording(learningAids[0]!));
+  await press(ui.startGame.en);
   expect(notice()).not.toBeInTheDocument();
 
-  await press('Learning table');
-  expect(notice()).toHaveTextContent(/other copies of a tile/);
-  await press('Close');
+  await press(learningNotice.tableTag.en);
+  expect(notice()).toHaveTextContent(wording(learningAids[3]!));
+  await press(ui.close.en);
   expect(notice()).not.toBeInTheDocument();
 });
 
 it('lets the player look things up and return to the same game', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await reachOwnTurn();
   const tiles = () => handTiles().map((tile) => tile.getAttribute('aria-label'));
   const before = tiles();
-  const lookUp = () => screen.queryByRole('dialog', { name: 'Look up' });
+  const lookUp = () => screen.queryByRole('dialog', { name: ui.lookUp.en });
   const follow = (name: string | RegExp) =>
     user.click(within(lookUp()!).getByRole('link', { name }));
   const heading = (name: RegExp) => within(lookUp()!).getByRole('heading', { level: 1, name });
 
-  await press(/^Look up/);
-  expect(heading(/Dictionary/)).toBeVisible();
+  await press(startingWith(ui.lookUp));
+  expect(heading(wording(ui.dictionary))).toBeVisible();
   await follow(/^Furiten/);
   expect(heading(/Furiten/)).toBeVisible();
-  await follow('Yaku & Han');
-  await follow('2 Han');
+  await follow(ui.yaku.en);
+  await follow(yakuTabs['2'].en);
   expect(within(lookUp()!).getByRole('heading', { name: /Chiitoitsu/ })).toBeVisible();
-  await follow('Scoring');
-  await follow('Score table');
-  expect(within(lookUp()!).getByRole('table', { name: 'Score table' })).toBeVisible();
+  await follow(ui.scoring.en);
+  await follow(ui.scoreTable.en);
+  expect(within(lookUp()!).getByRole('table', { name: ui.scoreTable.en })).toBeVisible();
 
   await returnToGame();
   expect(lookUp()).not.toBeInTheDocument();
   expect(tiles()).toEqual(before);
   expect(location.hash).toBe('#/play');
 
-  await press(/^Look up/);
-  expect(within(lookUp()!).getByRole('table', { name: 'Score table' })).toBeVisible();
+  await press(startingWith(ui.lookUp));
+  expect(within(lookUp()!).getByRole('table', { name: ui.scoreTable.en })).toBeVisible();
   await user.keyboard('{Escape}');
   await vi.advanceTimersByTimeAsync(100);
   expect(lookUp()).not.toBeInTheDocument();
   await user.click(tappable()[0]!);
-  expect(screen.getByText(/On the table: /)).toBeVisible();
+  expect(screen.getByText(wording(ui.copiesSeen))).toBeVisible();
 });
 
 it('makes the others wait while the player looks something up', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await reachOwnTurn();
   const discarded = () => within(screen.getByRole('main')).queryAllByRole('img', { hidden: true });
   const [tile] = tappable();
   await user.click(tile!);
   await user.click(tile!);
-  await press(/^Look up/);
+  await press(startingWith(ui.lookUp));
   const shown = discarded().length;
   await settle();
   expect(discarded()).toHaveLength(shown);
@@ -114,37 +124,46 @@ it('makes the others wait while the player looks something up', async () => {
 });
 
 it('opens a term from the table on top of the game', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await reachOwnTurn();
-  await press('Dead wall');
+  await press(ui.deadWall.en);
   HTMLElement.prototype.hidePopover ??= () => {};
   await user.click(
     screen
       .getAllByRole('link', { hidden: true })
       .find((link) => link.getAttribute('href') === '#/dictionary/dead-wall')!,
   );
-  const lookUp = screen.getByRole('dialog', { name: 'Look up' });
-  expect(within(lookUp).getByRole('heading', { level: 1, name: /Dead Wall/ })).toBeVisible();
+  const lookUp = screen.getByRole('dialog', { name: ui.lookUp.en });
+  expect(
+    within(lookUp).getByRole('heading', {
+      level: 1,
+      name: wording(leadingName(terms['dead-wall'])),
+    }),
+  ).toBeVisible();
   await returnToGame();
   expect(hand()).toBeVisible();
   expect(location.hash).toBe('#/play');
 });
 
 it('labels a hint as a learning aid', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await reachOwnTurn();
-  await press('Hint');
-  expect(screen.getByRole('region', { name: 'Hint' })).toHaveTextContent('Learning aid');
+  await press(ui.hint.en);
+  expect(screen.getByRole('region', { name: ui.hint.en })).toHaveTextContent(
+    learningNotice.aidTag.en,
+  );
 });
 
 it('discards a tile on the second tap and lets the others play', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await reachOwnTurn();
   const [tile] = tappable();
   const name = tile!.getAttribute('aria-label')!;
 
   await user.click(tile!);
-  const river = screen.getByRole('list', { name: 'Discards: You' });
+  const river = screen.getByRole('list', {
+    name: fill(ui.discardsOf, { name: positionNames.bottom }).en,
+  });
   expect(within(river).queryByRole('img', { name })).not.toBeInTheDocument();
   await user.click(tile!);
   expect(within(river).getByRole('img', { name })).toBeInTheDocument();
@@ -154,40 +173,42 @@ it('discards a tile on the second tap and lets the others play', async () => {
 });
 
 it('answers a hint with a question first and names the move on request', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await reachOwnTurn();
-  expect(screen.queryByRole('region', { name: 'Hint' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: ui.hint.en })).not.toBeInTheDocument();
 
-  await press('Hint');
-  const hint = screen.getByRole('region', { name: 'Hint' });
-  expect(hint).toHaveTextContent(/Your blocks/);
+  await press(ui.hint.en);
+  const hint = screen.getByRole('region', { name: ui.hint.en });
+  expect(hint).toHaveTextContent(wording(ui.yourBlocks));
   expect(hint).toHaveTextContent(/\?/);
-  expect(hint).not.toHaveTextContent(/Discard|Riichi/);
+  expect(hint).not.toHaveTextContent(namesTheMove);
 
-  await press('Show the move');
-  expect(hint).toHaveTextContent(/Discard|Riichi/);
-  const copies = within(within(hint).getByRole('list', { name: 'These help you next' }))
+  await press(ui.showMove.en);
+  expect(hint).toHaveTextContent(namesTheMove);
+  const copies = within(within(hint).getByRole('list', { name: ui.helpsNext.en }))
     .getAllByText(/^× /)
     .map((count) => Number(count.textContent!.slice(2)));
   const total = copies.reduce((sum, count) => sum + count, 0);
-  expect(hint).toHaveTextContent(new RegExp(`Useful tiles left after this: ${total}\\b`));
+  const { most, tied, close } = coachTexts.speed;
+  const counted = [most, tied, close].map((text) => fill(text, { n: total }));
+  expect(hint).toHaveTextContent(oneOf(...counted));
 
-  await press('Close');
+  await press(ui.close.en);
   expect(hint).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Hint' })).toBeVisible();
+  expect(screen.getByRole('button', { name: ui.hint.en })).toBeVisible();
 });
 
 /** Discards every drawn tile until the match is over, calling `onMove` before each move. */
 async function playToTheEnd(onMove?: () => Promise<void>) {
-  for (let move = 0; move < 400 && !screen.queryByText('Match result'); move++) {
+  for (let move = 0; move < 400 && !screen.queryByText(ui.matchResult.en); move++) {
     await reachOwnTurn();
     await onMove?.();
-    const next = screen.queryByRole('button', { name: 'Next hand' });
+    const next = screen.queryByRole('button', { name: ui.nextHand.en });
     if (next) {
       await user.click(next);
       continue;
     }
-    if (!screen.queryByRole('list', { name: 'Your hand' })) continue;
+    if (!screen.queryByRole('list', { name: ui.yourHand.en })) continue;
     const drawn = tappable().at(-1)!;
     await user.click(drawn);
     await user.click(drawn);
@@ -195,21 +216,21 @@ async function playToTheEnd(onMove?: () => Promise<void>) {
 }
 
 it('plays a whole match through to the final result', async () => {
-  await press('Start');
+  await press(ui.startGame.en);
   await playToTheEnd();
-  expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
-  expect(screen.getByText(/You played with learning aids/)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: ui.matchResult.en })).toBeInTheDocument();
+  expect(screen.getByText(wording(learningNotice.afterGame))).toBeInTheDocument();
   expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(4);
 
-  await press('Return to menu');
-  expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+  await press(ui.returnToMenu.en);
+  expect(await screen.findByRole('navigation', { name: ui.sections.en })).toBeInTheDocument();
 });
 
 it('plays a whole match of three with Kita and without Chi', async () => {
   let kitaCount = 0;
   await user.click(screen.getByRole('radio', { name: /Sanma/ }));
-  await press('Start');
-  expect(screen.queryByRole('region', { name: 'Across' })).not.toBeInTheDocument();
+  await press(ui.startGame.en);
+  expect(screen.queryByRole('region', { name: positionNames.top.en })).not.toBeInTheDocument();
   await playToTheEnd(async () => {
     expect(screen.queryByRole('button', { name: /^Chi/ })).not.toBeInTheDocument();
     for (let kita = kitaButton(); kita; kita = kitaButton()) {
@@ -218,17 +239,17 @@ it('plays a whole match of three with Kita and without Chi', async () => {
       await reachOwnTurn();
     }
   });
-  expect(screen.getByRole('heading', { name: 'Match result' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: ui.matchResult.en })).toBeInTheDocument();
   expect(kitaCount).toBeGreaterThan(0);
 });
 
 it('is in German once German is chosen', async () => {
   await user.click(screen.getByRole('radio', { name: 'DE' }));
-  await press('Starten');
+  await press(ui.startGame.de);
   await settle();
 
-  expect(screen.getAllByText(/^Ost 1/).length).toBeGreaterThan(0);
-  const names = within(screen.getByRole('list', { name: 'Deine Hand' }))
+  expect(screen.getAllByText(new RegExp(`^${windNames[0]!.de} 1`)).length).toBeGreaterThan(0);
+  const names = within(screen.getByRole('list', { name: ui.yourHand.de }))
     .getAllByRole('button')
     .map((tile) => tile.getAttribute('aria-label')!);
   const shown = names.join(' ') + document.body.textContent;

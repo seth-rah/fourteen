@@ -1,5 +1,10 @@
 import { render, screen, within } from '@testing-library/svelte';
 import { expect, it } from 'vitest';
+import { fill } from '../content/fill';
+import { limitNames } from '../content/limitNames';
+import { ui } from '../content/ui';
+import { inFu } from '../content/units';
+import { startingWith, wording } from '../content/wording.testkit';
 import ScoreTable from './ScoreTable.svelte';
 
 const rowsOf = (heading: RegExp) => {
@@ -16,26 +21,29 @@ const cellsOf = (row: HTMLElement) =>
 
 it('shows dealer and non-dealer, Ron and Tsumo at once', () => {
   render(ScoreTable);
-  const [ron, tsumo] = rowsOf(/^30 fu/);
+  const [ron, tsumo] = rowsOf(startingWith(inFu(30)));
   expect(cellsOf(ron!)).toEqual(
     ['11,600', '5,800', '2,900', '1,500', '1,000', '2,000', '3,900', '7,700'].map(
       (points) => `Ron ${points}`,
     ),
   );
   expect(cellsOf(tsumo!)).toEqual([
-    'Tsumo 3,900 all',
-    'Tsumo 2,000 all',
-    'Tsumo 1,000 all',
-    'Tsumo 500 all',
+    `Tsumo ${fill(ui.fromAll, { points: '3,900' }).en}`,
+    `Tsumo ${fill(ui.fromAll, { points: '2,000' }).en}`,
+    `Tsumo ${fill(ui.fromAll, { points: '1,000' }).en}`,
+    `Tsumo ${fill(ui.fromAll, { points: '500' }).en}`,
     'Tsumo 300 / 500',
     'Tsumo 500 / 1,000',
     'Tsumo 1,000 / 2,000',
     'Tsumo 2,000 / 3,900',
   ]);
 
-  const [limitRon, limitTsumo] = rowsOf(/Haneman/);
+  const [limitRon, limitTsumo] = rowsOf(wording(limitNames.haneman));
   expect(cellsOf(limitRon!)).toEqual(['Ron 18,000', 'Ron 12,000']);
-  expect(cellsOf(limitTsumo!)).toEqual(['Tsumo 6,000 all', 'Tsumo 3,000 / 6,000']);
+  expect(cellsOf(limitTsumo!)).toEqual([
+    `Tsumo ${fill(ui.fromAll, { points: '6,000' }).en}`,
+    'Tsumo 3,000 / 6,000',
+  ]);
 });
 
 it.each([

@@ -1,6 +1,18 @@
 import { screen, waitFor, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { fill } from '../../content/fill';
+import { positionNames } from '../../content/positions';
+import { terms } from '../../content/terms';
+import { tileName } from '../../content/tileNames';
+import { ui } from '../../content/ui';
+import { inThisOrder, wording } from '../../content/wording.testkit';
+import { lessonsOf } from '../../tracks';
+import { standardTrack } from '../../tracks/standard';
+import type { PickScreen } from '../../tracks/types';
+
+const lesson = (id: string) => lessonsOf(standardTrack).find((known) => known.id === id)!;
+const sequenceQuestion = lesson('sequences').screens[1] as PickScreen;
 
 async function openApp(hash: string) {
   history.replaceState(null, '', `/${hash}`);
@@ -17,41 +29,43 @@ beforeEach(() => localStorage.clear());
 
 it('plays a lesson from start to end and suggests the next one', async () => {
   await openApp('#/learn/standard/sequences');
-  await press('Continue');
+  await press(ui.continue.en);
 
-  const answers = screen.getByRole('group', { name: 'Answers' });
+  const answers = screen.getByRole('group', { name: ui.answers.en });
   const right = within(answers)
     .getAllByRole('button')
     .find((option) =>
       ['2 Pin', '3 Pin', '4 Pin'].every((name) => within(option).queryByRole('img', { name })),
     )!;
   await userEvent.click(right);
-  expect(screen.getByText('Right.')).toBeVisible();
-  await press('Continue');
+  expect(screen.getByText(ui.right.en)).toBeVisible();
+  await press(ui.continue.en);
 
-  expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: ui.continue.en })).toBeDisabled();
   for (const tile of ['1 Pin', '2 Pin', '4 Pin']) await press(tile);
-  expect(screen.getByText('Not quite. Try again.')).toBeVisible();
+  expect(screen.getByText(ui.tryAgain.en)).toBeVisible();
   for (const tile of ['4 Pin', '5 Pin', '6 Pin']) await press(tile);
-  await press('Continue');
-  await press('Continue');
+  await press(ui.continue.en);
+  await press(ui.continue.en);
 
-  await userEvent.click(screen.getAllByRole('group', { name: 'Answers' })[0]!.children[0]!);
-  await press('Continue');
-  expect(screen.getByText('Lesson complete.')).toBeVisible();
-  expect(screen.getByRole('link', { name: /Next: The Pin tiles/ })).toBeVisible();
+  await userEvent.click(screen.getAllByRole('group', { name: ui.answers.en })[0]!.children[0]!);
+  await press(ui.continue.en);
+  expect(screen.getByText(ui.lessonDone.en)).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: inThisOrder(ui.nextLesson, lesson('meet-pin').title) }),
+  ).toBeVisible();
 });
 
 it('explains a wrong answer too', async () => {
   await openApp('#/learn/standard/sequences');
-  await press('Continue');
+  await press(ui.continue.en);
   const wrong = screen
     .getAllByRole('button')
     .find((option) => within(option).queryByRole('img', { name: '6 Pin' }))!;
   await userEvent.click(wrong);
-  expect(screen.getByText('Not quite.')).toBeVisible();
-  expect(screen.getByText(/no gap in between/)).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
+  expect(screen.getByText(ui.wrong.en)).toBeVisible();
+  expect(screen.getByText(wording(sequenceQuestion.why))).toBeVisible();
+  expect(screen.getByRole('button', { name: ui.continue.en })).toBeEnabled();
 });
 
 it('marks a lesson as known when its skill was learned anywhere', async () => {
@@ -60,33 +74,37 @@ it('marks a lesson as known when its skill was learned anywhere', async () => {
     JSON.stringify({ version: 1, progress: { lessons: ['craft/stairs'], skills: ['sequence'] } }),
   );
   await openApp('#/learn');
-  expect(screen.getByRole('link', { name: /^Sequences.*known/ })).toBeVisible();
-  expect(screen.getByRole('link', { name: /^Triplets$/ })).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: inThisOrder(lesson('sequences').title, ui.known) }),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: lesson('triplets').title.en })).toBeVisible();
 });
 
 it('warns before breaking a finished block and lets the player keep the tile', async () => {
   await openApp('#/learn/standard/riichi');
-  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press('Continue');
+  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press(ui.continue.en);
 
-  const hand = () => screen.getByRole('list', { name: 'Your hand' });
+  const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
   const twoMan = () => within(hand()).getByRole('button', { name: '2 Man' });
   await userEvent.click(twoMan());
   await userEvent.click(twoMan());
-  expect(screen.getByRole('alert')).toHaveTextContent('part of a finished block');
-  await press('Keep it');
+  expect(screen.getByRole('alert')).toHaveTextContent(ui.breaksBlock.en);
+  await press(ui.takeBack.en);
   expect(twoMan()).toBeVisible();
 
   await press('Riichi');
   const ninePin = () => within(hand()).getByRole('button', { name: '9 Pin' });
   await userEvent.click(ninePin());
   await userEvent.click(ninePin());
-  expect(await screen.findByText('Your hand is complete!', {}, { timeout: 8000 })).toBeVisible();
-  expect(screen.getByRole('heading', { name: /Riichi.*Ready Declaration/ })).toBeVisible();
+  expect(await screen.findByText(ui.handComplete.en, {}, { timeout: 8000 })).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: new RegExp(`Riichi.*${terms.riichi.en}`) }),
+  ).toBeVisible();
   expect(screen.queryByText('Chi')).not.toBeInTheDocument();
 }, 15_000);
 
 /** The sentence above the hand that tells what just happened, tiles included. */
-const story = () => screen.getByRole('status', { name: 'What just happened' });
+const story = () => screen.getByRole('status', { name: ui.soloStory.en });
 
 const tilesIn = (element: HTMLElement) =>
   within(element)
@@ -95,19 +113,19 @@ const tilesIn = (element: HTMLElement) =>
 
 it('shows every discard and the draw that follows it', async () => {
   await openApp('#/learn/standard/riichi');
-  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press('Continue');
-  expect(story()).toHaveTextContent(/You drew.*Now discard one/);
+  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press(ui.continue.en);
+  expect(story()).toHaveTextContent(wording(ui.soloDrew));
 
   await press('Riichi');
-  const hand = () => screen.getByRole('list', { name: 'Your hand' });
+  const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
   const ninePin = () => within(hand()).getByRole('button', { name: '9 Pin' });
   await userEvent.click(ninePin());
   await userEvent.click(ninePin());
-  expect(story()).toHaveTextContent(/You discarded.*Now you draw a new one/);
+  expect(story()).toHaveTextContent(wording(ui.soloDrawing));
   expect(tilesIn(story())).toEqual(['9 Pin']);
   expect(within(hand()).getAllByRole('button')).toHaveLength(13);
 
-  await waitFor(() => expect(story()).toHaveTextContent(/the one you needed/), {
+  await waitFor(() => expect(story()).toHaveTextContent(wording(ui.soloWon)), {
     timeout: 3000,
   });
   expect(tilesIn(story())).toEqual([expect.stringMatching(/^[25] Sou$/)]);
@@ -116,9 +134,9 @@ it('shows every discard and the draw that follows it', async () => {
 
 it('refuses a wrong move at the table and goes on after the right one', async () => {
   await openApp('#/learn/standard/ron-tsumo');
-  await press('Continue');
-  await press('To the table');
-  const hand = () => screen.getByRole('list', { name: 'Your hand' });
+  await press(ui.continue.en);
+  await press(ui.toTheTable.en);
+  const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
   const twice = async (name: string) => {
     for (let tap = 0; tap < 2; tap++) {
       await userEvent.click(within(hand()).getAllByRole('button', { name })[0]!);
@@ -126,21 +144,25 @@ it('refuses a wrong move at the table and goes on after the right one', async ()
   };
 
   await twice('2 Man');
-  expect(screen.getByText('Not this time.')).toBeVisible();
+  expect(screen.getByText(ui.notThisMove.en)).toBeVisible();
   expect(within(hand()).getByRole('button', { name: '2 Man' })).toBeVisible();
 
-  await twice('East');
+  await twice(tileName('1z').en);
   await userEvent.click(await screen.findByRole('button', { name: 'Ron' }, { timeout: 8000 }));
-  await press('Skip');
-  expect(screen.getByRole('heading', { name: 'You: Ron on Across' })).toBeVisible();
-  await press('Continue');
-  expect(screen.getByText('You win by Ron. Who pays?')).toBeVisible();
+  await press(ui.skip.en);
+  expect(
+    screen.getByRole('heading', {
+      name: `${positionNames.bottom.en}: ${fill(ui.ronOn, { name: positionNames.top }).en}`,
+    }),
+  ).toBeVisible();
+  await press(ui.continue.en);
+  expect(screen.getByText(lesson('ron-tsumo').screens[2]!.text.en)).toBeVisible();
 }, 15_000);
 
 it('shows what a hand loses when it is opened', async () => {
   await openApp('#/learn/standard/open-closed');
-  await press('Continue');
-  await press('Continue');
-  expect(screen.getByRole('heading', { name: 'Open, after one Chi' })).toBeVisible();
-  expect(screen.getByText(/Can’t win without a yaku/)).toBeVisible();
+  await press(ui.continue.en);
+  await press(ui.continue.en);
+  expect(screen.getByRole('heading', { name: ui.openWithChi.en })).toBeVisible();
+  expect(screen.getByText(wording(ui.cannotWin))).toBeVisible();
 });

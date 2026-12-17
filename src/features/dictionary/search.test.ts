@@ -8,6 +8,9 @@ import { searchEntries } from './search';
 const titles = (query: string) =>
   searchEntries(query, 'en').map(({ title }) => terms[title].jp ?? terms[title].en);
 
+/** The words of a text before its first tile or link. */
+const plainStart = (source: string) => source.split(/[[{]/)[0]!;
+
 const allTerms = Object.keys(terms) as TermId[];
 
 describe('search', () => {
@@ -26,22 +29,8 @@ describe('search', () => {
     expect(terms[first!.title].de).toBe(de);
   });
 
-  it.each([
-    'Having Yaku & No Yaku',
-    'Dora Indicator',
-    'Reading Tiles Without Marks',
-    'Prevailing Wind',
-    'Seat Wind',
-    'Dead Wall',
-    'Parent',
-    'Child',
-    'Fuuro',
-    'Exhaustive Draw',
-    'Early Turns',
-    'Early Suji Trap',
-    'Semegaeshi',
-  ])('finds the heading "%s"', (heading) => {
-    expect(searchEntries(heading, 'en').length).toBeGreaterThan(0);
+  it.each(['Parent', 'Child', 'Fuuro', 'Semegaeshi'])('finds the name "%s"', (name) => {
+    expect(searchEntries(name, 'en').length).toBeGreaterThan(0);
   });
 
   it('puts title matches above matches inside a text', () => {
@@ -66,13 +55,14 @@ describe('search', () => {
   });
 
   it('finds what an entry warns about', () => {
-    expect(titles('rob it')).toContain('Kan');
+    const [risk] = entryFor('chi')!.risks!;
+    expect(titles(plainStart(risk!.en))).toContain('Chi');
   });
 
   it('searches the text of the chosen language', () => {
-    const german = searchEntries('Zugreihenfolge', 'de').map(({ title }) => title);
-    expect(german).toContain('wind-tiles');
-    expect(searchEntries('Zugreihenfolge', 'en')).toEqual([]);
+    const query = plainStart(entryFor('wind-tiles')!.summary.de);
+    expect(searchEntries(query, 'de').map(({ title }) => title)).toContain('wind-tiles');
+    expect(searchEntries(query, 'en')).toEqual([]);
   });
 });
 

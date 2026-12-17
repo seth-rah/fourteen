@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t } from './app/language.svelte';
-  import { linkTo, route } from './app/router.svelte';
+  import { linkTo, route, switchTo } from './app/router.svelte';
   import { keepOffer, settings } from './app/store.svelte';
+  import { wideScreen } from './app/wideScreen';
   import { learningNotice } from './content/learningNotice';
   import { ui } from './content/ui';
   import CreditsPage from './features/credits/CreditsPage.svelte';
@@ -63,7 +64,7 @@
     />
   </header>
 
-  <main>
+  <main class:fills-window={route.section === 'dictionary' && wideScreen.current}>
     {#if route.section === 'settings'}
       <SettingsPage />
     {:else if route.section === 'learn'}
@@ -75,7 +76,7 @@
     {:else if route.section === 'scoring'}
       <ScoringPage path={route.path} />
     {:else if route.section === 'dictionary'}
-      <DictionaryPage path={route.path} />
+      <DictionaryPage path={route.path} onopen={(id) => switchTo('dictionary', id)} />
     {:else if route.section === 'drills'}
       <DrillsPage />
     {:else if route.section === 'credits'}
@@ -146,13 +147,25 @@
   }
 
   main {
-    max-width: 62rem;
+    max-width: var(--page-width);
     margin-inline: auto;
     padding: 1rem;
   }
 
+  :global(#app:has(.fills-window)) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .fills-window {
+    --page-width: 74rem;
+    width: 100%;
+    padding-block: 0.5rem 0;
+  }
+
   footer {
-    max-width: 62rem;
+    max-width: var(--page-width);
     margin-inline: auto;
     padding: 2rem 1rem;
   }

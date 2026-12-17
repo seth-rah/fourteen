@@ -1,5 +1,6 @@
 import type { ShapeKind } from '../engine/arrangement';
 import type { Level, Text } from './types';
+import type { YakuTab } from './yaku';
 
 export const ui = {
   tagline: {
@@ -103,12 +104,13 @@ export const ui = {
     en: 'These give you han, but you can’t win with them alone.',
     de: 'Die bringen dir Han, aber mit ihnen allein kannst du nicht gewinnen.',
   },
-  noYakuTab: { en: 'no yaku', de: 'kein Yaku' },
   closed: { en: 'Closed', de: 'Geschlossen' },
   open: { en: 'Open', de: 'Offen' },
   closedOnly: { en: 'Closed hand only', de: 'Nur mit geschlossener Hand' },
   showWhy: { en: 'Show why it counts', de: 'Zeig, warum das zählt' },
   all: { en: 'All', de: 'Alle' },
+  faq: { en: 'FAQ', de: 'FAQ' },
+  yakuCategory: { en: 'Yaku', de: 'Yaku' },
   tiles: { en: 'Tiles', de: 'Steine' },
   match: { en: 'Match', de: 'Partie' },
   other: { en: 'Other', de: 'Weiteres' },
@@ -362,6 +364,9 @@ export const ui = {
   pointTotal: { en: 'Points', de: 'Punkte' },
   result: { en: 'Result', de: 'Ergebnis' },
   matchLength: { en: 'Length', de: 'Länge' },
+  hanchan: { en: 'Hanchan', de: 'Hanchan' },
+  fourPlayers: { en: '4', de: '4' },
+  threePlayers: { en: '3 (Sanma)', de: '3 (Sanma)' },
   eastOnly: { en: 'East only', de: 'Nur Ostrunde' },
   botLevel: { en: 'Opponents', de: 'Gegner' },
   botBeginner: { en: 'Beginner', de: 'Anfänger' },
@@ -476,6 +481,16 @@ export const ui = {
   },
   pointsAt: { en: 'points at', de: 'zeigt auf' },
 } satisfies Record<string, Text>;
+
+export const yakuTabs: Record<YakuTab, Text> = {
+  '1': { en: '1 Han', de: '1 Han' },
+  '2': { en: '2 Han', de: '2 Han' },
+  '3-6': { en: '3–6 Han', de: '3–6 Han' },
+  yakuman: { en: 'Yakuman', de: 'Yakuman' },
+  'double-yakuman': { en: 'Double Yakuman', de: 'Doppelter Yakuman' },
+  bonus: { en: '1 Han (no yaku)', de: '1 Han (kein Yaku)' },
+  ryuukyoku: { en: 'Ryuukyoku', de: 'Ryuukyoku' },
+};
 
 export const levelNames: Record<Level, Text> = {
   essential: { en: 'Essential', de: 'Grundlage' },

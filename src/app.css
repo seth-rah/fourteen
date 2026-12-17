@@ -6,6 +6,7 @@
 }
 
 :root {
+  --page-width: 62rem;
   --accent: #e9a93a;
   --on-accent: #241a05;
   --danger: #e5484d;
