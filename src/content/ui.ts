@@ -255,6 +255,14 @@ export const ui = {
     en: 'Riichi! You keep drawing until the right tile comes.',
     de: 'Riichi! Du ziehst weiter, bis der richtige Stein kommt.',
   },
+  declareRiichiNow: {
+    en: 'You can declare Riichi now. Press Riichi first, then discard.',
+    de: 'Jetzt kannst du Riichi ansagen. Drücke zuerst Riichi und wirf dann einen Stein ab.',
+  },
+  forgotRiichi: {
+    en: 'After this discard only one tile is missing. Declare Riichi before you throw it.',
+    de: 'Nach diesem Abwurf fehlt dir nur noch ein Stein. Sage Riichi an, bevor du ihn abwirfst.',
+  },
   completeWithoutYaku: {
     en: 'Your hand is complete, but it doesn’t have this yaku yet. Keep going.',
     de: 'Deine Hand ist vollständig, enthält diesen Yaku aber noch nicht. Spiele weiter.',

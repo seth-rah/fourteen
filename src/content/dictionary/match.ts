@@ -114,15 +114,19 @@ export const matchEntries: DictionaryEntry[] = [
         de: 'Voraussetzungen sind eine [[closed-hand|geschlossene Hand]], 1.000 Punkte und mindestens 4 Steine in der Mauer.',
       },
       {
-        en: 'You can’t change your hand any more, so you discard whatever you draw.',
+        en: 'You declare it on your turn, right before the discard that leaves you in [[tenpai]].',
+        de: 'Du sagst Riichi in deinem Zug an, direkt vor dem Abwurf, nach dem du in [[tenpai]] bist.',
+      },
+      {
+        en: 'You can’t change your hand any more, so you discard whatever you draw, unless you win with it.',
         de: 'Deine Hand steht danach fest. Du wirfst jeden gezogenen Stein ab, mit dem du nicht gewinnst.',
       },
       {
         en: 'You can also get [[ippatsu]] and [[uradora]].',
         de: 'Zusätzlich sind [[ippatsu]] und [[uradora]] möglich.',
       },
-      { en: 'You can’t fold any more.', de: 'Aussteigen ist danach nicht mehr möglich.' },
     ],
+    risks: [{ en: 'You can’t fold any more.', de: 'Aussteigen ist danach nicht mehr möglich.' }],
     related: ['tenpai', 'dama', 'deposit', 'double-riichi'],
   },
   {

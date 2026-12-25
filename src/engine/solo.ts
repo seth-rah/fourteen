@@ -26,7 +26,8 @@ export interface SoloSetup {
   /** The first draws, in order. */
   firstDraws?: string;
   /** Finishing the hand only counts with this yaku. */
-  goal?: 'tanyao' | 'yakuhai';
+  goal?: 'riichi' | 'tanyao' | 'yakuhai';
+  /** Riichi may be declared although it is not the goal. */
   riichiAllowed?: boolean;
 }
 
@@ -158,7 +159,7 @@ export const isFinished = (state: SoloState): boolean => isComplete(codes(state.
 export const tilesAway = (state: SoloState): number => Math.max(0, shanten(codes(state.hand)));
 
 export const canDeclareRiichi = (state: SoloState, tileId: number): boolean =>
-  state.setup.riichiAllowed === true &&
+  (state.setup.riichiAllowed === true || state.setup.goal === 'riichi') &&
   !state.riichi &&
   shanten(codes(without(state.hand, tileId))) === 0;
 
@@ -180,6 +181,7 @@ export function soloResult(state: SoloState): WinResult | null {
 }
 
 const YAKU_OF_GOAL: Record<NonNullable<SoloSetup['goal']>, string[]> = {
+  riichi: ['riichi'],
   tanyao: ['tanyao'],
   yakuhai: ['haku', 'hatsu', 'chun', 'seat-wind', 'round-wind'],
 };
@@ -231,11 +233,12 @@ export function bestDiscard(state: SoloState): Tile {
     );
 }
 
-export type Setback = 'loses-yaku' | 'breaks-block' | 'step-back';
+export type Setback = 'forgets-riichi' | 'loses-yaku' | 'breaks-block' | 'step-back';
 
-/** Tells whether a discard moves the hand further away although another would not. */
+/** Tells what the player would regret about a discard without Riichi, if anything. */
 export function setbackOf(state: SoloState, tileId: number): Setback | null {
   const tile = state.hand.find(({ id }) => id === tileId)!;
+  if (state.setup.goal === 'riichi' && canDeclareRiichi(state, tileId)) return 'forgets-riichi';
   if (blocksGoal(state, tile)) return null;
   if (carriesGoal(state, tile)) return 'loses-yaku';
   const closest = Math.min(...state.hand.map(({ id }) => distanceAfter(state, id)));

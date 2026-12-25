@@ -31,6 +31,7 @@
   const DRAW_TIME = 700;
   const LOOK_TIME = 1400;
   const SETBACK_TEXTS = {
+    'forgets-riichi': ui.forgotRiichi,
     'loses-yaku': ui.losesYaku,
     'breaks-block': ui.breaksBlock,
     'step-back': ui.stepBack,
@@ -49,6 +50,11 @@
   const isUnfinishedGoal = $derived(isFinished(game) && !isWon);
   const away = $derived(tilesAway(game));
   const canRiichi = $derived(!isWon && game.hand.some(({ id }) => canDeclareRiichi(game, id)));
+  const mustDeclare = $derived(canRiichi && !declares && screen.setup.goal === 'riichi');
+  const help = $derived.by(() => {
+    if (mustDeclare) return ui.declareRiichiNow;
+    return selectedId === null ? ui.tapToSelect : ui.tapAgain;
+  });
   const blocks = $derived(isWon ? splitIntoBlocks(game.hand.map(codeOf)) : null);
   const result = $derived(isWon && screen.explainWin ? soloResult(game) : null);
   const drawn = $derived(codeOf(game.hand.find(({ id }) => id === game.drawnId)!));
@@ -77,6 +83,12 @@
     const setback = declares || game.riichi ? null : setbackOf(game, tileId);
     if (setback) warning = { tileId, setback };
     else discard(tileId);
+  }
+
+  function declareWith(tileId: number) {
+    declares = true;
+    selectedId = tileId;
+    warning = null;
   }
 
   $effect(() => {
@@ -159,15 +171,21 @@
       {@const { tileId, setback } = warning}
       <div class="warning" role="alert">
         <p>{t(SETBACK_TEXTS[setback])}</p>
-        <button class="button primary" type="button" onclick={() => (warning = null)}>
-          {t(ui.takeBack)}
-        </button>
-        <button class="button" type="button" onclick={() => discard(tileId)}>
-          {t(ui.discardAnyway)}
-        </button>
+        {#if setback === 'forgets-riichi'}
+          <button class="button primary" type="button" onclick={() => declareWith(tileId)}>
+            Riichi
+          </button>
+        {:else}
+          <button class="button primary" type="button" onclick={() => (warning = null)}>
+            {t(ui.takeBack)}
+          </button>
+          <button class="button" type="button" onclick={() => discard(tileId)}>
+            {t(ui.discardAnyway)}
+          </button>
+        {/if}
       </div>
     {:else if !game.riichi && !isWon}
-      <p class="help">{t(selectedId === null ? ui.tapToSelect : ui.tapAgain)}</p>
+      <p class="help" class:urgent={mustDeclare}>{t(help)}</p>
       <div class="actions">
         {#if canRiichi}
           <button
@@ -241,7 +259,13 @@
   }
 
   .help {
+    text-align: center;
     color: var(--muted);
+  }
+
+  .urgent {
+    color: inherit;
+    font-weight: 700;
   }
 
   .actions,

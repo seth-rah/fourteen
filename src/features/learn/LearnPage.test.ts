@@ -102,12 +102,18 @@ it('marks a lesson as known when its skill was learned anywhere', async () => {
   expect(screen.getByRole('link', { name: lesson('triplets').title.en })).toBeVisible();
 });
 
-it('warns before breaking a finished block and lets the player keep the tile', async () => {
+const riichiHand = lesson('riichi').screens.findIndex(({ type }) => type === 'solo');
+
+async function openRiichiHand() {
   await openApp('#/learn/standard/riichi');
-  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press(ui.continue.en);
+  for (let screenIndex = 0; screenIndex < riichiHand; screenIndex++) await press(ui.continue.en);
+}
+
+it('warns before breaking a finished block and lets the player keep the tile', async () => {
+  await openRiichiHand();
 
   const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
-  const instruction = lesson('riichi').screens[3]!.text.en;
+  const instruction = lesson('riichi').screens[riichiHand]!.text.en;
   expect(screen.getByText(instruction)).toBeVisible();
   const twoMan = () => within(hand()).getByRole('button', { name: '2 Man' });
   await userEvent.click(twoMan());
@@ -128,6 +134,24 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   expect(screen.queryByText(instruction)).not.toBeInTheDocument();
 }, 15_000);
 
+it('insists on the Riichi declaration before the discard that leaves one tile missing', async () => {
+  await openRiichiHand();
+  const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
+  const ninePin = () => within(hand()).getByRole('button', { name: '9 Pin' });
+  expect(screen.getByText(ui.declareRiichiNow.en)).toBeVisible();
+
+  await userEvent.click(ninePin());
+  await userEvent.click(ninePin());
+  const reminder = screen.getByRole('alert');
+  expect(reminder).toHaveTextContent(ui.forgotRiichi.en);
+  expect(screen.queryByRole('button', { name: ui.discardAnyway.en })).not.toBeInTheDocument();
+  expect(ninePin()).toBeVisible();
+
+  await userEvent.click(within(reminder).getByRole('button', { name: 'Riichi' }));
+  await userEvent.click(ninePin());
+  expect(await screen.findByText(ui.riichiWaiting.en)).toBeVisible();
+}, 15_000);
+
 /** The sentence above the hand that tells what just happened, tiles included. */
 const story = () => screen.getByRole('status', { name: ui.soloStory.en });
 
@@ -137,8 +161,7 @@ const tilesIn = (element: HTMLElement) =>
     .map((tile) => tile.getAttribute('aria-label'));
 
 it('shows every discard and the draw that follows it', async () => {
-  await openApp('#/learn/standard/riichi');
-  for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press(ui.continue.en);
+  await openRiichiHand();
   expect(story()).toHaveTextContent(wording(ui.soloDrew));
 
   await press('Riichi');

@@ -4,7 +4,14 @@ import { fullName, isYaku, leadingName, terms, type TermId } from '../content/te
 import type { Text } from '../content/types';
 import { bestArrangement, isFinishable, shapeKind } from '../engine/arrangement';
 import { blockShape, splitIntoBlocks } from '../engine/shape';
-import { bestDiscard, discardSolo, isSoloWon, startSolo } from '../engine/solo';
+import {
+  bestDiscard,
+  canDeclareRiichi,
+  discardSolo,
+  isSoloWon,
+  startSolo,
+  type SoloState,
+} from '../engine/solo';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
 import { rulesFor } from '../engine/rules';
 import type { MatchState } from '../engine/state';
@@ -160,11 +167,26 @@ const soloScreens = screens.filter(
   (listed): listed is { name: string; screen: SoloScreen } => listed.screen.type === 'solo',
 );
 
+function playSensibly(state: SoloState): SoloState {
+  const { id } = bestDiscard(state);
+  return discardSolo(state, id, { riichi: canDeclareRiichi(state, id) });
+}
+
+it.each(tracks)('$id has a hand that is only won after declaring Riichi', (track) => {
+  const riichiLesson = lessonsOf(track).find(({ teaches }) => teaches.includes('riichi'))!;
+  const { setup } = riichiLesson.screens.find((screen) => screen.type === 'solo')!;
+  let state = startSolo({ ...setup, seed: 1 });
+  for (let turn = 0; turn < 30; turn++) {
+    state = discardSolo(state, bestDiscard(state).id);
+    expect(isSoloWon(state)).toBe(false);
+  }
+});
+
 it.each(soloScreens)('$name is always won with sensible discards', ({ screen }) => {
   for (let seed = 0; seed < 200; seed++) {
     let state = startSolo({ ...screen.setup, seed });
     while (!isSoloWon(state)) {
-      state = discardSolo(state, bestDiscard(state).id);
+      state = playSensibly(state);
       expect(state.draws).toBeLessThanOrEqual(30);
     }
   }
@@ -189,7 +211,7 @@ describe('hands to build alone', () => {
       let state = startSolo({ ...screen.setup, seed });
       expectReadable(state.hand.map(codeOf), name);
       while (!isSoloWon(state)) {
-        state = discardSolo(state, bestDiscard(state).id);
+        state = playSensibly(state);
         expectReadable(state.hand.map(codeOf), name);
       }
     }

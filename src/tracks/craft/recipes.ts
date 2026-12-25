@@ -62,7 +62,10 @@ export const recipes: Record<RecipeId, Recipe> = {
   },
   door: {
     shape: [row('planks', 2), row('planks', 2), row('planks', 2)],
-    hint: { en: 'Door: two columns, three high.', de: 'Tür: zwei Säulen, je drei hoch.' },
+    hint: {
+      en: 'Door: two columns side by side, three high.',
+      de: 'Tür: zwei Säulen direkt nebeneinander, je drei hoch.',
+    },
   },
 };
 

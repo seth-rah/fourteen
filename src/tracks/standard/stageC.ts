@@ -101,17 +101,24 @@ export const stageC: Stage = {
         {
           type: 'say',
           text: {
-            en: 'It costs 1,000 points, and you can’t change your hand any more. From then on you discard whatever you draw.',
+            en: 'You declare it on your turn, when your discard leaves you in [[tenpai]]. Press Riichi first, then throw the tile.',
+            de: 'Du sagst Riichi in deinem Zug an, wenn du nach dem Abwurf in [[tenpai]] bist. Drücke zuerst Riichi und wirf dann den Stein ab.',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'It costs 1,000 points, and you can’t change your hand any more. You discard whatever you draw, unless you win with it.',
             de: 'Die Ansage kostet 1.000 Punkte, und deine Hand steht damit fest. Danach wirfst du jeden gezogenen Stein ab, der sie nicht vollendet.',
           },
         },
         {
           type: 'solo',
           text: {
-            en: 'Play until only one tile is missing. Then turn on Riichi and discard.',
-            de: 'Spiele, bis dir nur noch ein Stein fehlt. Schalte dann Riichi ein und wirf einen Stein ab.',
+            en: 'Play until only one tile is missing. Then press Riichi and discard.',
+            de: 'Spiele, bis dir nur noch ein Stein fehlt. Drücke dann Riichi und wirf einen Stein ab.',
           },
-          setup: { size: 14, hand: '123m456p79s34s22z9p', firstDraws: '8s', riichiAllowed: true },
+          setup: { size: 14, hand: '123m456p79s34s22z9p', firstDraws: '8s', goal: 'riichi' },
           explainWin: true,
         },
       ],

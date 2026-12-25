@@ -454,23 +454,30 @@ export const craftTrack: Track = {
             {
               type: 'say',
               text: {
-                en: 'It costs 1,000 points, and you can’t change your house any more. After that you can only wait.',
-                de: 'Die Ansage kostet 1.000 Punkte, und dein Haus steht damit fest. Danach kannst du nur noch abwarten.',
+                en: 'You declare it on your turn, together with a discard. Press Riichi first, then drop the column you don’t need.',
+                de: 'Du sagst Riichi in deinem Zug an, zusammen mit einem Abwurf. Drücke zuerst Riichi und wirf dann die überflüssige Säule ab.',
+              },
+            },
+            {
+              type: 'say',
+              text: {
+                en: 'It costs 1,000 points and locks your house. After that you drop every column you draw, unless it finishes the house.',
+                de: 'Die Ansage kostet 1.000 Punkte, und dein Haus steht damit fest. Danach wirfst du jede neue Säule ab, die es nicht vollendet.',
               },
             },
             {
               type: 'solo',
               themed: true,
               text: {
-                en: 'Build until only one column is missing. Then turn on Riichi and discard.',
-                de: 'Baue, bis nur noch eine Säule fehlt. Schalte dann Riichi ein und wirf eine Säule ab.',
+                en: 'Build until only one column is missing. Then press Riichi and discard.',
+                de: 'Baue, bis nur noch eine Säule fehlt. Drücke dann Riichi und wirf eine Säule ab.',
               },
               setup: {
                 size: 14,
                 draws: 'no-winds',
                 hand: '123m456p79s34s55z9p',
                 firstDraws: '8s',
-                riichiAllowed: true,
+                goal: 'riichi',
               },
               explainWin: true,
             },

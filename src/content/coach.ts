@@ -90,7 +90,7 @@ export const coachTexts = {
     de: 'Dir fehlt nur noch ein Stein, und {n} passende sind noch im Spiel. Sage Riichi an.',
   },
   locked: {
-    en: 'After Riichi you have to discard whatever you draw.',
+    en: 'After Riichi you have to discard whatever you draw, unless you win with it.',
     de: 'Nach Riichi musst du jeden gezogenen Stein abwerfen, mit dem du nicht gewinnst.',
   },
   tenpai: {
