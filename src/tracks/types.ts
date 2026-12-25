@@ -42,6 +42,7 @@ export type SkillId =
   | 'points'
   | 'fu'
   | 'more-yaku'
+  | 'bigger-waits'
   | 'sanma'
   | 'full-game';
 

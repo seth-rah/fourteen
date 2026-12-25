@@ -5,8 +5,8 @@ export const stageF: Stage = {
   id: 'f',
   title: { en: 'Ready for a full game', de: 'Bereit für eine ganze Partie' },
   goal: {
-    en: 'Learn about draws, defense, points and 3-player rules, then play a whole game with the coach.',
-    de: 'Lerne Unentschieden, Verteidigung, Punkte und das Spiel zu dritt kennen. Danach spielst du mit dem Coach eine ganze Partie.',
+    en: 'Learn about draws, defense, points, bigger waits and 3-player rules, then play a whole game with the coach.',
+    de: 'Lerne Unentschieden, Verteidigung, Punkte, weitere Wartearten und das Spiel zu dritt kennen. Danach spielst du mit dem Coach eine ganze Partie.',
   },
   lessons: [
     {
@@ -501,6 +501,89 @@ export const stageF: Stage = {
           why: {
             en: 'With {345s} you have the same numbers in all three suits. You’ll find the other yaku on the yaku page.',
             de: 'Mit {345s} liegen die gleichen Zahlen in allen drei Farben vor. Die übrigen Yaku findest du auf der Yaku-Seite.',
+          },
+        },
+      ],
+    },
+    {
+      id: 'bigger-waits',
+      title: { en: 'Bigger waits', de: 'Mehr Wartesteine' },
+      teaches: ['bigger-waits'],
+      screens: [
+        {
+          type: 'say',
+          text: {
+            en: 'Five numbers in a row wait for three different tiles. {1p}, {4p} and {7p} each turn {23456p} into two sequences.',
+            de: 'Fünf aufeinanderfolgende Zahlen warten auf drei verschiedene Steine. {1p}, {4p} und {7p} machen aus {23456p} jeweils zwei Sequenzen.',
+          },
+          tiles: ['123p|456p', '234p|456p', '234p|567p'],
+        },
+        {
+          type: 'blocks',
+          text: {
+            en: 'This hand has five in a row. Sort the blocks and pick a tile that finishes it.',
+            de: 'Diese Hand enthält eine solche Fünferreihe. Sortiere die Blöcke und wähle einen Stein, der sie vollendet.',
+          },
+          tiles: '23456p777s123m99m',
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'A triplet with a neighbor also waits for three. You can see {3334s} as {333s} and {4s}, or as {33s} and {34s}.',
+            de: 'Auch ein Drilling mit einem Nachbarn wartet auf drei Steine. {3334s} lässt sich als {333s} und {4s} lesen oder als {33s} und {34s}.',
+          },
+          tiles: ['33s|234s', '333s|44s', '33s|345s'],
+        },
+        {
+          type: 'blocks',
+          text: {
+            en: 'Here you have {3334s}. Sort the hand so that it has a pair, then pick a tile that finishes it.',
+            de: 'Hier hast du {3334s}. Sortiere die Hand so, dass sie ein Paar enthält, und wähle einen Stein, der sie vollendet.',
+          },
+          tiles: '3334s123m678p111z',
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'If only the pair is missing, four in a row wait for two tiles. {4p} or {7p} gives {4567p} a pair and a sequence.',
+            de: 'Fehlt nur noch das Paar, warten vier aufeinanderfolgende Zahlen auf zwei Steine. {4567p} wird durch {4p} oder {7p} zu Paar und Sequenz.',
+          },
+          tiles: ['44p|567p', '456p|77p'],
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'With two pairs, either one can become the last triplet. {55p} and {77s} wait for {5p} and {7s}.',
+            de: 'Bei zwei Paaren kann jedes der beiden zum letzten Drilling werden. {55p} und {77s} warten auf {5p} und {7s}.',
+          },
+          tiles: ['555p|77s', '55p|777s'],
+        },
+        {
+          type: 'pick',
+          text: {
+            en: 'The rest of your hand is three finished groups. Which four tiles can win with the most tiles?',
+            de: 'Der Rest deiner Hand besteht aus drei vollständigen Gruppen. Bei welchen vier Steinen gibt es die meisten Wartesteine?',
+          },
+          options: [
+            { tiles: '6667s' },
+            {
+              tiles: '2345p',
+              whyNot: {
+                en: '{2345p} only waits for {2p} and {5p}. You hold one of each, so 6 are left.',
+                de: '{2345p} wartet nur auf {2p} und {5p}. Je einen davon hast du selbst, also bleiben 6 übrig.',
+              },
+            },
+            {
+              tiles: '44m88p',
+              whyNot: {
+                en: '{44m} and {88p} wait for {4m} and {8p}. You hold two of each, so only 4 are left.',
+                de: '{44m} und {88p} warten auf {4m} und {8p}. Je zwei davon hast du selbst, also bleiben nur 4 übrig.',
+              },
+            },
+          ],
+          why: {
+            en: '{6667s} waits for {5s}, {7s} and {8s}, and 11 of those are left.',
+            de: '{6667s} wartet auf {5s}, {7s} und {8s}, und davon sind noch 11 übrig.',
           },
         },
       ],

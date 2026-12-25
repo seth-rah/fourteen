@@ -461,22 +461,6 @@ export const stageB: Stage = {
           },
         },
         {
-          type: 'say',
-          text: {
-            en: 'Five numbers in a row are even better. {1p}, {4p} and {7p} each turn {23456p} into two sequences.',
-            de: 'Noch besser sind fünf aufeinanderfolgende Zahlen. {1p}, {4p} und {7p} machen aus {23456p} jeweils zwei Sequenzen.',
-          },
-          tiles: ['123p|456p', '234p|456p', '234p|567p'],
-        },
-        {
-          type: 'blocks',
-          text: {
-            en: 'This hand has five in a row. Sort the blocks and pick a tile that finishes it.',
-            de: 'Diese Hand enthält eine solche Fünferreihe. Sortiere die Blöcke und wähle einen Stein, der sie vollendet.',
-          },
-          tiles: '23456p777s123m99m',
-        },
-        {
           type: 'solo',
           text: {
             en: 'Now build a full hand with every tile in the game.',

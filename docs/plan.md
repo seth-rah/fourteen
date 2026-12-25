@@ -458,7 +458,7 @@ lesson hand is winnable.
 |---|---|
 | D. Playing against others | 17 Turns and discards · 18 Ron and Tsumo · 19 Furiten (all three kinds) · 20 Riichi at the table: deposit, Ippatsu, and the danger of being locked in · 21 Dora, Red Fives, Ura Dora |
 | E. Taking tiles from others | 22 Pon · 23 Chi · 24 Closed or open: what you give up · 25 Calling without a yaku · 26 Kan and its danger · 27 Kuikae |
-| F. Ready for a full game | 28 Draws, dealer, Honba · 29 Defense: Genbutsu, Suji, folding · 30 From han to points · 31 Counting fu · 32 More yaku · 33 Playing with three · 34 Guided full game with the coach |
+| F. Ready for a full game | 28 Draws, dealer, Honba · 29 Defense: Genbutsu, Suji, folding · 30 From han to points · 31 Counting fu · 32 More yaku · 33 Bigger waits: five in a row, triplet with a neighbor, four in a row, two pairs · 34 Playing with three · 35 Guided full game with the coach |
 
 Lesson 25 uses the `compare` screen: the same 14 tiles scored twice, closed on one side and called on
 the other. Lost yaku are crossed out, reduced ones show both values, and "Ron possible?" is answered
