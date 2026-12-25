@@ -53,7 +53,10 @@ export const creditGroups: CreditGroup[] = [
       {
         name: 'riichi-score',
         url: 'https://github.com/cwebley/kotenho',
-        note: { en: 'Yaku and fu, MIT licence.', de: 'Yaku und Fu, MIT-Lizenz.' },
+        note: {
+          en: 'Works out yaku and fu, MIT licence.',
+          de: 'Berechnet Yaku und Fu, MIT-Lizenz.',
+        },
       },
       {
         name: 'mahjong-tile-efficiency',
@@ -67,8 +70,8 @@ export const creditGroups: CreditGroup[] = [
         name: 'riichi',
         url: 'https://github.com/1Computer1/riichi',
         note: {
-          en: 'A second scorer by takayama-lily and 1Computer1 that we check ours against, MIT licence.',
-          de: 'Zweiter Punkterechner von takayama-lily und 1Computer1 zur Kontrolle, MIT-Lizenz.',
+          en: 'A second scoring program by takayama-lily and 1Computer1, used to check the points in this app, MIT licence.',
+          de: 'Ein zweiter Punkterechner von takayama-lily und 1Computer1, mit dem die Punkte dieser App überprüft werden, MIT-Lizenz.',
         },
       },
       {

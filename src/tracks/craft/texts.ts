@@ -12,23 +12,26 @@ export const craftTexts = {
   empty: { en: 'empty', de: 'leer' },
   craft: { en: 'Craft', de: 'Herstellen' },
   pickItem: {
-    en: 'Tap an item, then a square. Tap a filled square to take the item back.',
-    de: 'Tippe zuerst einen Gegenstand und dann ein Feld an. Tippst du ein belegtes Feld an, nimmst du den Gegenstand zurück.',
+    en: 'Tap an item, then a square of the crafting grid. Tap a filled square to take its item back.',
+    de: 'Tippe zuerst einen Gegenstand und dann ein Feld der Werkbank an. Tippst du ein belegtes Feld an, nimmst du den Gegenstand zurück.',
   },
-  nothing: { en: 'That doesn’t make anything.', de: 'Daraus lässt sich nichts herstellen.' },
+  nothing: {
+    en: 'Items placed like this don’t make anything.',
+    de: 'So angeordnet lässt sich aus diesen Gegenständen nichts herstellen.',
+  },
   wrongWood: {
-    en: 'The shape is right, but it’s the wrong wood. Oak is for the bed, bamboo for the sticks.',
+    en: 'The shape is right, but the wood is wrong. The bed needs oak planks, and the sticks need bamboo planks.',
     de: 'Die Form stimmt, aber es ist das falsche Holz. Für das Bett brauchst du Eiche, für die Stöcke Bambus.',
   },
   kit: { en: 'Your kit', de: 'Deine Ausrüstung' },
   bambooMissing: {
-    en: 'You’re one bamboo plank short. There’s something in the chest.',
+    en: 'You still need one more bamboo plank. Look in the chest.',
     de: 'Dir fehlt noch ein Bambusbrett. Sieh in der Truhe nach.',
   },
   openChest: { en: 'Open the chest', de: 'Truhe öffnen' },
   bambooFound: {
-    en: 'It’s a bamboo plank, just the one you needed.',
-    de: 'Ein Bambusbrett, genau das hat noch gefehlt.',
+    en: 'There was a bamboo plank in the chest, exactly what you needed.',
+    de: 'In der Truhe war ein Bambusbrett, genau das hat noch gefehlt.',
   },
   ready: {
     en: 'You have food, a bed and a pickaxe, made from exactly 14 items.',
@@ -45,8 +48,8 @@ export const craftTexts = {
   },
   gathered: { en: 'What you gathered', de: 'Was du gesammelt hast' },
   again: { en: 'Watch again', de: 'Noch einmal ansehen' },
-  points: { en: 'How many points is that?', de: 'Wie viele Punkte sind das?' },
-  showMe: { en: 'Show me how it works', de: 'Zeig mir, wie es geht' },
+  points: { en: 'How many points is this hand worth?', de: 'Wie viele Punkte bringt diese Hand?' },
+  showMe: { en: 'Show me how mahjong works', de: 'Zeig mir, wie Mahjong funktioniert' },
 } satisfies Record<string, Text>;
 
 export const mahjongFacts: Text[] = [
@@ -55,15 +58,15 @@ export const mahjongFacts: Text[] = [
     de: 'Vier Spieler versuchen, als Erste eine solche Hand zu vervollständigen.',
   },
   {
-    en: 'Each turn you draw one tile and throw one away. Opening the chest was your last draw.',
-    de: 'In jedem Zug ziehst du einen Stein und wirfst einen ab. Das Öffnen der Truhe war dein letzter Zug.',
+    en: 'Each turn you draw a tile and discard a tile. Opening the chest was your last draw.',
+    de: 'In jedem Zug ziehst du einen Stein und wirfst einen Stein ab. Das Öffnen der Truhe war dein letzter Zug.',
   },
   {
-    en: 'All your groups are three of the same, and you found all of them yourself. That’s very rare.',
-    de: 'Jede deiner Gruppen besteht aus drei gleichen Steinen, und du hast sie alle selbst gefunden. Das kommt sehr selten vor.',
+    en: 'Each of your groups has three of the same tile, and you found every tile yourself. A hand like that is very rare.',
+    de: 'Jede deiner Gruppen besteht aus drei gleichen Steinen, und du hast jeden Stein selbst gefunden. Eine solche Hand ist sehr selten.',
   },
   {
-    en: 'A group can also go up like stairs: 1, 2, 3. You’ll learn that next.',
-    de: 'Eine Gruppe kann auch wie eine Treppe ansteigen: 1, 2, 3. Das lernst du als Nächstes.',
+    en: 'A group can also be three numbers that go up like stairs: 1, 2, 3. You’ll learn about these groups next.',
+    de: 'Eine Gruppe kann auch aus drei Zahlen bestehen, die wie eine Treppe ansteigen: 1, 2, 3. Solche Gruppen lernst du als Nächstes kennen.',
   },
 ];

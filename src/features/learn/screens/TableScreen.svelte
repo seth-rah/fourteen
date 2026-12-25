@@ -62,9 +62,13 @@
   }
 
   function refusalOf(action: Action): Text {
-    if (action.type !== 'discard' || action.tileId === suggestedId) return ui.notThisMove;
+    if (action.type !== 'discard') return ui.notThisMove;
+    const isRightTile = action.tileId === suggestedId;
+    if (isRightTile && action.riichi) return ui.notThisMove;
     const tile = game!.view.hand.find(({ id }) => id === action.tileId)!;
-    return fill(ui.notThisTile, { tile: `{${codeOf(tile)}}` });
+    return fill(isRightTile ? ui.riichiBeforeTile : ui.notThisTile, {
+      tile: `{${codeOf(tile)}}`,
+    });
   }
 
   onDestroy(() => game?.stop());

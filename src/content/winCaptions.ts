@@ -19,8 +19,8 @@ export const yakuCaptions = {
     de: 'Deine Hand war geschlossen, und du hast den Gewinnstein selbst gezogen.',
   },
   pinfu: {
-    en: 'Four sequences, a pair that isn’t worth anything and a two-sided wait.',
-    de: 'Vier Sequenzen, ein Paar ohne eigenen Wert und beidseitiges Warten.',
+    en: 'Four sequences, a pair that isn’t dragons, your own wind or the wind of the round, and a last block that is open on both sides.',
+    de: 'Vier Sequenzen, ein Paar, das weder aus Drachen noch aus deinem Platzwind oder dem Rundenwind besteht, und ein letzter Block, der nach beiden Seiten offen ist.',
   },
   tanyao: {
     en: 'Only numbers from 2 to 8, with no terminals or honors.',
@@ -78,7 +78,7 @@ export const yakuCaptions = {
   suukantsu: { en: 'Four quads.', de: 'Vier Vierlinge.' },
   shousangen: {
     en: 'Two dragon triplets and a pair of the third dragon.',
-    de: 'Zwei Drillinge aus Drachen und ein Paar aus dem dritten.',
+    de: 'Zwei Drillinge aus Drachen und ein Paar aus dem dritten Drachen.',
   },
   daisangen: {
     en: 'Triplets of all three dragons.',
@@ -97,16 +97,16 @@ export const yakuCaptions = {
     de: 'Sieben verschiedene Paare.',
   },
   kokushi: {
-    en: 'One of every terminal and honor, and one of them twice.',
+    en: 'One copy of every terminal and honor, and a second copy of one of these tiles.',
     de: 'Jeder Endstein und jeder Ehrenstein einmal, einer davon doppelt.',
   },
   'kokushi-13': {
-    en: 'You already had all 13, so any of them finished the hand.',
+    en: 'You already had all 13 different terminals and honors, so a second copy of any of these tiles finished the hand.',
     de: 'Du hattest bereits alle 13 verschiedenen Endsteine und Ehrensteine, daher konnte jeder von ihnen die Hand vollenden.',
   },
   shousuushii: {
     en: 'Three wind triplets and a pair of the fourth wind.',
-    de: 'Drei Drillinge aus Winden und ein Paar aus dem vierten.',
+    de: 'Drei Drillinge aus Winden und ein Paar aus dem vierten Wind.',
   },
   daisuushii: {
     en: 'Triplets of all four winds.',
@@ -131,16 +131,16 @@ export const yakuCaptions = {
     de: 'Du hast mit dem letzten Stein der Mauer gewonnen.',
   },
   houtei: {
-    en: 'You won with the very last discard.',
-    de: 'Du hast mit dem allerletzten Abwurf gewonnen.',
+    en: 'You won with the very last discard of the hand.',
+    de: 'Du hast mit dem allerletzten Abwurf der Hand gewonnen.',
   },
   rinshan: {
-    en: 'You won with the replacement tile.',
-    de: 'Du hast mit dem Ersatzstein gewonnen.',
+    en: 'You won with the replacement tile you drew after a Kan or Kita.',
+    de: 'Du hast mit dem Ersatzstein gewonnen, den du nach Kan oder Kita gezogen hast.',
   },
   chankan: {
-    en: 'You took the tile someone added to their Pon.',
-    de: 'Du hast mit dem Stein gewonnen, den ein Gegner zu seinem Pon legen wollte.',
+    en: 'You won with the tile that someone wanted to add to their Pon for a Kan.',
+    de: 'Du hast mit dem Stein gewonnen, den ein Gegner für ein Kan zu seinem Pon legen wollte.',
   },
   tenhou: {
     en: 'The dealer had a finished hand right from the start.',
@@ -165,8 +165,8 @@ export const yakuhaiCaptions = {
 
 export const bonusCaptions = {
   dora: {
-    en: 'The dora is the tile after the indicator. Each one is worth 1 han.',
-    de: 'Dora ist der Stein, der auf den Anzeiger folgt. Jeder davon bringt 1 Han.',
+    en: 'The dora is the tile after the indicator. Each dora is worth 1 han.',
+    de: 'Dora ist der Stein, der auf den Anzeiger folgt. Jede Dora bringt 1 Han.',
   },
   kandora: {
     en: 'Every Kan reveals one more indicator.',
@@ -174,7 +174,7 @@ export const bonusCaptions = {
   },
   uradora: {
     en: 'After Riichi, the tile under the indicator is an indicator too.',
-    de: 'Nach Riichi zählt auch der verdeckte Anzeiger darunter.',
+    de: 'Nach Riichi zählt auch der verdeckte Stein unter dem Anzeiger als Anzeiger.',
   },
   'red-tiles': {
     en: 'Each red five adds 1 han.',
@@ -187,14 +187,14 @@ export const bonusCaptions = {
 } satisfies Record<string, Text>;
 
 export const fuCaptions = {
-  base: { en: 'Every hand', de: 'Jede Hand' },
-  chiitoitsu: { en: 'Seven Pairs, always 25', de: 'Chiitoitsu, immer 25' },
+  base: { en: 'Start for every hand', de: 'Grundwert jeder Hand' },
+  chiitoitsu: { en: 'Seven Pairs, always 25 fu', de: 'Chiitoitsu, immer 25 Fu' },
   triplet: { en: 'Triplet', de: 'Drilling' },
   quad: { en: 'Quad', de: 'Vierling' },
-  pair: { en: 'Value pair', de: 'Paar mit Wert' },
-  'pair-wait': { en: 'Pair wait', de: 'Warten auf das Paar' },
-  'closed-wait': { en: 'Middle wait', de: 'Warten auf eine Lücke' },
-  'edge-wait': { en: 'Edge wait', de: 'Warten am Rand' },
+  pair: { en: 'Pair that gives fu', de: 'Paar, das Fu bringt' },
+  'pair-wait': { en: 'Waiting for the pair', de: 'Warten auf das Paar' },
+  'closed-wait': { en: 'Waiting for a gap', de: 'Warten auf eine Lücke' },
+  'edge-wait': { en: 'Waiting at the edge', de: 'Warten am Rand' },
   'closed-ron': { en: 'Closed hand with Ron', de: 'Geschlossene Hand mit Ron' },
   tsumo: { en: 'Tsumo', de: 'Tsumo' },
 } satisfies Record<string, Text>;

@@ -45,8 +45,8 @@ export const drills: Drill[] = [
     id: 'blocks',
     title: { en: 'Finding blocks', de: 'Blöcke finden' },
     hint: {
-      en: 'Sort a hand into 5 blocks, then finish the ones that are unfinished.',
-      de: 'Sortiere eine Hand in 5 Blöcke und vervollständige, was unfertig ist.',
+      en: 'Sort a hand into 5 blocks, then finish the unfinished blocks.',
+      de: 'Sortiere eine Hand in 5 Blöcke und vervollständige die unfertigen Blöcke.',
     },
     cards: 5,
     makeCard: makeBlockCard,
@@ -61,7 +61,10 @@ export const drills: Drill[] = [
   {
     id: 'shanten',
     title: { en: 'Counting shanten', de: 'Shanten zählen' },
-    hint: { en: 'How far away is the hand?', de: 'Wie viele Steine fehlen der Hand noch?' },
+    hint: {
+      en: 'How many tiles does the hand still need?',
+      de: 'Wie viele Steine fehlen der Hand noch?',
+    },
     cards: 10,
     makeCard: makeDistanceCard,
   },
@@ -73,8 +76,8 @@ export const drills: Drill[] = [
       de: 'Finde den Abwurf, der dich am nächsten an Tenpai bringt.',
     },
     note: {
-      en: 'This drill only looks at how fast you get to [[tenpai]]. In a real game you might throw something else, for example to get a better wait, more points or a safer discard.',
-      de: 'Hier zählt nur, wie schnell du [[tenpai]] erreichst. In einer echten Partie können bessere Wartesteine, mehr Punkte oder ein sicherer Abwurf wichtiger sein.',
+      en: 'This drill only looks at how fast you get to [[tenpai]]. In a real game you might discard something else, for example to get a better wait or more points, or to play safe.',
+      de: 'In dieser Übung zählt nur, wie schnell du [[tenpai]] erreichst. In einer echten Partie können bessere Wartesteine, mehr Punkte oder ein sicherer Abwurf wichtiger sein.',
     },
     cards: 10,
     makeCard: makeDiscardCard,
@@ -82,7 +85,7 @@ export const drills: Drill[] = [
   {
     id: 'yaku',
     title: { en: 'Learning yaku', de: 'Yaku lernen' },
-    hint: { en: 'Which pattern is this?', de: 'Welches Muster ist das?' },
+    hint: { en: 'Which yaku does the hand have?', de: 'Welchen Yaku hat die Hand?' },
     cards: 10,
     makeCard: makeYakuCard,
   },
@@ -96,7 +99,7 @@ export const drills: Drill[] = [
   {
     id: 'fu',
     title: { en: 'Counting fu', de: 'Fu zählen' },
-    hint: { en: 'Add them up, then round up.', de: 'Zähle sie zusammen und runde auf.' },
+    hint: { en: 'Add up all the fu, then round up.', de: 'Zähle alle Fu zusammen und runde auf.' },
     cards: 10,
     makeCard: makeFuCard,
   },

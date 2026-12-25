@@ -65,6 +65,11 @@
     return about(isWon ? ui.soloWon : ui.soloDrew, drawn);
   });
 
+  const betterDiscard = $derived.by(() => {
+    const better = game.hand.find(({ id }) => id === hintId);
+    return better && fill(ui.betterDiscard, { tile: `{${codeOf(better)}}` });
+  });
+
   const isAllowed = (id: number) => {
     if (game.riichi) return id === game.drawnId;
     return !declares || canDeclareRiichi(game, id);
@@ -81,8 +86,9 @@
 
   function tryDiscard(tileId: number) {
     const setback = declares || game.riichi ? null : setbackOf(game, tileId);
-    if (setback) warning = { tileId, setback };
-    else discard(tileId);
+    if (!setback) return discard(tileId);
+    warning = { tileId, setback };
+    if (setback !== 'forgets-riichi') hintId = bestDiscard(game).id;
   }
 
   function declareWith(tileId: number) {
@@ -170,7 +176,10 @@
     {#if warning}
       {@const { tileId, setback } = warning}
       <div class="warning" role="alert">
-        <p>{t(SETBACK_TEXTS[setback])}</p>
+        <p>
+          {t(SETBACK_TEXTS[setback])}
+          {#if setback !== 'forgets-riichi' && betterDiscard}<RichText text={betterDiscard} />{/if}
+        </p>
         {#if setback === 'forgets-riichi'}
           <button class="button primary" type="button" onclick={() => declareWith(tileId)}>
             Riichi

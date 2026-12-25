@@ -233,6 +233,7 @@
 
   .tiles {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 2px;
     align-items: flex-end;
   }
@@ -440,5 +441,9 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     gap: 0.5rem;
+  }
+
+  .controls .button {
+    padding-inline: clamp(0.4rem, 2.5cqi, 1.2rem);
   }
 </style>

@@ -115,13 +115,13 @@ function whyNotThisYaku(id: TermId, { input }: WinResult): Text {
   const name = fullName(id);
   if (closedOnly && input.melds.some(({ kind }) => kind !== 'ankan')) {
     return {
-      en: `${name.en} needs a closed hand, but this one is open.`,
-      de: `${name.de} verlangt eine geschlossene Hand, diese ist aber offen.`,
+      en: `${name.en} needs a closed hand, but this hand is open.`,
+      de: `${name.de} verlangt eine geschlossene Hand, diese Hand ist aber offen.`,
     };
   }
   return {
-    en: `${name.en}: ${summary.en} That’s not the case here.`,
-    de: `${name.de}: ${summary.de} Das trifft auf diese Hand nicht zu.`,
+    en: `${name.en}: ${summary.en} This hand doesn’t match that pattern.`,
+    de: `${name.de}: ${summary.de} Diese Hand entspricht dem Muster nicht.`,
   };
 }
 
@@ -198,8 +198,14 @@ const EASY_HAN = 4;
 function offBy(difference: number, inUnit: (count: number) => Text): Text {
   const amount = inUnit(Math.abs(difference));
   return difference > 0
-    ? { en: `That’s ${amount.en} too many.`, de: `Damit liegst du um ${amount.de} zu hoch.` }
-    : { en: `That’s ${amount.en} too few.`, de: `Damit liegst du um ${amount.de} zu niedrig.` };
+    ? {
+        en: `Your answer is ${amount.en} too high.`,
+        de: `Deine Antwort liegt um ${amount.de} zu hoch.`,
+      }
+    : {
+        en: `Your answer is ${amount.en} too low.`,
+        de: `Deine Antwort liegt um ${amount.de} zu niedrig.`,
+      };
 }
 
 const addedUp = ({ steps }: Explanation, language: Language): string =>
@@ -218,7 +224,7 @@ export const makeHanCard: CardMaker = (rng, isHard) =>
       wrong.filter((value) => value > 0),
     )!;
     return {
-      question: { en: 'How many han?', de: 'Wie viele Han?' },
+      question: { en: 'How many han does this hand have?', de: 'Wie viele Han hat diese Hand?' },
       win: result,
       options: toAnswers(
         answers,
@@ -226,8 +232,8 @@ export const makeHanCard: CardMaker = (rng, isHard) =>
         (value) =>
           bonus > 0 && value === han - bonus
             ? {
-                en: `That’s only the yaku. The bonus tiles add ${bonus} han.`,
-                de: `Das sind nur die Yaku. Die Bonus-Steine bringen noch ${bonus} Han dazu.`,
+                en: `Your answer only counts the yaku. The bonus tiles add ${bonus} han.`,
+                de: `Deine Antwort zählt nur die Yaku. Die Bonus-Steine bringen noch ${bonus} Han dazu.`,
               }
             : offBy(value - han, inHan),
       ),
@@ -248,8 +254,8 @@ const withNothingAdded = (fu: number): Text =>
         de: `Sieben Paare sind immer ${fu} Fu wert, und nichts kommt hinzu.`,
       }
     : {
-        en: `Every hand starts at ${fu} fu, and nothing in this one adds more.`,
-        de: `Jede Hand beginnt bei ${fu} Fu, und bei dieser kommt nichts hinzu.`,
+        en: `Every hand starts at ${fu} fu, and nothing in this hand adds more.`,
+        de: `Jede Hand beginnt bei ${fu} Fu, und bei dieser Hand kommt nichts hinzu.`,
       };
 
 export const makeFuCard: CardMaker = (rng, isHard) =>
@@ -272,16 +278,16 @@ export const makeFuCard: CardMaker = (rng, isHard) =>
     const whyNotRaw: Record<Explanation['fuRounding'], Text> = {
       exact: offBy(rawFu - fu, inFu),
       up: {
-        en: `${rawFu} is the sum, but fu are always rounded up to the next ten.`,
-        de: `${rawFu} ist die Summe, Fu werden aber immer auf den nächsten Zehner aufgerundet.`,
+        en: `${rawFu} fu is the sum, but fu are always rounded up to the next ten.`,
+        de: `${rawFu} Fu ist die Summe, Fu werden aber immer auf den nächsten Zehner aufgerundet.`,
       },
       'open-minimum': {
-        en: `${rawFu} is the sum, but an open hand counts as at least ${fu} fu.`,
-        de: `${rawFu} ist die Summe, eine offene Hand zählt aber mindestens ${fu} Fu.`,
+        en: `${rawFu} fu is the sum, but an open hand counts as at least ${fu} fu.`,
+        de: `${rawFu} Fu ist die Summe, eine offene Hand zählt aber mindestens ${fu} Fu.`,
       },
     };
     return {
-      question: { en: 'How much fu?', de: 'Wie viele Fu?' },
+      question: { en: 'How much fu does this hand have?', de: 'Wie viele Fu hat diese Hand?' },
       win: result,
       options: toAnswers(
         withWrongAnswers(fu, wrong)!,
@@ -301,13 +307,14 @@ function paymentText(payment: Payment): Text {
   const { fromDealer, fromOther } = payment;
   if (fromDealer === 0) {
     return {
-      en: `${numberIn(fromOther, 'en')} from each`,
-      de: `${numberIn(fromOther, 'de')} von jedem`,
+      en: `${numberIn(fromOther, 'en')} from each player`,
+      de: `${numberIn(fromOther, 'de')} von jedem Spieler`,
     };
   }
-  return inBothLanguages(
-    (language) => `${numberIn(fromOther, language)} / ${numberIn(fromDealer, language)}`,
-  );
+  return {
+    en: `${numberIn(fromOther, 'en')} from each non-dealer, ${numberIn(fromDealer, 'en')} from the dealer`,
+    de: `${numberIn(fromOther, 'de')} von jedem Nichtgeber, ${numberIn(fromDealer, 'de')} vom Geber`,
+  };
 }
 
 const DEALER = 0;
@@ -323,7 +330,7 @@ export const makeScoreCard: CardMaker = (rng, isHard) =>
     const withOtherHan = (count: number) => ({
       label: worth(count),
       whyNot: {
-        en: `That’s what a hand with ${inHan(count).en} would be worth.`,
+        en: `Your answer is what a hand with ${inHan(count).en} would be worth.`,
         de: `So viel wäre eine Hand mit ${inHan(count).de} wert.`,
       },
     });
@@ -331,11 +338,11 @@ export const makeScoreCard: CardMaker = (rng, isHard) =>
       label: worth(han, !isDealer),
       whyNot: isDealer
         ? {
-            en: 'That’s what a non-dealer would get, but you’re the dealer.',
+            en: 'Your answer is what a non-dealer would get, but you’re the dealer.',
             de: 'So viel bekäme ein Nichtgeber, du bist aber der Geber.',
           }
         : {
-            en: 'That’s what the dealer would get, but you’re not the dealer.',
+            en: 'Your answer is what the dealer would get, but you’re not the dealer.',
             de: 'So viel bekäme der Geber, du bist aber nicht der Geber.',
           },
     };
@@ -350,7 +357,10 @@ export const makeScoreCard: CardMaker = (rng, isHard) =>
     if (!answers) return null;
     const mistakeOf = (answer: string) => wrong.find(({ label }) => label.en === answer)!;
     return {
-      question: { en: 'How many points?', de: 'Wie viele Punkte?' },
+      question: {
+        en: 'How many points do you get for this hand?',
+        de: 'Wie viele Punkte bekommst du für diese Hand?',
+      },
       win: result,
       options: toAnswers(
         answers,

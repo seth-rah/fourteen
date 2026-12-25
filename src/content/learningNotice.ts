@@ -15,8 +15,8 @@ export const learningNotice = {
   tableTag: { en: 'Learning table', de: 'Lerntisch' },
   aidTag: { en: 'Learning aid', de: 'Lernhilfe' },
   afterGame: {
-    en: 'You played with learning aids. In other places you have to spot all of this yourself.',
-    de: 'Du hast mit Lernhilfen gespielt. Anderswo musst du all das selbst erkennen.',
+    en: 'You played with learning aids. In other apps and at a real table, you have to spot your waiting tiles, your yaku and dangerous tiles yourself.',
+    de: 'Du hast mit Lernhilfen gespielt. In anderen Apps und am echten Tisch musst du deine Wartesteine, deine Yaku und gefährliche Steine selbst erkennen.',
   },
 } satisfies Record<string, Text>;
 
@@ -36,4 +36,8 @@ export const learningAids: Text[] = [
   },
   { en: 'Shiny [[dora]]', de: 'Glänzende [[dora]]' },
   { en: 'Corner marks on the tiles', de: 'Eckzeichen auf den Steinen' },
+  {
+    en: 'After each hand, an explanation of what cost you a win or points',
+    de: 'Nach jeder Hand eine Erklärung, was dich einen Sieg oder Punkte gekostet hat',
+  },
 ];

@@ -13,7 +13,7 @@ export const scoringEntries: DictionaryEntry[] = [
     },
     points: [
       {
-        en: 'Up to 4 han, each one roughly doubles the points.',
+        en: 'Up to 4 han, each han roughly doubles the points.',
         de: 'Bis 4 Han verdoppelt jedes weitere Han die Punkte ungefähr.',
       },
       {
@@ -21,7 +21,7 @@ export const scoringEntries: DictionaryEntry[] = [
         de: 'Ab 5 Han spielen Fu keine Rolle mehr.',
       },
       {
-        en: '5 Mangan, 6–7 Haneman, 8–10 Baiman, 11–12 Sanbaiman, 13+ Yakuman.',
+        en: '5 han: Mangan, 6–7: Haneman, 8–10: Baiman, 11–12: Sanbaiman, 13 or more: Yakuman.',
         de: '5 Han: Mangan, 6–7: Haneman, 8–10: Baiman, 11–12: Sanbaiman, ab 13: Yakuman.',
       },
     ],
@@ -33,21 +33,21 @@ export const scoringEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['who pays', 'payment'],
     summary: {
-      en: 'With [[ron]], the player who discarded pays everything. With [[tsumo]], everyone pays a share.',
-      de: 'Bei [[ron]] zahlt nur, wer den Stein abgeworfen hat. Bei [[tsumo]] zahlen alle einen Teil.',
+      en: 'With [[ron]], the player who discarded the winning tile pays everything. With [[tsumo]], everyone pays a share.',
+      de: 'Bei [[ron]] zahlt nur, wer den Gewinnstein abgeworfen hat. Bei [[tsumo]] zahlen alle einen Teil.',
     },
     points: [
       {
-        en: 'The dealer gets 1.5 times as much for a win.',
-        de: 'Der Geber erhält für einen Sieg das 1,5-Fache.',
+        en: 'The dealer gets 1.5 times as many points for a win as a non-dealer.',
+        de: 'Der Geber erhält für einen Sieg 1,5-mal so viele Punkte wie ein Nichtgeber.',
       },
       {
-        en: 'If someone else wins by Tsumo, the dealer pays half of it.',
-        de: 'Gewinnt jemand anderes mit Tsumo, zahlt der Geber die Hälfte.',
+        en: 'If someone else wins by Tsumo, the dealer pays half of the points.',
+        de: 'Gewinnt jemand anderes mit Tsumo, zahlt der Geber die Hälfte der Punkte.',
       },
       {
-        en: 'Every [[honba]] adds 300 (200 with three players), and every [[deposit|deposit]] adds 1,000.',
-        de: 'Jeder [[honba]] bringt 300 Punkte zusätzlich (zu dritt 200), jeder [[deposit|Einsatz]] 1.000.',
+        en: 'Every [[honba]] gives the winner 300 extra points (200 with three players), and every [[deposit|Riichi stick]] on the table 1,000.',
+        de: 'Jeder [[honba]] bringt dem Gewinner 300 Punkte zusätzlich (zu dritt 200), jeder [[deposit|Riichi-Stab]] auf dem Tisch 1.000.',
       },
     ],
     related: ['hand-scoring', 'dealer-non-dealer', 'honba'],
@@ -63,12 +63,12 @@ export const scoringEntries: DictionaryEntry[] = [
     },
     points: [
       {
-        en: 'With four players: (points − 25,000) ÷ 1,000, then +15, +5, −5 or −15.',
-        de: 'Zu viert: (Punkte − 25.000) ÷ 1.000, dann +15, +5, −5 oder −15.',
+        en: 'With four players: (points − 25,000) ÷ 1,000, then +15 for first place, +5 for second, −5 for third or −15 for fourth.',
+        de: 'Zu viert: (Punkte − 25.000) ÷ 1.000, dann +15 für den ersten Platz, +5 für den zweiten, −5 für den dritten oder −15 für den vierten.',
       },
       {
-        en: 'With three players: (points − 35,000) ÷ 1,000, then +15, 0 or −15.',
-        de: 'Zu dritt: (Punkte − 35.000) ÷ 1.000, dann +15, 0 oder −15.',
+        en: 'With three players: (points − 35,000) ÷ 1,000, then +15 for first place, 0 for second or −15 for third.',
+        de: 'Zu dritt: (Punkte − 35.000) ÷ 1.000, dann +15 für den ersten Platz, 0 für den zweiten oder −15 für den dritten.',
       },
       {
         en: 'Not coming last is often worth more than winning another hand.',
@@ -83,12 +83,12 @@ export const scoringEntries: DictionaryEntry[] = [
     level: 'advanced',
     aliases: ['takame', 'best reading'],
     summary: {
-      en: 'If you can read a hand in more than one way, the one that’s worth the most counts.',
-      de: 'Lässt sich eine Hand auf mehrere Arten aufteilen, zählt die wertvollste.',
+      en: 'If you can read a hand in more than one way, the most valuable reading counts.',
+      de: 'Lässt sich eine Hand auf mehrere Arten aufteilen, zählt die wertvollste Aufteilung.',
     },
     points: [
       {
-        en: '{112233m}{778899p}{55s} is seven pairs, but it’s also [[ryanpeikou]]. Ryanpeikou is worth more, so it counts.',
+        en: '{112233m}{778899p}{55s} is seven pairs, but it’s also [[ryanpeikou]]. Ryanpeikou is worth more, so Ryanpeikou counts.',
         de: '{112233m}{778899p}{55s} sind sieben Paare, aber auch [[ryanpeikou]]. Gezählt wird Ryanpeikou, weil dieser Yaku mehr wert ist.',
       },
     ],

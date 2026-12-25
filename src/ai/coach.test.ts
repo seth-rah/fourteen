@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { coachTexts } from '../content/coach';
 import { fill } from '../content/fill';
-import { positionNames } from '../content/positions';
+import { sentenceNames } from '../content/positions';
 import { ui } from '../content/ui';
 import { oneOf, wording } from '../content/wording.testkit';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
@@ -57,7 +57,7 @@ it('names who is dangerous and drops the blocks while folding', () => {
     ({ players, turn }) => turn === LEARNER && players[1]!.riichi,
   );
   const { nudge, blocks, helpful } = advise(view);
-  const asked = fill(nudges.fold, { who: positionNames.right });
+  const asked = fill(nudges.fold, { who: sentenceNames.right });
   expect(nudge!.en).toBe(asked.en);
   expect(nudge!.de).toBe(asked.de);
   expect(blocks).toBeNull();
@@ -235,6 +235,6 @@ it('says why a possible Kan is not advised', () => {
     ({ players, turn }) => turn === LEARNER && players[1]!.riichi,
   );
   expect(advise(risky).aside!.en).toBe(
-    fill(coachTexts.kanRisky, { tile: '{1z}', who: positionNames.right }).en,
+    fill(coachTexts.kanRisky, { tile: '{1z}', who: sentenceNames.right }).en,
   );
 });

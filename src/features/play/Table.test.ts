@@ -100,6 +100,7 @@ it('shows what a Riichi would wait for and how many copies are left', async () =
   expect(screen.getByText(wording(ui.riichiPick))).toBeVisible();
 
   await user.click(ownTile(east));
+  expect(screen.getByText(wording(ui.riichiThrow))).toBeVisible();
   expect(faceUpIn(waits())).toEqual(expect.arrayContaining(['4 Sou', '7 Sou']));
   expect(within(waits()).getByText('× 4')).toBeVisible();
   expect(within(waits()).getByText('× 3')).toBeVisible();

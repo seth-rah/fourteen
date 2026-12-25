@@ -64,6 +64,9 @@ may mention mahjong before the reveal, so it gets no app manifest, and no
 service worker is registered for a new visitor.
 The name Minecraft never appears in a title. All pixel art is original; never add Mojang assets.
 
+After a hand, `HandReview` explains what cost the player a win or points (`src/content/mishaps.ts`) and links to the
+dictionary. Lessons are only named there and linked after the game, because opening one would end the game.
+
 Bots and coach see only a `PlayerView`, and run on the main thread because a decision takes a few
 milliseconds.
 
@@ -87,6 +90,12 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
 - A lesson screen has at most 2 short sentences and 140 visible characters. A dictionary summary has at most 2 sentences plus up
   to 4 bullets and 3 `risks`. A text that mentions an open hand links to `open-hand`.
 - A hand that the player builds or sorts in a lesson uses one suit only up to 8 tiles. Larger ones use at least two suits.
+- Every text stands on its own, because readers miss context. It names the thing it means: "Which tile do you discard?",
+  never "Which one can go?". `src/content/descriptive.test.ts` finds the usual vague words in both languages.
+  A text never starts with "It" or "They" for something that only the heading or the previous text names. Numbers carry their unit.
+  A tile is always "discarded" / "abgeworfen", never "thrown". A count of tiles says that it counts copies and of which tile:
+  "There are only four copies of {5p} in the whole game", never "4 tiles".
+  In a sentence, players are named with `sentenceNames` ("The player on your right"); `positionNames` ("Right") is for labels.
 - Every wrong answer has a `whyNot` that names it and says what is wrong with it. `why` only talks about the right one.
 - In a `tiles` row `|` separates blocks, and a loose tile stands alone. A row that shows no blocks says so with `showsNoBlocks`.
 - Lessons name a yaku only through a marker or `fullName`, so that its English meaning is always shown.

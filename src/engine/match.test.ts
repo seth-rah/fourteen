@@ -219,6 +219,32 @@ describe('Furiten', () => {
   });
 });
 
+describe('missed wins', () => {
+  const missedBy = (table: Table) =>
+    table.events
+      .filter((event) => event.type === 'missed-win')
+      .map(({ seat, tile, reason }) => ({ seat, tile: codeOf(tile), reason }));
+
+  it('reports a win that Furiten blocks', () => {
+    const table = new Table({ hands: [JUNK, DRAGON_WAIT, JUNK, JUNK], draws: '9m6z5z' });
+    table.discard('9m').passAll().discard('6z').passAll().discard('5z');
+    expect(missedBy(table)).toEqual([{ seat: 1, tile: '5z', reason: 'furiten' }]);
+  });
+
+  it('reports a complete hand that has no yaku', () => {
+    const table = new Table({ hands: [JUNK, '123p345p678m46s99m', JUNK, JUNK], draws: '5s' });
+    table.discard('5s');
+    expect(missedBy(table)).toEqual([{ seat: 1, tile: '5s', reason: 'no-yaku' }]);
+  });
+
+  it('reports nothing when the player may win', () => {
+    const table = new Table({ hands: [JUNK, DRAGON_WAIT, JUNK, JUNK], draws: '5z' });
+    table.discard('5z');
+    expect(table.can(1, 'ron')).toBe(true);
+    expect(missedBy(table)).toEqual([]);
+  });
+});
+
 describe('kan', () => {
   const shownDora = (table: Table) => viewFor(table.state, 0).doraIndicators.length;
 

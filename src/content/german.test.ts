@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drills } from '../features/drills/drills';
 import { terms } from './terms';
+import { textModules, textsIn } from './texts.testkit';
 import { createRng } from '../engine/rng';
 import { TILE_KINDS } from '../engine/tiles';
 
@@ -29,39 +30,20 @@ const readable = (text: string): string =>
     text.replace(LINK_TARGETS, '').replace(TILES_AND_VALUES, ''),
   );
 
-function germanTextsIn(value: unknown, seen = new Set<unknown>()): string[] {
-  if (typeof value !== 'object' || value === null || seen.has(value)) return [];
-  seen.add(value);
-  const own = 'de' in value && typeof value.de === 'string' ? [value.de] : [];
-  return [...own, ...Object.values(value).flatMap((inner) => germanTextsIn(inner, seen))];
-}
-
 const englishIn = (value: unknown): string[] =>
-  germanTextsIn(value).filter((text) =>
+  textsIn(value, 'de').filter((text) =>
     [ENGLISH, UNIT_IN_LOWER_CASE].some((mistake) => mistake.test(readable(text))),
   );
 
 describe('German texts', () => {
-  const modules = import.meta.glob(
-    [
-      './**/*.ts',
-      '../tracks/**/*.ts',
-      '../features/*/*.ts',
-      '!**/*.test.ts',
-      '!**/*.testkit.ts',
-      '!**/*.svelte.ts',
-      '!**/main.ts',
-    ],
-    { eager: true },
-  );
-
   it('are found', () => {
     expect(
-      germanTextsIn(Object.values(modules).map((module) => ({ ...(module as object) }))).length,
+      Object.values(textModules).flatMap((module) => textsIn({ ...(module as object) }, 'de'))
+        .length,
     ).toBeGreaterThan(900);
   });
 
-  it.each(Object.entries(modules))('contain no English words: %s', (_, module) => {
+  it.each(Object.entries(textModules))('contain no English words: %s', (_, module) => {
     expect(englishIn({ ...(module as object) })).toEqual([]);
   });
 

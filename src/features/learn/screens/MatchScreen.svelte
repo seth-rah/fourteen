@@ -22,5 +22,6 @@
     finishLabel={ui.continue}
     onleave={() => (isPlaying = false)}
     onfinish={onfinished}
+    onrepeat={onfinished}
   />
 {/if}

@@ -5,10 +5,12 @@ import {
   isKan,
   kanCount,
   kuikaeTypes,
+  missedWinReason,
   turnActions,
   waitsOf,
   winOn,
   type Claim,
+  type WinningTile,
 } from './legal';
 import { basicPoints, paymentFor, settle } from './points';
 import { deriveSeed } from './rng';
@@ -180,6 +182,17 @@ function draw(state: MatchState, seat: Seat, events: GameEvent[], replacement = 
   state.kuikae = null;
   state.phase = { type: 'turn', seat };
   events.push({ type: 'draw', seat, tile, replacement });
+  reportMissedWin(state, seat, { tile, by: 'tsumo' }, events);
+}
+
+function reportMissedWin(
+  state: MatchState,
+  seat: Seat,
+  winning: WinningTile,
+  events: GameEvent[],
+): void {
+  const reason = missedWinReason(state, seat, winning);
+  if (reason) events.push({ type: 'missed-win', seat, tile: winning.tile, reason });
 }
 
 function removeFromHand(player: PlayerState, ids: number[]): Tile[] {
@@ -246,6 +259,7 @@ function offerClaim(state: MatchState, claim: Claim, events: GameEvent[]): void 
     if (actions.length > 0) options[seat] = actions;
   }
   const completes = others.filter((seat) => completesShape(state, seat, tile));
+  completes.forEach((seat) => reportMissedWin(state, seat, { tile, by: 'ron', source }, events));
   state.phase = { type: 'claims', tile, from, source, options, answers: {}, completes };
   if (Object.keys(options).length === 0) resolveClaims(state, events);
 }

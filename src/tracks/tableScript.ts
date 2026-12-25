@@ -33,7 +33,7 @@ export function suggestedDiscard(expected: Expected, view: PlayerView): number |
   return candidates[0]?.id ?? null;
 }
 
-/** Plays the other seats: they never call and throw away what they draw. */
+/** Plays the other seats: they never call and discard what they draw. */
 export const scriptedRival =
   ({ rivalRiichi }: TableScreen) =>
   ({ seat, legal, drawnId, players }: PlayerView): Action => {

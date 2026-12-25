@@ -41,30 +41,33 @@ export const recipes: Record<RecipeId, Recipe> = {
   'stone-pickaxe': {
     shape: [row('cobblestone'), [null, 'stick', null], [null, 'stick', null]],
     hint: {
-      en: 'Stone pickaxe: cobblestone across the top, two sticks below the middle.',
+      en: 'Stone pickaxe: a row of cobblestone at the top, and two sticks below it in the middle.',
       de: 'Steinspitzhacke: oben eine Reihe Bruchstein, darunter in der Mitte zwei Stöcke.',
     },
   },
   stairs: {
     shape: [[null, null, 'cobblestone'], [null, 'cobblestone', 'cobblestone'], row('cobblestone')],
     hint: {
-      en: 'Stairs: columns of one, two and three blocks.',
-      de: 'Treppe: Säulen aus einem, zwei und drei Blöcken.',
+      en: 'Stairs: three columns of cobblestone that are one, two and three blocks high.',
+      de: 'Treppe: drei Säulen aus Bruchstein, die einen, zwei und drei Blöcke hoch sind.',
     },
   },
   slab: {
     shape: [row('cobblestone')],
-    hint: { en: 'Slab: three blocks side by side.', de: 'Stufe: drei Blöcke nebeneinander.' },
+    hint: {
+      en: 'Slab: three cobblestone side by side.',
+      de: 'Stufe: dreimal Bruchstein nebeneinander.',
+    },
   },
   wall: {
     shape: [row('cobblestone'), row('cobblestone')],
-    hint: { en: 'Wall: two full rows.', de: 'Mauer: zwei volle Reihen.' },
+    hint: { en: 'Wall: two full rows of cobblestone.', de: 'Mauer: zwei volle Reihen Bruchstein.' },
   },
   door: {
     shape: [row('planks', 2), row('planks', 2), row('planks', 2)],
     hint: {
-      en: 'Door: two columns side by side, three high.',
-      de: 'Tür: zwei Säulen direkt nebeneinander, je drei hoch.',
+      en: 'Door: two columns of oak planks side by side, both three planks high.',
+      de: 'Tür: zwei Säulen aus Eichenholzbrettern direkt nebeneinander, beide drei Bretter hoch.',
     },
   },
 };

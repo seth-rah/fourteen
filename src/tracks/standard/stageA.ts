@@ -24,7 +24,7 @@ export const stageA: Stage = {
         },
         {
           type: 'pick',
-          text: { en: 'Which one is 7 Pin?', de: 'Welcher Stein ist die 7 Pin?' },
+          text: { en: 'Which tile is 7 Pin?', de: 'Welcher Stein ist die 7 Pin?' },
           options: [
             { tiles: '7p' },
             {
@@ -50,8 +50,8 @@ export const stageA: Stage = {
         {
           type: 'say',
           text: {
-            en: 'There are four of every tile.',
-            de: 'Jeder Stein ist viermal vorhanden.',
+            en: 'There are four copies of every tile in the game. {5p} is an example.',
+            de: 'Jeder Stein ist im Spiel viermal vorhanden, zum Beispiel {5p}.',
           },
           tiles: ['5555p'],
           showsNoBlocks: true,
@@ -59,29 +59,29 @@ export const stageA: Stage = {
         {
           type: 'pick',
           text: {
-            en: 'You hold two {3p}. How many are left?',
-            de: 'Du hast zwei {3p} auf der Hand. Wie viele sind noch übrig?',
+            en: 'You have two {3p} in your hand. How many other {3p} are there in the game?',
+            de: 'Du hast zwei {3p} auf der Hand. Wie viele weitere {3p} gibt es im Spiel?',
           },
           options: [
             { label: { en: 'Two', de: 'Zwei' } },
             {
               label: { en: 'Three', de: 'Drei' },
               whyNot: {
-                en: 'Three would be left if you only held one.',
-                de: 'Drei wären übrig, wenn du nur einen davon hättest.',
+                en: 'There would be three others if you only had a single {3p}.',
+                de: 'Drei weitere gäbe es, wenn du nur einen {3p} hättest.',
               },
             },
             {
               label: { en: 'Four', de: 'Vier' },
               whyNot: {
-                en: 'Four is the total, and that includes the two you hold.',
-                de: 'Vier sind es insgesamt, deine beiden mitgezählt.',
+                en: 'There are four {3p} in total, but two of them are in your hand.',
+                de: 'Insgesamt gibt es vier {3p}, aber zwei davon hast du auf der Hand.',
               },
             },
           ],
           why: {
-            en: 'There are four in the game, and you have two of them.',
-            de: 'Von vier Steinen hast du zwei, also bleiben zwei übrig.',
+            en: 'There are four {3p} in the game and you have two of them, so there are two others.',
+            de: 'Im Spiel gibt es vier {3p}. Zwei davon hast du, also gibt es noch zwei weitere.',
           },
         },
       ],
@@ -94,15 +94,15 @@ export const stageA: Stage = {
         {
           type: 'say',
           text: {
-            en: 'Three numbers in a row make a [[sequence|sequence]].',
-            de: 'Drei aufeinanderfolgende Zahlen bilden eine [[sequence|Sequenz]].',
+            en: 'Three numbers in a row, like 3, 4 and 5, make a [[sequence|sequence]].',
+            de: 'Drei aufeinanderfolgende Zahlen wie 3, 4 und 5 bilden eine [[sequence|Sequenz]].',
           },
           tiles: ['345p'],
         },
         {
           type: 'pick',
           text: {
-            en: 'Which of these is a sequence?',
+            en: 'Which three tiles are a sequence?',
             de: 'Welche drei Steine bilden eine Sequenz?',
           },
           options: [
@@ -123,8 +123,8 @@ export const stageA: Stage = {
             },
           ],
           why: {
-            en: '2, 3 and 4 follow each other without a gap.',
-            de: '2, 3 und 4 folgen lückenlos aufeinander.',
+            en: 'The numbers in {234p} follow each other without a gap: 2, 3, 4.',
+            de: 'Die Zahlen in {234p} folgen lückenlos aufeinander: 2, 3, 4.',
           },
         },
         {
@@ -139,8 +139,8 @@ export const stageA: Stage = {
         {
           type: 'say',
           text: {
-            en: 'A sequence can’t go from 9 back to 1.',
-            de: 'Eine Sequenz endet spätestens bei der 9. Danach folgt nicht wieder die 1.',
+            en: 'A sequence can’t go from 9 back to 1, so {89p} and {1p} don’t make a sequence.',
+            de: 'Eine Sequenz endet spätestens bei der 9. {89p} und {1p} bilden deshalb keine Sequenz.',
           },
           tiles: ['89p|1p'],
         },
@@ -155,8 +155,8 @@ export const stageA: Stage = {
             {
               tiles: '1p',
               whyNot: {
-                en: '{1p} isn’t next to 7 or 8, and a sequence stops at 9.',
-                de: '{1p} liegt weder neben der 7 noch neben der 8, und nach der 9 ist Schluss.',
+                en: '{1p} isn’t next to 7 or 8, and a sequence can’t go from 9 back to 1.',
+                de: '{1p} liegt weder neben der 7 noch neben der 8, und auf die 9 folgt keine 1.',
               },
             },
             {
@@ -168,8 +168,8 @@ export const stageA: Stage = {
             },
           ],
           why: {
-            en: 'With {6p} you get {678p}. {9p} would work too.',
-            de: 'Mit {6p} entsteht {678p}. Auch {9p} wäre richtig.',
+            en: 'With {6p} you get {678p}. {9p} would be right too, because it makes {789p}.',
+            de: 'Mit {6p} entsteht {678p}. Auch {9p} wäre richtig, denn damit entsteht {789p}.',
           },
         },
       ],
@@ -189,14 +189,17 @@ export const stageA: Stage = {
         },
         {
           type: 'build',
-          text: { en: 'Find the triplet.', de: 'Finde den Drilling.' },
+          text: {
+            en: 'Tap the three tiles that make a triplet.',
+            de: 'Tippe die drei Steine an, die einen Drilling bilden.',
+          },
           tiles: '2244468p',
           goal: 'triplet',
         },
         {
           type: 'pick',
           text: {
-            en: 'A group is either a sequence or a triplet. Which of these is neither?',
+            en: 'A group is either a sequence or a triplet. Which three tiles aren’t a group?',
             de: 'Eine Gruppe ist entweder eine Sequenz oder ein Drilling. Welche drei Steine sind keine Gruppe?',
           },
           options: [
@@ -217,8 +220,8 @@ export const stageA: Stage = {
             },
           ],
           why: {
-            en: '{557p} has the 5 twice and a 7 that doesn’t go with it.',
-            de: '{557p} enthält die 5 nur zweimal, und für eine Sequenz fehlt die 6.',
+            en: '{557p} has the 5 only twice, which isn’t enough for a triplet. For a sequence, the 6 is missing.',
+            de: '{557p} enthält die 5 nur zweimal, das genügt nicht für einen Drilling. Für eine Sequenz fehlt die 6.',
           },
         },
       ],
@@ -232,21 +235,24 @@ export const stageA: Stage = {
           type: 'say',
           text: {
             en: 'Two of the same tile are a [[pair|pair]]. A finished hand has exactly one pair.',
-            de: 'Zwei gleiche Steine bilden ein [[pair|Paar]]. Eine vollständige Hand enthält genau eines.',
+            de: 'Zwei gleiche Steine bilden ein [[pair|Paar]]. Eine vollständige Hand enthält genau ein Paar.',
           },
           tiles: ['99p'],
         },
         {
           type: 'build',
-          text: { en: 'Find the pair.', de: 'Finde das Paar.' },
+          text: {
+            en: 'Tap the two tiles that make a pair.',
+            de: 'Tippe die zwei Steine an, die ein Paar bilden.',
+          },
           tiles: '1245589p',
           goal: 'pair',
         },
         {
           type: 'pick',
           text: {
-            en: 'One group and one pair make a mini hand. Which one is complete?',
-            de: 'Eine Mini-Hand besteht aus einer Gruppe und einem Paar. Welche ist vollständig?',
+            en: 'One group and one pair make a mini hand. Which hand is complete?',
+            de: 'Eine Mini-Hand besteht aus einer Gruppe und einem Paar. Welche Hand ist vollständig?',
           },
           options: [
             { tiles: '12388p' },
@@ -280,7 +286,7 @@ export const stageA: Stage = {
         {
           type: 'solo',
           text: {
-            en: 'Each turn you discard one tile and then draw a new one. Try to finish one group and one pair.',
+            en: 'Each turn you discard a tile and then draw a new tile. Try to finish one group and one pair.',
             de: 'In jedem Zug wirfst du einen Stein ab und ziehst einen neuen. Dein Ziel sind eine Gruppe und ein Paar.',
           },
           setup: { size: 5, draws: 'pin' },
@@ -288,7 +294,7 @@ export const stageA: Stage = {
         {
           type: 'solo',
           text: {
-            en: 'One more. Keep tiles that are close to each other.',
+            en: 'Build another mini hand. Keep tiles whose numbers are close to each other.',
             de: 'Spiele noch eine Mini-Hand. Behalte Steine, deren Zahlen nah beieinander liegen.',
           },
           setup: { size: 5, draws: 'pin' },

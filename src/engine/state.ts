@@ -121,6 +121,9 @@ export interface MatchState {
   phase: Phase;
 }
 
+/** Why a player may not win although the tile completes their hand. */
+export type MissedWinReason = 'no-yaku' | 'furiten';
+
 export type GameEvent =
   | { type: 'deal' }
   | { type: 'draw'; seat: Seat; tile: Tile; replacement: boolean }
@@ -129,6 +132,7 @@ export type GameEvent =
   | { type: 'call'; seat: Seat; meld: Meld }
   | { type: 'kita'; seat: Seat }
   | { type: 'dora-revealed'; tile: Tile }
+  | { type: 'missed-win'; seat: Seat; tile: Tile; reason: MissedWinReason }
   | { type: 'hand-end'; end: HandEnd }
   | { type: 'match-end'; standings: Standing[] };
 

@@ -3,10 +3,12 @@
   import { settings } from '../../app/store.svelte';
   import { totalLeft } from '../../ai/analysis';
   import { hasOpenHand, readyDiscards, readyNow, type ReadyWait } from '../../ai/readiness';
+  import { fill } from '../../content/fill';
   import { tileName } from '../../content/tileNames';
   import { ui } from '../../content/ui';
   import { codeOf } from '../../engine/tiles';
   import type { PlayerView } from '../../engine/view';
+  import RichText from '../../ui/RichText.svelte';
   import TermPopover from '../../ui/TermPopover.svelte';
   import Tile from '../../ui/Tile.svelte';
   import YakuOutlook from './YakuOutlook.svelte';
@@ -72,6 +74,11 @@
   </section>
 {:else if ready}
   <section class="panel" aria-label={t(ui.waitingFor)}>
+    {#if isDeclaringRiichi && selected}
+      <p class="next">
+        <RichText text={fill(ui.riichiThrow, { tile: `{${codeOf(selected)}}` })} />
+      </p>
+    {/if}
     <p>
       {t(selected ? ui.waitsAfterDiscard : ui.waitingFor)}
       <strong>({t(ui.tilesLeft, { n: totalLeft(ready.waits) })})</strong>
@@ -106,6 +113,10 @@
 
   p {
     margin: 0;
+  }
+
+  .next {
+    font-weight: 700;
   }
 
   ul {

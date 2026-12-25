@@ -7,7 +7,7 @@ export const tileEntries: DictionaryEntry[] = [
     categories: ['tiles'],
     level: 'essential',
     summary: {
-      en: 'There are 136 tiles: 34 different ones, and four of each.',
+      en: 'There are 136 tiles: 34 different tiles, and four copies of each tile.',
       de: 'Das Spiel besteht aus 136 Steinen: 34 verschiedene, jeder davon viermal.',
     },
     points: [
@@ -24,7 +24,7 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'advanced',
     aliases: ['corner marks', 'kanji', 'learn tiles'],
     summary: {
-      en: 'Real tiles have no marks in the corner, but each one looks like something. Once you know these pictures, you can turn the marks off in the settings.',
+      en: 'Real tiles have no marks in the corner, but each tile looks like something. Once you know these pictures, you can turn the marks off in the settings.',
       de: 'Echte Steine tragen keine Zeichen in der Ecke, aber jeder erinnert an ein bestimmtes Bild. Kennst du diese Bilder, kannst du die Eckzeichen in den Einstellungen ausschalten.',
     },
     related: ['mahjong-tiles'],
@@ -80,10 +80,13 @@ export const tileEntries: DictionaryEntry[] = [
       { en: 'Terminals: {19m19p19s}', de: 'Endsteine: {19m19p19s}' },
       { en: 'Honors: {1234567z}', de: 'Ehrensteine: {1234567z}' },
       {
-        en: 'You can’t have any of them for [[tanyao]].',
-        de: 'Für [[tanyao]] sind sie alle ausgeschlossen.',
+        en: '[[tanyao]] doesn’t allow any terminals or honors.',
+        de: 'Für [[tanyao]] sind Endsteine und Ehrensteine nicht erlaubt.',
       },
-      { en: 'Triplets of them give you more [[fu]].', de: 'Drillinge daraus bringen mehr [[fu]].' },
+      {
+        en: 'Triplets of terminals or honors give you more [[fu]].',
+        de: 'Drillinge aus Endsteinen oder Ehrensteinen bringen mehr [[fu]].',
+      },
     ],
     related: ['simple-tiles', 'honor-tiles', 'chanta', 'kokushi'],
   },
@@ -98,11 +101,11 @@ export const tileEntries: DictionaryEntry[] = [
     },
     points: [
       {
-        en: 'If your hand has nothing else, it’s [[tanyao]].',
+        en: 'If your hand only has simple tiles, you get [[tanyao]].',
         de: 'Besteht deine Hand nur aus Mittelsteinen, erfüllt sie [[tanyao]].',
       },
       {
-        en: '3 to 7 are the best ones. {5p} fits {345p}, {456p} and {567p}.',
+        en: 'The numbers 3 to 7 are the most useful. {5p} fits {345p}, {456p} and {567p}.',
         de: 'Am nützlichsten sind 3 bis 7. {5p} ist zum Beispiel Teil von {345p}, {456p} und {567p}.',
       },
     ],
@@ -121,7 +124,7 @@ export const tileEntries: DictionaryEntry[] = [
       { en: 'Winds: {1234z}', de: 'Winde: {1234z}' },
       { en: 'Dragons: {567z}', de: 'Drachen: {567z}' },
       {
-        en: 'If you only have one of an honor, it’s usually the first tile you throw.',
+        en: 'If you only have a single copy of an honor, it’s usually the first tile you discard.',
         de: 'Ein einzelner Ehrenstein ist meist der erste Stein, den du abwirfst.',
       },
     ],
@@ -147,8 +150,8 @@ export const tileEntries: DictionaryEntry[] = [
         de: 'Rundenwind: Ost in der Ostrunde, Süd in der Südrunde.',
       },
       {
-        en: 'If both are the same wind, the triplet gives you 2 han.',
-        de: 'Sind beide Winde gleich, bringt der Drilling 2 Han.',
+        en: 'If your seat wind and the prevailing wind are the same, a triplet of this wind gives you 2 han.',
+        de: 'Sind Platzwind und Rundenwind gleich, bringt ein Drilling aus diesem Wind 2 Han.',
       },
     ],
     related: ['yakuhai', 'round', 'dealer-non-dealer'],
@@ -182,8 +185,8 @@ export const tileEntries: DictionaryEntry[] = [
       { en: 'Finished: {234p}{777s}{55m}', de: 'Vollständig: {234p}{777s}{55m}' },
       { en: 'Unfinished: {45m} or {88p}', de: 'Unfertig: {45m} oder {88p}' },
       {
-        en: 'If you have six blocks, throw away the weakest one.',
-        de: 'Hast du sechs Blöcke, löse den schwächsten auf.',
+        en: 'If you have six blocks, discard the weakest block.',
+        de: 'Hast du sechs Blöcke, löse den schwächsten Block auf.',
       },
     ],
     related: ['sequence', 'triplet', 'pair', 'taatsu'],
@@ -199,15 +202,15 @@ export const tileEntries: DictionaryEntry[] = [
     },
     points: [
       {
-        en: 'It can’t go past 9, so {891m} isn’t a sequence.',
+        en: 'A sequence can’t go past 9, so {891m} isn’t a sequence.',
         de: 'Nach der 9 ist Schluss, {891m} ist also keine Sequenz.',
       },
       {
-        en: 'You can’t mix suits, so {2m3p4s} isn’t one either.',
-        de: 'Alle drei Steine müssen dieselbe Farbe haben, {2m3p4s} ist also auch keine.',
+        en: 'You can’t mix suits, so {2m3p4s} isn’t a sequence either.',
+        de: 'Alle drei Steine müssen dieselbe Farbe haben, {2m3p4s} ist also auch keine Sequenz.',
       },
       {
-        en: 'It doesn’t work with honors.',
+        en: 'Honors can’t form a sequence.',
         de: 'Aus Ehrensteinen lässt sich keine Sequenz bilden.',
       },
     ],
@@ -224,16 +227,16 @@ export const tileEntries: DictionaryEntry[] = [
     },
     points: [
       {
-        en: 'If you drew all three yourself, it’s concealed.',
-        de: 'Hast du alle drei selbst gezogen, ist der Drilling verdeckt.',
+        en: 'If you drew all three tiles yourself, the triplet is concealed.',
+        de: 'Hast du alle drei Steine selbst gezogen, ist der Drilling verdeckt.',
       },
       {
-        en: 'If you called [[pon]] for it, it’s open.',
-        de: 'Hast du dafür [[pon]] gerufen, ist er offen.',
+        en: 'If you called [[pon]] to finish the triplet, the triplet is open.',
+        de: 'Hast du für den Drilling [[pon]] gerufen, ist er offen.',
       },
       {
-        en: 'It gives you more [[fu]] than a sequence.',
-        de: 'Er bringt mehr [[fu]] als eine Sequenz.',
+        en: 'A triplet gives you more [[fu]] than a sequence.',
+        de: 'Ein Drilling bringt mehr [[fu]] als eine Sequenz.',
       },
     ],
     related: ['sequence', 'quad', 'toitoi'],
@@ -244,7 +247,7 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['quads', 'four of a kind', 'ankan', 'minkan'],
     summary: {
-      en: 'Four of the same tile that you declared with [[kan]]. They still count as one group.',
+      en: 'Four of the same tile that you declared with [[kan]]. The four tiles still count as one group.',
       de: 'Vier gleiche Steine, die du mit [[kan]] angesagt hast. Sie zählen weiterhin als eine Gruppe.',
     },
     points: [
@@ -253,7 +256,7 @@ export const tileEntries: DictionaryEntry[] = [
         de: 'Du ziehst einen Ersatzstein, damit deine Hand vollständig werden kann.',
       },
       {
-        en: 'If you have all four but don’t declare Kan, they’re just a triplet and one extra tile.',
+        en: 'If you have all four tiles but don’t declare Kan, they’re just a triplet and one extra tile.',
         de: 'Ohne die Ansage sind vier gleiche Steine nur ein Drilling und ein einzelner Stein.',
       },
     ],
@@ -286,18 +289,24 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'useful',
     aliases: ['ryanmen', 'kanchan', 'penchan', 'two-sided', 'protorun', 'incomplete sequence'],
     summary: {
-      en: 'Two tiles that only need one more to be a sequence.',
-      de: 'Zwei Steine, denen nur noch einer zu einer Sequenz fehlt.',
+      en: 'Two tiles that only need one more tile to be a sequence.',
+      de: 'Zwei Steine, denen nur noch ein Stein zu einer Sequenz fehlt.',
     },
     points: [
       {
-        en: 'Two-sided {45p}: {3p} or {6p}, 8 tiles.',
-        de: 'Beidseitig {45p}: {3p} oder {6p}, 8 Steine.',
+        en: '{45p} is open on both sides. {3p} and {6p} finish it. The game has four copies of {3p} and four copies of {6p}, so 8 tiles can help you.',
+        de: '{45p} ist nach beiden Seiten offen. {3p} und {6p} vervollständigen den Block. Beide gibt es je viermal im Spiel, also können dir 8 Steine helfen.',
       },
-      { en: 'Middle {46p}: only {5p}, 4 tiles.', de: 'Lücke {46p}: nur {5p}, 4 Steine.' },
-      { en: 'Edge {12p}: only {3p}, 4 tiles.', de: 'Rand {12p}: nur {3p}, 4 Steine.' },
       {
-        en: 'Five in a row are even better: {23456p} takes {1p}, {4p} or {7p}.',
+        en: '{46p} has a gap, and only {5p} finishes it. There are only four copies of {5p} in the whole game.',
+        de: '{46p} hat eine Lücke, und nur {5p} schließt sie. {5p} gibt es im ganzen Spiel nur viermal.',
+      },
+      {
+        en: '{12p} is at the edge, and only {3p} finishes it. There are only four copies of {3p} in the whole game.',
+        de: '{12p} liegt am Rand, und nur {3p} vervollständigt den Block. {3p} gibt es im ganzen Spiel nur viermal.',
+      },
+      {
+        en: 'Five numbers in a row are even better: {23456p} waits for {1p}, {4p} and {7p}.',
         de: 'Noch besser sind fünf aufeinanderfolgende Zahlen: {23456p} wartet auf {1p}, {4p} und {7p}.',
       },
     ],
@@ -309,16 +318,22 @@ export const tileEntries: DictionaryEntry[] = [
     level: 'essential',
     aliases: ['red five', 'red fives', 'aka', 'aka dora'],
     summary: {
-      en: 'One 5 in each suit is red: {0m0p0s}. Each one is worth 1 han, but it isn’t a yaku.',
-      de: 'In jeder Farbe ist eine 5 rot: {0m0p0s}. Jede bringt 1 Han, ist aber kein Yaku.',
+      en: 'One 5 in each suit is red: {0m0p0s}. Each red 5 is worth 1 han, but it isn’t a yaku.',
+      de: 'In jeder Farbe ist eine 5 rot: {0m0p0s}. Jede rote 5 bringt 1 Han, ist aber kein Yaku.',
     },
     points: [
-      { en: 'Apart from that it’s a normal 5.', de: 'Ansonsten ist sie eine normale 5.' },
       {
-        en: 'If 5 is dora as well, it counts twice.',
-        de: 'Ist die 5 zugleich Dora, zählt sie doppelt.',
+        en: 'You can use a red 5 in groups and pairs like any other 5.',
+        de: 'In Gruppen und Paaren verwendest du eine rote 5 wie jede andere 5.',
       },
-      { en: 'With 3 players there’s only {0p0s}.', de: 'Zu dritt gibt es nur {0p0s}.' },
+      {
+        en: 'If the indicator also makes this 5 a dora, the red 5 is worth 2 han.',
+        de: 'Macht der Anzeiger diese 5 zusätzlich zur Dora, bringt die rote 5 2 Han.',
+      },
+      {
+        en: 'With 3 players, the only red fives are {0p0s}.',
+        de: 'Zu dritt gibt es nur diese roten Fünfen: {0p0s}.',
+      },
     ],
     related: ['dora', 'kandora-uradora'],
   },
@@ -329,8 +344,8 @@ export const tileEntries: DictionaryEntry[] = [
     topics: ['kandora', 'uradora'],
     aliases: ['kan dora', 'ura dora', 'kan ura'],
     summary: {
-      en: 'There are two more kinds of dora. Every Kan opens another indicator, and if you win with [[riichi]] you get the hidden ones too.',
-      de: 'Es gibt zwei weitere Arten von Dora. Jedes Kan deckt einen neuen Anzeiger auf, und wer mit [[riichi]] gewinnt, bekommt auch die verdeckten.',
+      en: 'There are two more kinds of dora. Every Kan opens another indicator, and if you win with [[riichi]] you get the hidden dora too.',
+      de: 'Es gibt zwei weitere Arten von Dora. Jedes Kan deckt einen neuen Anzeiger auf, und wer mit [[riichi]] gewinnt, bekommt auch die verdeckte Dora.',
     },
     points: [
       {
@@ -338,8 +353,8 @@ export const tileEntries: DictionaryEntry[] = [
         de: 'Kandora gilt für alle, nicht nur für die Person mit dem Kan.',
       },
       {
-        en: 'For Uradora there’s a second indicator under the first one. You only look at it after the win.',
-        de: 'Für Uradora liegt unter dem ersten Anzeiger ein zweiter. Er wird erst nach dem Sieg aufgedeckt.',
+        en: 'For Uradora there’s a second indicator under the first indicator. You only look at the second indicator after the win.',
+        de: 'Für Uradora liegt unter dem ersten Anzeiger ein zweiter Anzeiger. Er wird erst nach dem Sieg aufgedeckt.',
       },
     ],
     related: ['dora', 'kan', 'riichi'],
@@ -351,7 +366,7 @@ export const tileEntries: DictionaryEntry[] = [
     topics: ['dead-wall', 'rinshan-tiles'],
     aliases: ['rinshan', 'rinshanpai', 'replacement tile'],
     summary: {
-      en: 'The last 14 tiles of the wall, which nobody draws in normal play. The dora indicators and the replacement tiles are in there.',
+      en: 'The last 14 tiles of the wall, which nobody draws in normal play. The dora indicators and the replacement tiles are part of these 14 tiles.',
       de: 'Die letzten 14 Steine der Mauer, die normalerweise niemand zieht. Dort liegen die Dora-Anzeiger und die Ersatzsteine.',
     },
     points: [
@@ -360,15 +375,15 @@ export const tileEntries: DictionaryEntry[] = [
         de: 'Fünf Steine der oberen Reihe sind Dora-Anzeiger. Einer liegt von Anfang an offen, und jedes [[kan]] deckt einen weiteren auf.',
       },
       {
-        en: 'The five below are for [[uradora]]. They’re only turned over if someone wins after [[riichi]].',
-        de: 'Die fünf Steine darunter bestimmen [[uradora]]. Sie werden nur aufgedeckt, wenn jemand nach [[riichi]] gewinnt.',
+        en: 'The five tiles below the dora indicators are for [[uradora]]. They’re only turned over if someone wins after [[riichi]].',
+        de: 'Die fünf Steine unter den Dora-Anzeigern bestimmen [[uradora]]. Sie werden nur aufgedeckt, wenn jemand nach [[riichi]] gewinnt.',
       },
       {
-        en: 'The other four are replacement tiles for a Kan or Kita. If you win on one, it’s [[rinshan]].',
-        de: 'Die übrigen vier sind Ersatzsteine für Kan oder Kita. Ein Sieg mit einem davon heißt [[rinshan]].',
+        en: 'The other four tiles are replacement tiles for a Kan or Kita. If you win with a replacement tile, it’s [[rinshan]].',
+        de: 'Die übrigen vier Steine sind Ersatzsteine für Kan oder Kita. Ein Sieg mit einem Ersatzstein heißt [[rinshan]].',
       },
       {
-        en: 'Every time one is drawn, the normal wall gets one tile shorter.',
+        en: 'Every time a replacement tile is drawn, the normal wall gets one tile shorter.',
         de: 'Mit jedem gezogenen Ersatzstein wird die normale Mauer um einen Stein kürzer.',
       },
     ],

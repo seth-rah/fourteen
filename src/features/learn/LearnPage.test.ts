@@ -119,6 +119,8 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   await userEvent.click(twoMan());
   await userEvent.click(twoMan());
   expect(screen.getByRole('alert')).toHaveTextContent(ui.breaksBlock.en);
+  expect(screen.getByRole('alert')).toHaveTextContent(wording(ui.betterDiscard));
+  expect(tilesIn(screen.getByRole('alert'))).toEqual(['9 Pin']);
   await press(ui.takeBack.en);
   expect(twoMan()).toBeVisible();
 
@@ -192,7 +194,7 @@ it('refuses a wrong move at the table and goes on after the right one', async ()
   };
 
   await twice('2 Man');
-  expect(screen.getByText(ui.notThisMove.en)).toBeVisible();
+  expect(screen.getByText(wording(ui.notThisTile))).toBeVisible();
   expect(within(hand()).getByRole('button', { name: '2 Man' })).toBeVisible();
 
   await twice(tileName('1z').en);
@@ -205,6 +207,25 @@ it('refuses a wrong move at the table and goes on after the right one', async ()
   ).toBeVisible();
   await press(ui.continue.en);
   expect(screen.getByText(lesson('ron-tsumo').screens[2]!.text.en)).toBeVisible();
+}, 15_000);
+
+it('reminds the player at the table to press Riichi before the discard', async () => {
+  const { screens } = lesson('riichi-table');
+  const table = screens.findIndex(({ type }) => type === 'table');
+  await openApp('#/learn/standard/riichi-table');
+  for (let screenIndex = 0; screenIndex < table; screenIndex++) await press(ui.continue.en);
+  await press(ui.toTheTable.en);
+  const hand = screen.getByRole('list', { name: ui.yourHand.en });
+  const tile = (code: '1z' | '2z') =>
+    within(hand).getAllByRole('button', { name: tileName(code).en })[0]!;
+  const twice = async (code: '1z' | '2z') => {
+    for (let tap = 0; tap < 2; tap++) await userEvent.click(tile(code));
+  };
+  await twice('1z');
+  await screen.findByRole('button', { name: 'Riichi' }, { timeout: 8000 });
+  await twice('2z');
+  expect(screen.getByText(wording(ui.riichiBeforeTile))).toBeVisible();
+  expect(tile('2z')).toBeVisible();
 }, 15_000);
 
 it('shows what a hand loses when it is opened', async () => {

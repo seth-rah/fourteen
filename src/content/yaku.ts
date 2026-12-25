@@ -251,15 +251,15 @@ export const yakuEntries: YakuEntry[] = [
     de: 'Die Mauer ist aufgebraucht. Wer in Tenpai ist, teilt sich 3.000 Punkte (zu dritt 2.000), die von den übrigen Spielern kommen.',
   }),
   draw('nagashi-mangan', {
-    en: 'You only discarded terminals and honors, and nobody called any of them.',
-    de: 'Du hast nur Endsteine und Ehrensteine abgeworfen, und niemand hat einen davon gerufen.',
+    en: 'The wall is empty, you only discarded terminals and honors, and nobody called any of your discards.',
+    de: 'Die Mauer ist aufgebraucht, du hast nur Endsteine und Ehrensteine abgeworfen, und niemand hat einen davon gerufen.',
   }),
   draw('kyuushu-kyuuhai', {
     en: 'You have nine different terminals and honors on your first turn. You can stop the hand.',
     de: 'Du hast in deinem ersten Zug neun verschiedene Endsteine und Ehrensteine. Dann darfst du die Hand abbrechen.',
   }),
   draw('four-winds', {
-    en: 'All four players throw the same wind first.',
+    en: 'All four players discard the same wind on their first turn.',
     de: 'Alle vier werfen im ersten Zug denselben Wind ab.',
   }),
   draw('four-riichi', {
@@ -267,8 +267,8 @@ export const yakuEntries: YakuEntry[] = [
     de: 'Alle vier haben Riichi angesagt.',
   }),
   draw('four-kans', {
-    en: 'Four Kans by at least two different players.',
-    de: 'Vier Kans von mindestens zwei verschiedenen Personen.',
+    en: 'At least two different players have declared four Kans in total.',
+    de: 'Mindestens zwei verschiedene Spieler haben zusammen vier Kans angesagt.',
   }),
 ];
 

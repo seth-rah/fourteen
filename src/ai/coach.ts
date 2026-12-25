@@ -21,7 +21,7 @@ import {
   type TileType,
 } from '../engine/tiles';
 import type { PlayerView, PublicPlayer } from '../engine/view';
-import { positionNames, positionOf } from '../content/positions';
+import { positionOf, sentenceNames } from '../content/positions';
 import {
   dangerOf,
   discardOptions,
@@ -269,7 +269,7 @@ function mainThreat(view: PlayerView): PublicPlayer | null {
 }
 
 const nameOf = ({ seat }: PublicPlayer, view: PlayerView): Text =>
-  positionNames[positionOf(seat, view.seat, view.playerCount)];
+  sentenceNames[positionOf(seat, view.seat, view.playerCount)];
 
 /** The hand with the four tiles of a Kan as one finished block. */
 function kanQuestion(view: PlayerView, { kind, tileIds }: ActionOf<'kan'>) {

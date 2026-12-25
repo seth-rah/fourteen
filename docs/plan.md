@@ -438,7 +438,7 @@ Yakuman; a wrong recipe explains itself and consumes nothing.
 4. Bots and coach run on the main thread, because a decision takes a few milliseconds. The screen adds
    a short natural delay.
 5. `src/features/play/`: setup (length, bot level, coach), table, win show (call, yaku one by one, total),
-   hand end with `WinBreakdown`, match result. The table shows the whole dead wall, what the hand waits for
+   hand end with `WinBreakdown` and a review of missed wins and deal-ins, match result with lessons to repeat. The table shows the whole dead wall, what the hand waits for
    with the copies left, where other copies of the selected tile lie, dora as shiny tiles, and for each call the finished meld and the own tiles it uses. Buttons and hints
    sit right above the own hand. Tap to select, tap again to discard, full keyboard play. The table
    fills the screen in landscape, with the hand along the bottom edge. A phone held upright shows it turned

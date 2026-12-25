@@ -11,9 +11,12 @@
   import CloseUp from './CloseUp.svelte';
   import { Game } from './game.svelte';
   import HandEnd from './HandEnd.svelte';
+  import HandReview from './HandReview.svelte';
   import LeaveButton from './LeaveButton.svelte';
+  import LessonsToRepeat from './LessonsToRepeat.svelte';
   import LookUpButton from '../reference/LookUpButton.svelte';
   import MatchResult from './MatchResult.svelte';
+  import type { Mishap } from './mishaps';
   import Stage from './Stage.svelte';
   import Table from './Table.svelte';
 
@@ -23,11 +26,22 @@
     coach: boolean;
     /** Label of the button below the final result. */
     finishLabel: Text;
-    onleave: () => void;
+    /** Gets what went wrong so far, so that the page can recommend lessons. */
+    onleave: (mishaps: Mishap[]) => void;
     onfinish: () => void;
+    /** Called when the player goes from the final result to a lesson. */
+    onrepeat?: () => void;
   }
 
-  let { rules, level, coach = $bindable(), finishLabel, onleave, onfinish }: Props = $props();
+  let {
+    rules,
+    level,
+    coach = $bindable(),
+    finishLabel,
+    onleave,
+    onfinish,
+    onrepeat,
+  }: Props = $props();
 
   const seed = randomSeed();
   const game = untrack(
@@ -40,11 +54,17 @@
       }),
   );
   let showsNotice = $state(false);
+  let review = $state<HTMLElement>();
   const phase = $derived(game.state.phase);
 
   function startNextHand() {
     showsNotice = false;
     game.nextHand();
+  }
+
+  function showReview() {
+    review?.scrollIntoView();
+    review?.focus({ preventScroll: true });
   }
 
   onDestroy(() => game.stop());
@@ -53,8 +73,12 @@
 <Stage {game}>
   {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
     <HandEnd end={phase.end} state={game.state} viewer={game.viewer}>
+      <div bind:this={review} tabindex="-1">
+        <HandReview mishaps={game.handMishaps} />
+      </div>
       {#if phase.type === 'matchEnd'}
         <MatchResult standings={phase.standings} viewer={game.viewer} players={rules.players} />
+        <LessonsToRepeat mishaps={game.mishaps} onleave={onrepeat} />
         <p class="reminder"><span aria-hidden="true">🎓</span> {t(learningNotice.afterGame)}</p>
       {/if}
       {#snippet action()}
@@ -66,6 +90,9 @@
           <button type="button" class="button primary" onclick={startNextHand}>
             {t(ui.nextHand)}
           </button>
+        {/if}
+        {#if game.handMishaps.length > 0}
+          <button type="button" class="button" onclick={showReview}>{t(ui.handReview)}</button>
         {/if}
         <LookUpButton />
       {/snippet}
@@ -79,7 +106,7 @@
         </button>
         <label><input type="checkbox" bind:checked={coach} /> {t(ui.coach)}</label>
         <LookUpButton />
-        <LeaveButton {onleave} />
+        <LeaveButton onleave={() => onleave(game.mishaps)} />
       {/snippet}
     </Table>
     {#if showsNotice}

@@ -1,7 +1,15 @@
 import { MAX_KANS, MIN_LIVE_TILES_FOR_RIICHI, RIICHI_COST } from './rules';
 import { scoreWin, type WinInput, type WinResult } from './score';
 import { isComplete, shanten, waits } from './shape';
-import type { Action, ClaimSource, MatchState, Meld, PlayerState, Seat } from './state';
+import type {
+  Action,
+  ClaimSource,
+  MatchState,
+  Meld,
+  MissedWinReason,
+  PlayerState,
+  Seat,
+} from './state';
 import {
   codeOf,
   isHonor,
@@ -110,6 +118,17 @@ export function winOn(state: MatchState, seat: Seat, winning: WinningTile): WinR
   if (!completesShape(state, seat, winning.tile)) return null;
   if (winning.by === 'ron' && isFuriten(state, seat)) return null;
   return scoreWin(winInputFor(state, seat, winning));
+}
+
+/** Names a missing yaku before Furiten, because without a yaku nothing else matters. */
+export function missedWinReason(
+  state: MatchState,
+  seat: Seat,
+  winning: WinningTile,
+): MissedWinReason | null {
+  if (!completesShape(state, seat, winning.tile)) return null;
+  if (!scoreWin(winInputFor(state, seat, winning))) return 'no-yaku';
+  return winning.by === 'ron' && isFuriten(state, seat) ? 'furiten' : null;
 }
 
 export function turnActions(state: MatchState, seat: Seat): Action[] {

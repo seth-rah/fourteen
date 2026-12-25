@@ -3,6 +3,7 @@ import type { Rules } from '../../engine/rules';
 import type { Action, GameEvent, MatchState, Seat, Step, Win } from '../../engine/state';
 import { forcedAction, viewFor, type PlayerView } from '../../engine/view';
 import type { WallScript } from '../../engine/wall';
+import { mishapsIn, type Mishap } from './mishaps';
 
 export interface GameOptions {
   rules: Rules;
@@ -56,6 +57,11 @@ export class Game {
   shownWins = $state.raw<Win[] | null>(null);
   /** Choices the person made so far, without moves the rules forced. */
   decisions = $state(0);
+  /** What went wrong for the person in the whole match. */
+  mishaps = $state.raw<Mishap[]>([]);
+  handMishaps = $derived.by(() =>
+    this.mishaps.filter(({ handIndex }) => handIndex === this.state.handIndex),
+  );
 
   #options: GameOptions;
   #turnTimer: ReturnType<typeof setTimeout> | undefined;
@@ -94,9 +100,11 @@ export class Game {
     clearTimeout(this.#announcementTimer);
   }
 
-  #enter({ state, events }: Step): void {
+  #enter(step: Step): void {
+    const { state, events } = step;
     clearTimeout(this.#turnTimer);
     this.state = state;
+    this.mishaps = [...this.mishaps, ...mishapsIn(step, this.viewer)];
     this.#announce(events);
     this.shownWins = winsIn(events);
     this.#options.onevents?.(events);

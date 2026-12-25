@@ -36,8 +36,8 @@ export const scoringPages: ScoringPage[] = [
     id: 'fu',
     title: same('Fu'),
     intro: {
-      en: 'Start at 20, add everything your hand gets, then round up to the next ten.',
-      de: 'Beginne bei 20 und addiere alles, was auf deine Hand zutrifft. Runde die Summe auf den nächsten Zehner auf.',
+      en: 'Start at 20 fu and add the fu for everything in this list that your hand has. Then round up to the next ten.',
+      de: 'Beginne bei 20 Fu und addiere die Fu für alles aus dieser Liste, was auf deine Hand zutrifft. Runde die Summe auf den nächsten Zehner auf.',
     },
     facts: [
       {
@@ -49,7 +49,10 @@ export const scoringPages: ScoringPage[] = [
         value: same('+2'),
       },
       {
-        label: { en: 'Middle, edge or pair wait', de: 'Warten auf Lücke, Rand oder Paar' },
+        label: {
+          en: 'Waiting for a gap, an edge or the pair',
+          de: 'Warten auf eine Lücke, am Rand oder auf das Paar',
+        },
         value: same('+2'),
       },
       {
@@ -60,20 +63,32 @@ export const scoringPages: ScoringPage[] = [
         value: same('+2'),
       },
       {
-        label: { en: 'Triplet {555p}: open, concealed', de: 'Drilling {555p}: offen, verdeckt' },
-        value: same('+2, +4'),
+        label: {
+          en: 'Triplet of 2 to 8, like {555p}: open / concealed',
+          de: 'Drilling aus Mittelsteinen wie {555p}: offen / verdeckt',
+        },
+        value: same('+2 / +4'),
       },
       {
-        label: { en: 'Triplet {111z}: open, concealed', de: 'Drilling {111z}: offen, verdeckt' },
-        value: same('+4, +8'),
+        label: {
+          en: 'Triplet of 1, 9 or honors, like {111z}: open / concealed',
+          de: 'Drilling aus Endsteinen oder Ehrensteinen wie {111z}: offen / verdeckt',
+        },
+        value: same('+4 / +8'),
       },
       {
-        label: { en: 'Quad {5555p}: open, concealed', de: 'Vierling {5555p}: offen, verdeckt' },
-        value: same('+8, +16'),
+        label: {
+          en: 'Quad of 2 to 8, like {5555p}: open / concealed',
+          de: 'Vierling aus Mittelsteinen wie {5555p}: offen / verdeckt',
+        },
+        value: same('+8 / +16'),
       },
       {
-        label: { en: 'Quad {1111z}: open, concealed', de: 'Vierling {1111z}: offen, verdeckt' },
-        value: same('+16, +32'),
+        label: {
+          en: 'Quad of 1, 9 or honors, like {1111z}: open / concealed',
+          de: 'Vierling aus Endsteinen oder Ehrensteinen wie {1111z}: offen / verdeckt',
+        },
+        value: same('+16 / +32'),
       },
       { label: same('[[chiitoitsu]]'), value: { en: 'always 25', de: 'immer 25' } },
       {
@@ -82,8 +97,8 @@ export const scoringPages: ScoringPage[] = [
       },
     ],
     outro: {
-      en: 'A quick rule: closed Ron is usually 40, Pinfu Tsumo is 20, and almost everything else is 30.',
-      de: 'Faustregel: Ron mit geschlossener Hand ergibt meist 40 Fu, Pinfu mit Tsumo 20 und fast alles andere 30.',
+      en: 'A quick rule: Ron with a closed hand usually gives 40 fu, Pinfu with Tsumo gives 20 fu, and almost every other hand gives 30 fu.',
+      de: 'Faustregel: Ron mit geschlossener Hand ergibt meist 40 Fu, Pinfu mit Tsumo 20 Fu und fast jede andere Hand 30 Fu.',
     },
   },
   {
@@ -96,11 +111,17 @@ export const scoringPages: ScoringPage[] = [
     facts: [
       {
         label: { en: 'Non-dealer wins by Tsumo', de: 'Nichtgeber gewinnt mit Tsumo' },
-        value: { en: 'dealer pays half', de: 'Geber zahlt die Hälfte' },
+        value: {
+          en: 'the dealer pays half of the points',
+          de: 'Geber zahlt die Hälfte der Punkte',
+        },
       },
       {
         label: { en: 'Dealer wins', de: 'Geber gewinnt' },
-        value: { en: '1.5 times as much', de: 'das 1,5-Fache' },
+        value: {
+          en: '1.5 times the points of a non-dealer',
+          de: 'das 1,5-Fache eines Nichtgebers',
+        },
       },
       {
         label: { en: 'Each [[honba]]', de: 'Jeder [[honba]]' },
@@ -112,8 +133,8 @@ export const scoringPages: ScoringPage[] = [
       },
     ],
     outro: {
-      en: 'With Ron, the player who discarded pays the honba for everyone, which is 300 each, or 200 with three players.',
-      de: 'Bei Ron zahlt die abwerfende Person die Honba für alle. Das sind 300 pro Honba, zu dritt 200.',
+      en: 'With Ron, the player who discarded pays the honba for everyone. That’s 300 points per honba, or 200 with three players.',
+      de: 'Bei Ron zahlt die abwerfende Person die Honba für alle. Das sind 300 Punkte pro Honba, zu dritt 200.',
     },
   },
 ];

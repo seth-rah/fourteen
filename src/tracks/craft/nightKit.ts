@@ -38,10 +38,13 @@ export const kitGroups: KitGroup[] = [
     tile: '6z',
     count: 3,
     match: {
-      en: 'Three wheat. It’s a plant, so it becomes the green tile.',
-      de: 'Dreimal Weizen. Das ist eine Pflanze, also wird daraus der grüne Stein.',
+      en: 'Three wheat. Wheat is a plant, so it becomes the green tile.',
+      de: 'Dreimal Weizen. Weizen ist eine Pflanze, also wird daraus der grüne Stein.',
     },
-    role: { en: 'Three of the same make a group.', de: 'Drei gleiche sind eine Gruppe.' },
+    role: {
+      en: 'Three of the same tile make a group.',
+      de: 'Drei gleiche Steine sind eine Gruppe.',
+    },
   },
   {
     recipe: 'bed',
@@ -49,10 +52,13 @@ export const kitGroups: KitGroup[] = [
     tile: '5z',
     count: 3,
     match: {
-      en: 'Three white wool. They become the white tile, which is blank.',
+      en: 'Three white wool. White wool becomes the white tile, which is blank.',
       de: 'Dreimal weiße Wolle. Daraus wird der weiße Stein, der ganz leer ist.',
     },
-    role: { en: 'Your second group.', de: 'Deine zweite Gruppe.' },
+    role: {
+      en: 'These three tiles are your second group.',
+      de: 'Diese drei Steine sind deine zweite Gruppe.',
+    },
   },
   {
     recipe: 'bed',
@@ -63,7 +69,10 @@ export const kitGroups: KitGroup[] = [
       en: 'Three planks. The tile has three black strokes.',
       de: 'Drei Bretter. Auf dem Stein sind drei schwarze Striche.',
     },
-    role: { en: 'Your third group.', de: 'Deine dritte Gruppe.' },
+    role: {
+      en: 'These three tiles are your third group.',
+      de: 'Diese drei Steine sind deine dritte Gruppe.',
+    },
   },
   {
     recipe: 'stone-pickaxe',
@@ -71,10 +80,13 @@ export const kitGroups: KitGroup[] = [
     tile: '3p',
     count: 3,
     match: {
-      en: 'Three stones. The tile has three circles.',
+      en: 'Three cobblestone. The tile has three circles.',
       de: 'Dreimal Bruchstein. Auf dem Stein sind drei Kreise.',
     },
-    role: { en: 'Your fourth group.', de: 'Deine vierte Gruppe.' },
+    role: {
+      en: 'These three tiles are your fourth group.',
+      de: 'Diese drei Steine sind deine vierte Gruppe.',
+    },
   },
   {
     recipe: 'stick',
@@ -86,8 +98,8 @@ export const kitGroups: KitGroup[] = [
       de: 'Zwei Bambusbretter. Der Stein zeigt zwei Stücke Bambus.',
     },
     role: {
-      en: 'You only have two of these, so they’re the pair.',
-      de: 'Davon hast du nur zwei, also sind sie das Paar.',
+      en: 'You only have two copies of this tile, so these two tiles are the pair.',
+      de: 'Von diesem Stein hast du nur zwei, sie bilden also das Paar.',
     },
   },
 ];

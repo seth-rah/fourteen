@@ -163,8 +163,8 @@ function whyOtherDistance(claimed: number, missing: number): Text {
   const name = distanceName(claimed);
   const isTooClose = claimed < missing;
   return {
-    en: `${name.en} means that ${claimed === 1 ? 'only 1 tile is' : `${claimed} tiles are`} missing. This hand needs ${isTooClose ? 'more' : 'fewer'}.`,
-    de: `${name.de} bedeutet, dass ${claimed === 1 ? 'nur noch 1 Stein fehlt' : `noch ${claimed} Steine fehlen`}. Diese Hand braucht ${isTooClose ? 'mehr' : 'weniger'}.`,
+    en: `${name.en} means that ${claimed === 1 ? 'only 1 tile is' : `${claimed} tiles are`} missing. This hand needs ${isTooClose ? 'more' : 'fewer'} tiles.`,
+    de: `${name.de} bedeutet, dass ${claimed === 1 ? 'nur noch 1 Stein fehlt' : `noch ${claimed} Steine fehlen`}. Diese Hand braucht ${isTooClose ? 'mehr' : 'weniger'} Steine.`,
   };
 }
 
@@ -180,7 +180,7 @@ export const makeDistanceCard: CardMaker = (rng, isHard) =>
     return {
       topic: notation(hand),
       question: {
-        en: 'How far away is this hand?',
+        en: 'How far away from winning is this hand?',
         de: 'Wie weit ist diese Hand vom Sieg entfernt?',
       },
       tiles: [shownHand(hand, isHard)],
@@ -232,8 +232,8 @@ function whySlower({ type, shanten: distance, helpful }: Discard, best: Discard)
         de: `Ohne {${type}} bist du bei ${name.de}, also fehlt dir ein Stein mehr als vorher.`,
       }
     : {
-        en: `Without {${type}} you stay ${name.en}, but fewer tiles bring you closer to Tenpai: ${helpful}.`,
-        de: `Ohne {${type}} bleibst du bei ${name.de}, aber weniger Steine bringen dich näher an Tenpai: ${helpful}.`,
+        en: `Without {${type}} you stay ${name.en}, but fewer tiles bring you closer to Tenpai. Counting every copy, it’s ${helpful} instead of ${best.helpful}.`,
+        de: `Ohne {${type}} bleibst du bei ${name.de}, aber weniger Steine bringen dich näher an Tenpai. Jedes Exemplar mitgezählt sind es ${helpful} statt ${best.helpful}.`,
       };
 }
 
@@ -265,8 +265,8 @@ export const makeDiscardCard: CardMaker = (rng) =>
           ),
       ),
       why: {
-        en: `Without {${best.type}} you’re ${distanceName(best.shanten + 1).en}, and ${best.helpful} tiles bring you closer to Tenpai. Every other discard is slower.`,
-        de: `Ohne {${best.type}} bist du bei ${distanceName(best.shanten + 1).de}, und ${best.helpful} Steine bringen dich näher an Tenpai. Jeder andere Abwurf ist langsamer.`,
+        en: `Without {${best.type}} you’re ${distanceName(best.shanten + 1).en}, and ${best.helpful} tiles bring you closer to Tenpai, counting every copy. Every other discard is slower.`,
+        de: `Ohne {${best.type}} bist du bei ${distanceName(best.shanten + 1).de}, und ${best.helpful} Steine bringen dich näher an Tenpai, jedes Exemplar mitgezählt. Jeder andere Abwurf ist langsamer.`,
       },
     };
   });
