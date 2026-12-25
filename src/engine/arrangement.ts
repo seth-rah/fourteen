@@ -1,10 +1,11 @@
-import { blockShape, type BlockShape } from './shape';
+import { blockShape, splitIntoBlocks, waits, type BlockShape } from './shape';
 import {
   compareCodes,
   isHonor,
   rankOf,
   suitOf,
   typeOf,
+  type PlayerCount,
   type TileCode,
   type TileType,
 } from './tiles';
@@ -88,6 +89,19 @@ export function isFinishable({ blocks, loose }: Pick<Arrangement, 'blocks' | 'lo
     types.every((type) => isFinishable({ blocks: [...others, [...block, type]], loose }))
   );
 }
+
+/** A tile that completes a hand, and the blocks it then has. */
+export interface WinningSplit {
+  tile: TileType;
+  blocks: TileCode[][];
+}
+
+/** Everything that completes a hand of groups and one pair, however its tiles were split before. */
+export const winningSplits = (hand: TileCode[], players: PlayerCount): WinningSplit[] =>
+  waits(hand, players).flatMap((tile) => {
+    const blocks = splitIntoBlocks([...hand, tile]);
+    return blocks ? [{ tile, blocks }] : [];
+  });
 
 function missingIn(blocks: TileCode[][], handSize: number): number {
   const finished = blocks.filter(({ length }) => length === GROUP_SIZE).length;

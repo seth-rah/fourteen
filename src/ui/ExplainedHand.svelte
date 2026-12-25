@@ -5,6 +5,7 @@
   import type { WinInput } from '../engine/score';
   import type { Explanation } from '../explain/explainWin';
   import type { WinStep } from '../explain/yakuSteps';
+  import CaptionedTile from './CaptionedTile.svelte';
   import Tile, { type TileState } from './Tile.svelte';
 
   interface Props {
@@ -32,6 +33,8 @@
   const isWinningTile = (block: number, index: number) =>
     explanation.winning.block === block && explanation.winning.index === index;
 
+  const winName = $derived(input.by === 'ron' ? 'Ron' : 'Tsumo');
+
   const chipsOn = (block: number) => explanation.fuChips.filter((chip) => chip.block === block);
 </script>
 
@@ -46,16 +49,13 @@
             style:--order={index}
             title={reasonFor(blockIndex, index)}
           >
-            <Tile
+            <CaptionedTile
               {tile}
               state={stateOf(blockIndex, index)}
               sideways={block.meld?.calledIndex === index}
+              caption={isWinningTile(blockIndex, index) ? winName : undefined}
+              captionTitle={t(ui.winningTile)}
             />
-            {#if isWinningTile(blockIndex, index)}
-              <span class="win-mark" title={t(ui.winningTile)}>
-                {input.by === 'ron' ? 'Ron' : 'Tsumo'}
-              </span>
-            {/if}
           </span>
         {/each}
       </span>
@@ -105,7 +105,6 @@
   }
 
   .tile {
-    position: relative;
     display: flex;
   }
 
@@ -122,17 +121,6 @@
     60% {
       transform: scale(1.12);
     }
-  }
-
-  .win-mark {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    translate: -50% 4px;
-    color: var(--link);
-    font-size: 0.7rem;
-    font-weight: 800;
-    line-height: 1;
   }
 
   .fu-chip {

@@ -51,9 +51,9 @@
   span {
     display: grid;
     place-items: center;
-    min-width: 2.75rem;
+    min-width: var(--choice-option-width, 2.75rem);
     min-height: 2.25rem;
-    padding-inline: 0.8rem;
+    padding-inline: var(--choice-option-padding, 0.8rem);
     border-radius: 999px;
     color: var(--muted);
     cursor: pointer;

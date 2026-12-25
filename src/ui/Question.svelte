@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '../app/language.svelte';
-  import type { Option } from '../content/question';
+  import { isWrongAnswer, type Answer, type WrongAnswer } from '../content/question';
   import type { Text } from '../content/types';
   import { ui } from '../content/ui';
   import { parseTiles } from '../engine/tiles';
@@ -8,7 +8,7 @@
   import Tile from './Tile.svelte';
 
   interface Props {
-    options: Option[];
+    options: (Answer | WrongAnswer)[];
     correct: number;
     why: Text;
     marks?: boolean;
@@ -18,6 +18,8 @@
   let { options, correct, why, marks, onanswer }: Props = $props();
 
   let chosen = $state<number | null>(null);
+
+  const chosenOption = $derived(chosen === null ? undefined : options[chosen]);
 
   function answer(index: number) {
     if (chosen !== null) return;
@@ -31,6 +33,16 @@
     return index === chosen ? 'wrong' : 'rest';
   };
 </script>
+
+{#snippet reason(verdict: 'right' | 'wrong', title: Text, text: Text)}
+  <div class={['reason', verdict]}>
+    <span class="sign" aria-hidden="true">{verdict === 'right' ? '✓' : '✗'}</span>
+    <p>
+      <strong>{t(title)}</strong>
+      <RichText {text} namesYakuInFull />
+    </p>
+  </div>
+{/snippet}
 
 <div class="options" role="group" aria-label={t(ui.answers)}>
   {#each options as option, index (index)}
@@ -50,15 +62,17 @@
       {:else}
         {t(option.label)}
       {/if}
-      {#if verdictOf(index) === 'right'}<span class="sign" aria-hidden="true">✓</span>{/if}
-      {#if verdictOf(index) === 'wrong'}<span class="sign" aria-hidden="true">✗</span>{/if}
+      {#if verdictOf(index) === 'right'}<span class="badge" aria-hidden="true">✓</span>{/if}
+      {#if verdictOf(index) === 'wrong'}<span class="badge" aria-hidden="true">✗</span>{/if}
     </button>
   {/each}
 </div>
-<div class="why" role="status">
-  {#if chosen !== null}
-    <strong>{t(chosen === correct ? ui.right : ui.wrong)}</strong>
-    <RichText text={why} />
+<div class="reasons" role="status">
+  {#if chosenOption && isWrongAnswer(chosenOption)}
+    {@render reason('wrong', ui.wrong, chosenOption.whyNot)}
+    {@render reason('right', ui.rightAnswer, why)}
+  {:else if chosenOption}
+    {@render reason('right', ui.right, why)}
   {/if}
 </div>
 
@@ -72,13 +86,13 @@
   }
 
   button {
+    position: relative;
     display: inline-flex;
-    gap: 0.6rem;
     align-items: center;
     justify-content: center;
     min-width: 6rem;
     min-height: 3.5rem;
-    padding: 0.7rem 1rem;
+    padding: 0.7rem;
     border: 2px solid var(--line);
     border-radius: 0.75rem;
     background: var(--surface);
@@ -110,21 +124,61 @@
     opacity: 0.5;
   }
 
-  .sign {
+  .sign,
+  .badge {
     font-size: 1.3rem;
     font-weight: 800;
   }
 
-  .right .sign {
+  .badge {
+    position: absolute;
+    top: -0.85rem;
+    right: -0.5rem;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .right :is(.sign, .badge) {
     color: var(--success);
   }
 
-  .wrong .sign {
+  .wrong :is(.sign, .badge) {
     color: var(--danger);
   }
 
-  .why {
+  .reasons {
+    --tile-scale: 0.8;
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 38rem;
     min-height: 3.5rem;
-    text-align: center;
+  }
+
+  .reason {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-left-style: solid;
+    border-left-width: 4px;
+    border-radius: 0.5rem;
+    background: var(--surface);
+  }
+
+  .reason .sign {
+    line-height: 1.2;
+  }
+
+  .reason strong {
+    display: block;
+  }
+
+  p {
+    margin: 0;
   }
 </style>

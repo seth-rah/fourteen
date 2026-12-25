@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../../app/language.svelte';
+  import { scrollIntoReach } from '../../app/scrolling';
   import { ui } from '../../content/ui';
   import { bestArrangement } from '../../engine/arrangement';
   import type { TileCode } from '../../engine/tiles';
@@ -32,7 +33,12 @@
   {#if isRight !== null}
     {@const answer = isRight}
     {#if !answer}<p>{t(ui.comesBack)}</p>{/if}
-    <button class="button primary" type="button" onclick={() => onnext(answer)}>
+    <button
+      class="button primary"
+      type="button"
+      onclick={() => onnext(answer)}
+      {@attach scrollIntoReach}
+    >
       {t(ui.continue)}
     </button>
     {#if 'win' in card && card.win}<WinBreakdown result={card.win} />{/if}

@@ -1,13 +1,13 @@
 import { parseTiles, type TileCode } from '../engine/tiles';
 import { isTermId, type TermId } from './terms';
 
+/** Punctuation right behind a marker must not wrap onto the next line. */
 export type Segment =
   | { kind: 'text'; text: string }
-  /** Punctuation right behind the tiles must not wrap onto the next line. */
   | { kind: 'tiles'; tiles: TileCode[]; punctuation?: string }
-  | { kind: 'term'; id: TermId; label?: string };
+  | { kind: 'term'; id: TermId; label?: string; punctuation?: string };
 
-const MARKER = /\{([^}]+)\}([.,:;!?]*)|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+const MARKER = /(?:\{([^}]+)\}|\[\[([^\]|]+)(?:\|([^\]]+))?\]\])([.,:;!?]*)/g;
 
 /** Splits text at `{123p}` (tiles) and `[[furiten]]` or `[[furiten|custom label]]` (terms). */
 export function parseRichText(source: string): Segment[] {
@@ -22,14 +22,11 @@ export function parseRichText(source: string): Segment[] {
   return segments;
 }
 
-function toMarkerSegment([, tiles, punctuation, termId = '', label]: RegExpMatchArray): Segment {
+function toMarkerSegment([, tiles, termId = '', label, marks]: RegExpMatchArray): Segment {
+  const punctuation = marks ? { punctuation: marks } : {};
   if (tiles !== undefined) {
-    return {
-      kind: 'tiles',
-      tiles: parseTiles(tiles),
-      ...(punctuation ? { punctuation } : {}),
-    };
+    return { kind: 'tiles', tiles: parseTiles(tiles), ...punctuation };
   }
   if (!isTermId(termId)) throw new Error(`Unknown term: ${termId}`);
-  return { kind: 'term', id: termId, label };
+  return { kind: 'term', id: termId, label, ...punctuation };
 }

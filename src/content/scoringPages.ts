@@ -17,10 +17,10 @@ export const scoringPages: ScoringPage[] = [
     title: same('Han'),
     intro: {
       en: 'Add up the han of all your [[yaku]] and all your bonus tiles.',
-      de: 'Zähl die Han aller deiner [[yaku]] und Bonus-Steine zusammen.',
+      de: 'Zähle die Han deiner [[yaku]] und Bonus-Steine zusammen.',
     },
     facts: [
-      { label: inHan('1–4'), value: { en: 'Fu counts too', de: 'Fu zählt auch' } },
+      { label: inHan('1–4'), value: { en: 'Fu counts too', de: 'Fu zählen mit' } },
       { label: inHan(5), value: same('Mangan') },
       { label: inHan('6–7'), value: same('Haneman') },
       { label: inHan('8–10'), value: same('Baiman') },
@@ -37,7 +37,7 @@ export const scoringPages: ScoringPage[] = [
     title: same('Fu'),
     intro: {
       en: 'Start at 20, add everything your hand gets, then round up to the next ten.',
-      de: 'Fang bei 20 an, zähl alles dazu, was deine Hand bekommt, und runde auf den nächsten Zehner auf.',
+      de: 'Beginne bei 20 und addiere alles, was auf deine Hand zutrifft. Runde die Summe auf den nächsten Zehner auf.',
     },
     facts: [
       {
@@ -49,13 +49,13 @@ export const scoringPages: ScoringPage[] = [
         value: same('+2'),
       },
       {
-        label: { en: 'Middle, edge or pair wait', de: 'Warten auf Mitte, Rand oder Paar' },
+        label: { en: 'Middle, edge or pair wait', de: 'Warten auf Lücke, Rand oder Paar' },
         value: same('+2'),
       },
       {
         label: {
           en: 'Pair of dragons, your wind or the round wind',
-          de: 'Paar aus Drachen, deinem Wind oder dem Rundenwind',
+          de: 'Paar aus Drachen, deinem Platzwind oder dem Rundenwind',
         },
         value: same('+2'),
       },
@@ -83,7 +83,7 @@ export const scoringPages: ScoringPage[] = [
     ],
     outro: {
       en: 'A quick rule: closed Ron is usually 40, Pinfu Tsumo is 20, and almost everything else is 30.',
-      de: 'Schnell gemerkt: Ron mit geschlossener Hand ist meistens 40, Pinfu mit Tsumo ist 20, und fast alles andere ist 30.',
+      de: 'Faustregel: Ron mit geschlossener Hand ergibt meist 40 Fu, Pinfu mit Tsumo 20 und fast alles andere 30.',
     },
   },
   {
@@ -91,7 +91,7 @@ export const scoringPages: ScoringPage[] = [
     title: { en: 'Payments', de: 'Zahlungen' },
     intro: {
       en: 'With [[ron]], one player pays everything. With [[tsumo]], everybody pays.',
-      de: 'Bei [[ron]] zahlt eine Person alles. Bei [[tsumo]] zahlen alle.',
+      de: 'Bei [[ron]] zahlt nur, wer den Stein abgeworfen hat. Bei [[tsumo]] zahlen alle.',
     },
     facts: [
       {
@@ -108,12 +108,12 @@ export const scoringPages: ScoringPage[] = [
       },
       {
         label: { en: 'Each [[deposit]]', de: 'Jeder [[deposit]]' },
-        value: { en: '+1,000 for the winner', de: '+1.000 für den Sieg' },
+        value: { en: '+1,000 for the winner', de: '+1.000 für den Gewinner' },
       },
     ],
     outro: {
       en: 'With Ron, the player who discarded pays the honba for everyone, which is 300 each, or 200 with three players.',
-      de: 'Bei Ron zahlt die Person, die abgeworfen hat, die Honba für alle. Das sind 300 pro Honba, zu dritt 200.',
+      de: 'Bei Ron zahlt die abwerfende Person die Honba für alle. Das sind 300 pro Honba, zu dritt 200.',
     },
   },
 ];

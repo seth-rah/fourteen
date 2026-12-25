@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { WinInput } from '../engine/score';
+  import CaptionedTile from './CaptionedTile.svelte';
   import Meld from './Meld.svelte';
   import Tile from './Tile.svelte';
 
@@ -10,10 +11,11 @@
   <span class="tiles">
     {#each input.concealed as tile, index (index)}<Tile {tile} />{/each}
   </span>
-  <span class="win">
-    <Tile tile={input.winTile} state="highlight" />
-    <span class="mark">{input.by === 'ron' ? 'Ron' : 'Tsumo'}</span>
-  </span>
+  <CaptionedTile
+    tile={input.winTile}
+    state="highlight"
+    caption={input.by === 'ron' ? 'Ron' : 'Tsumo'}
+  />
   {#each input.melds as meld, index (index)}
     <span class="called">
       <Meld
@@ -47,21 +49,5 @@
 
   .called {
     --tile-scale: 0.8;
-  }
-
-  .win {
-    position: relative;
-    display: inline-flex;
-  }
-
-  .mark {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    translate: -50% 5px;
-    color: var(--link);
-    font-size: 0.7rem;
-    font-weight: 800;
-    line-height: 1;
   }
 </style>

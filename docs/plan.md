@@ -360,21 +360,22 @@ result; title matches rank above text matches; every yaku example scores as its 
    Finishing a lesson records its **skills**, so themed and standard tracks share progress and
    a learner can switch at any point. Lessons are suggested in order but never locked.
 2. Screen types, one component each in `src/features/learn/screens/`:
-   `say`, `pick` (3 options + explanation), `build` (tap tiles into a set), `blocks` (split a hand
+   `say`, `pick` (3 options; each wrong one says what speaks against it, `whyNot`), `build` (tap tiles into a set), `blocks` (split a hand
    into 5 blocks and finish the one that lacks a tile), `solo`, `table` (Phase 8), `compare` (Phase 8).
 3. `src/engine/solo.ts`: one player, draw and discard only, no opponents and no calls. Hand sizes
    5, 8, 11 or 14. Draws are either scripted or *assisted*: every second draw is taken from the tiles
    that improve the current hand, so **any** sensible play ends in a win. The screen shows discard and
    draw as two separate steps and names the tile that completed the hand.
    `src/engine/arrangement.ts` judges how a hand is split: `BlockExercise.svelte` praises a real block that
-   strands other tiles and asks for a better split.
+   strands other tiles and asks for a better split. It accepts every tile that finishes the **hand**, and says
+   beforehand when there are more of them than the unfinished block alone would take ({23456} waits for three).
 4. `src/tracks/standard/`:
 
 | Stage | Lessons |
 |---|---|
 | A. The basics: sets and pairs | 1 The Pin tiles · 2 Sequences · 3 Triplets · 4 The pair · 5 Mini hands (5 → 5 → 8 tiles, Pin only) |
 | B. Building a full hand | 6 Sou and Man (8 → 11 tiles in two suits) · 7 Five blocks: 4 sets + 1 pair, drop the sixth block · 8 Your first full hand, three suits · 9 Simples and terminals · 10 Winds and dragons · 11 Tenpai: find the blocks and what is missing, good or bad waits |
-| C. Yaku: what you need to win | 12 Why you need a yaku · 13 Tanyao · 14 Yakuhai · 15 Riichi and the closed hand · 16 Menzen Tsumo and Pinfu |
+| C. Yaku: what you need to win | 12 Why you need a yaku · 13 Riichi and the closed hand · 14 Menzen Tsumo and Pinfu · 15 Tanyao · 16 Yakuhai |
 
 Chi and Pon are neither shown nor mentioned as buttons before stage E.
 
@@ -405,7 +406,7 @@ Suits in this track: oak planks = Man, cobblestone = Pin, bamboo = Sou. Column h
    Taller columns (4–9) are introduced honestly as "same shape, taller", not as real recipes.
 3. **C5 House = full hand:** four stairs or walls plus one door, including dropping the sixth block.
    **C6 Gather and drop:** the solo engine with block graphics. **C7 Recipe book = yaku:** a finished
-   house only counts if it matches a recipe (Tanyao, Yakuhai, closed house = Riichi).
+   house only counts if it matches a recipe (closed house = Riichi, then Tanyao and Yakuhai).
    Every puzzle ends with blocks turning into tiles. Afterwards the learner continues at the first
    standard lesson whose skill the Minecraft track did not teach (winds, waits, Pinfu and so on).
 4. `src/tracks/craft/sprites.ts`: our own 16×16 pixel art, drawn from scratch. No Mojang textures,
@@ -473,7 +474,7 @@ lesson 25 ends with a refused win and the reason; both languages are complete.
    same thing twice, as long as there is enough to ask. No lives, no timers. Best score and
    mastery per drill are saved.
 2. Question makers in `src/features/drills/makers/`, each `(rng, difficulty) => Card` with
-   `{ prompt, hand?, options: 3, correct, explanation }`:
+   `{ prompt, hand?, options: [right, wrong, wrong], why }`, where each wrong option has its own `whyNot`:
 
 | Drill | Question | Wrong answers come from |
 |---|---|---|

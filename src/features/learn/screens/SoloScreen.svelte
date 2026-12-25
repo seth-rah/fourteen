@@ -19,6 +19,7 @@
   } from '../../../engine/solo';
   import { codeOf, type TileCode } from '../../../engine/tiles';
   import type { SoloScreen } from '../../../tracks/types';
+  import CaptionedTile from '../../../ui/CaptionedTile.svelte';
   import Hand from '../../../ui/Hand.svelte';
   import PlayableHand from '../../../ui/PlayableHand.svelte';
   import RichText from '../../../ui/RichText.svelte';
@@ -114,12 +115,15 @@
       <div class="blocks">
         {#each blocks as block, index (index)}
           {@const drawnIndex = index === drawnBlock ? block.indexOf(drawn) : -1}
-          <div>
-            <Hand
-              tiles={block}
-              stateOf={(position) => (position === drawnIndex ? 'highlight' : 'normal')}
-            />
-            {#if drawnIndex >= 0}<span class="drawn">{t(ui.drawn)}</span>{/if}
+          <div class="block">
+            {#each block as tile, position (position)}
+              {@const isDrawn = position === drawnIndex}
+              <CaptionedTile
+                {tile}
+                state={isDrawn ? 'highlight' : 'normal'}
+                caption={isDrawn ? t(ui.drawn) : undefined}
+              />
+            {/each}
           </div>
         {/each}
       </div>
@@ -218,13 +222,6 @@
     text-align: center;
   }
 
-  .drawn {
-    display: block;
-    color: var(--link);
-    font-weight: 700;
-    text-align: center;
-  }
-
   .river {
     min-height: calc(var(--hand-tile) * 1.36);
     opacity: 0.75;
@@ -233,8 +230,14 @@
   .blocks {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.9rem;
+    gap: 1.4rem 0.9rem;
     justify-content: center;
+    padding-bottom: 1.1rem;
+  }
+
+  .block {
+    display: flex;
+    gap: 2px;
   }
 
   .help {

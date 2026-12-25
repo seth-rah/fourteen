@@ -1,8 +1,11 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { t } from '../../../app/language.svelte';
+  import { fill } from '../../../content/fill';
+  import type { Text } from '../../../content/types';
   import { ui } from '../../../content/ui';
   import { rulesFor } from '../../../engine/rules';
+  import { codeOf } from '../../../engine/tiles';
   import type { Action } from '../../../engine/state';
   import { forcedAction } from '../../../engine/view';
   import {
@@ -26,7 +29,7 @@
   const SEED = 1;
 
   let game = $state.raw<Game | null>(null);
-  let wasRefused = $state(false);
+  let refused = $state.raw<Action | null>(null);
 
   const phase = $derived(game?.state.phase);
   const move = $derived(game ? screen.moves[game.decisions] : undefined);
@@ -37,7 +40,7 @@
   );
 
   function start() {
-    wasRefused = false;
+    refused = null;
     game = new Game({
       rules: rulesFor(screen.players ?? 4, 'east'),
       seed: SEED,
@@ -54,8 +57,14 @@
 
   function permits(action: Action): boolean {
     const isRight = game !== null && move !== undefined && isExpected(move.move, action, game.view);
-    if (isRight) wasRefused = false;
+    if (isRight) refused = null;
     return isRight;
+  }
+
+  function refusalOf(action: Action): Text {
+    if (action.type !== 'discard' || action.tileId === suggestedId) return ui.notThisMove;
+    const tile = game!.view.hand.find(({ id }) => id === action.tileId)!;
+    return fill(ui.notThisTile, { tile: `{${codeOf(tile)}}` });
   }
 
   onDestroy(() => game?.stop());
@@ -71,11 +80,11 @@
   <Stage {game}>
     {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
       <HandEnd end={phase.end} state={game.state} viewer={LEARNER}>
-        {#if screen.ending}<p><RichText text={screen.ending} /></p>{/if}
+        {#if screen.ending}<p><RichText text={screen.ending} namesYakuInFull /></p>{/if}
         {#snippet action()}{@render continueButton()}{/snippet}
       </HandEnd>
     {:else}
-      <Table {game} {permits} onrefused={() => (wasRefused = true)} {suggestedId}>
+      <Table {game} {permits} onrefused={(action) => (refused = action)} {suggestedId}>
         {#snippet menu()}
           <LookUpButton />
           <LeaveButton onleave={leave} />
@@ -83,11 +92,11 @@
         {#snippet message()}
           <Note label={t(ui.instruction)}>
             {#if isOver && !game?.shownWins}
-              {#if screen.ending}<p><RichText text={screen.ending} /></p>{/if}
+              {#if screen.ending}<p><RichText text={screen.ending} namesYakuInFull /></p>{/if}
               {@render continueButton()}
             {:else if move && isWaitingForMove}
-              {#if wasRefused}<p><strong>{t(ui.notThisMove)}</strong></p>{/if}
-              <p><RichText text={move.say} /></p>
+              {#if refused}<p><strong><RichText text={refusalOf(refused)} /></strong></p>{/if}
+              <p><RichText text={move.say} namesYakuInFull /></p>
             {:else}
               <p>{t(ui.othersPlay)}</p>
             {/if}

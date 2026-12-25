@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseRichText } from '../content/richText';
+import { parseRichText, type Segment } from '../content/richText';
+import { fullName, isYaku, leadingName, terms, type TermId } from '../content/terms';
 import type { Text } from '../content/types';
-import { bestArrangement, isFinishable } from '../engine/arrangement';
+import { bestArrangement, isFinishable, shapeKind } from '../engine/arrangement';
 import { blockShape, splitIntoBlocks } from '../engine/shape';
 import { bestDiscard, discardSolo, isSoloWon, startSolo } from '../engine/solo';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
@@ -11,7 +12,7 @@ import { codeOf, parseTiles, type TileCode } from '../engine/tiles';
 import { forcedAction, viewFor } from '../engine/view';
 import { lessonsOf, tracks } from './index';
 import { isExpected, LEARNER, scriptedRival } from './tableScript';
-import type { Screen, SoloScreen, TableScreen } from './types';
+import type { Screen, SkillId, SoloScreen, TableScreen } from './types';
 
 const screens = tracks.flatMap((track) =>
   lessonsOf(track).flatMap((lesson) =>
@@ -20,13 +21,84 @@ const screens = tracks.flatMap((track) =>
 );
 
 function textsOf(screen: Screen): Text[] {
-  if (screen.type === 'pick') return [screen.text, screen.why];
+  if (screen.type === 'pick') {
+    const [, ...wrongAnswers] = screen.options;
+    return [screen.text, screen.why, ...wrongAnswers.map(({ whyNot }) => whyNot)];
+  }
   if (screen.type !== 'table') return [screen.text];
   const ending = screen.ending ? [screen.ending] : [];
   return [screen.text, ...screen.moves.map(({ say }) => say), ...ending];
 }
 
+const LANGUAGES = ['en', 'de'] as const;
+
+/** Yaku that lessons also use as the name of a button or an action. */
+const ALSO_ACTIONS: TermId[] = ['riichi', 'kita'];
+
+const yakuIds = (Object.keys(terms) as TermId[]).filter(
+  (id) => isYaku(id) && !ALSO_ACTIONS.includes(id),
+);
+
+function readingLength(segments: Segment[], language: (typeof LANGUAGES)[number]): number {
+  const TILE_LENGTH = 2;
+  return segments.reduce((length, segment) => {
+    if (segment.kind === 'text') return length + segment.text.length;
+    if (segment.kind === 'tiles') return length + segment.tiles.length * TILE_LENGTH;
+    const name = isYaku(segment.id) ? fullName(segment.id) : leadingName(terms[segment.id]);
+    return length + (segment.label ?? name[language]).length;
+  }, 0);
+}
+
 describe('lesson screens', () => {
+  it('are short enough to read at a glance', () => {
+    const LONGEST_TEXT = 140;
+    const tooLong = screens.flatMap(({ name, screen }) =>
+      textsOf(screen).flatMap((text) =>
+        LANGUAGES.map((language) => ({
+          name,
+          text: text[language],
+          length: readingLength(parseRichText(text[language]), language),
+        })).filter(({ length }) => length > LONGEST_TEXT),
+      ),
+    );
+    expect(tooLong).toEqual([]);
+  });
+
+  it('show only real blocks and loose tiles as parts of a hand', () => {
+    const rowsOf = (screen: Screen): string[] => {
+      if (screen.type === 'say') return screen.showsNoBlocks ? [] : (screen.tiles ?? []);
+      return screen.type === 'pick' ? (screen.tiles ?? []) : [];
+    };
+    const impossibleParts = screens.flatMap(({ name, screen }) =>
+      rowsOf(screen)
+        .flatMap((row) => row.split('|'))
+        .filter((part) => parseTiles(part).length > 1 && !shapeKind(parseTiles(part)))
+        .map((part) => `${name}: ${part}`),
+    );
+    expect(impossibleParts).toEqual([]);
+  });
+
+  it('name every yaku together with its English meaning', () => {
+    const unexplained = screens.flatMap(({ name, screen }) => {
+      const texts = textsOf(screen).flatMap((text) => Object.values(text));
+      const introduced = texts.flatMap((text) =>
+        parseRichText(text).flatMap((segment) => (segment.kind === 'term' ? [segment.id] : [])),
+      );
+      const answers = screen.type === 'pick' ? screen.options : [];
+      const isNamedInAnswer = (id: TermId) =>
+        answers.some((answer) => 'label' in answer && answer.label.en === fullName(id).en);
+      const words = texts
+        .flatMap(parseRichText)
+        .map((segment) => (segment.kind === 'text' ? segment.text : ''))
+        .join(' ');
+      return yakuIds
+        .filter((id) => !introduced.includes(id) && !isNamedInAnswer(id))
+        .filter((id) => new RegExp(`\\b${terms[id].jp}\\b`).test(words))
+        .map((id) => `${name}: ${id}`);
+    });
+    expect(unexplained).toEqual([]);
+  });
+
   it('say at most two sentences', () => {
     for (const { name, screen } of screens) {
       for (const source of textsOf(screen).flatMap((text) => Object.values(text))) {
@@ -74,6 +146,14 @@ describe('lesson screens', () => {
       }
     }
   });
+});
+
+it.each(tracks)('$id teaches Riichi before any other yaku', (track) => {
+  const order = lessonsOf(track).flatMap(({ teaches }) => teaches);
+  const others: SkillId[] = ['tanyao', 'yakuhai', 'pinfu'];
+  for (const skill of others.filter((other) => order.includes(other))) {
+    expect(order.indexOf('riichi')).toBeLessThan(order.indexOf(skill));
+  }
 });
 
 const soloScreens = screens.filter(

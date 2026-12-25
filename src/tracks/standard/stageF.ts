@@ -6,7 +6,7 @@ export const stageF: Stage = {
   title: { en: 'Ready for a full game', de: 'Bereit für eine ganze Partie' },
   goal: {
     en: 'Learn about draws, defense, points and 3-player rules, then play a whole game with the coach.',
-    de: 'Lerne Unentschieden, Verteidigung, Punkte und das Spiel zu dritt kennen und spiele dann eine ganze Partie mit dem Coach.',
+    de: 'Lerne Unentschieden, Verteidigung, Punkte und das Spiel zu dritt kennen. Danach spielst du mit dem Coach eine ganze Partie.',
   },
   lessons: [
     {
@@ -17,38 +17,64 @@ export const stageF: Stage = {
         {
           type: 'say',
           text: {
-            en: 'If the tiles run out and nobody has won, it’s a [[ryuukyoku|draw]]. Players who only needed one more tile share 3,000 points from the others.',
-            de: 'Sind alle Steine weg und niemand hat gewonnen, ist es ein [[ryuukyoku|Unentschieden]]. Wem nur noch ein Stein fehlte, der bekommt einen Teil von 3.000 Punkten der anderen.',
+            en: 'If the tiles run out before anyone has won, the hand is a [[ryuukyoku|draw]].',
+            de: 'Alle ziehen ihre Steine aus der Mauer. Ist sie aufgebraucht, bevor jemand gewonnen hat, endet die Hand mit einem [[ryuukyoku|Unentschieden]].',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'Players who were in [[tenpai]] then get points from the others. That’s 3,000 in total.',
+            de: 'Wer dann in [[tenpai]] ist, erhält Punkte von den übrigen Spielern. Insgesamt sind das 3.000.',
           },
         },
         {
           type: 'say',
           text: {
             en: 'Whoever is East is the [[dealer|dealer]]. If the dealer wins, they get one and a half times the points.',
-            de: 'Wer Ost ist, ist [[dealer|Geber]]. Gewinnt der Geber, bekommt er anderthalbmal so viele Punkte.',
+            de: 'Wer den Ostwind hat, ist der [[dealer|Geber]]. Gewinnt der Geber, erhält er das Anderthalbfache der Punkte.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'The dealer stays if they win, or if only one tile was missing at a draw. Each time a [[honba]] is added, which makes the next win worth 300 more points.',
-            de: 'Der Geber bleibt, wenn er gewinnt oder ihm bei einem Unentschieden nur ein Stein fehlt. Jedes Mal kommt ein [[honba]] dazu, und der nächste Sieg bringt 300 Punkte mehr.',
+            en: 'The dealer stays the dealer if they win, or if they’re in Tenpai at a draw.',
+            de: 'Der Geber bleibt im Amt, wenn er gewinnt oder bei einem Unentschieden in Tenpai ist.',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'After a draw, or when the dealer wins, a [[honba]] is added. Each one makes the next win worth 300 more points.',
+            de: 'Nach einem Unentschieden oder einem Sieg des Gebers kommt ein [[honba]] hinzu. Jeder Honba erhöht den nächsten Gewinn um 300 Punkte.',
           },
         },
         {
           type: 'pick',
           text: {
-            en: 'The wall is empty, and only you were one tile away. What do you get?',
-            de: 'Die Mauer ist leer, und nur dir hat noch genau ein Stein gefehlt. Was bekommst du?',
+            en: 'The wall is empty, and only you are in Tenpai. What do you get?',
+            de: 'Die Mauer ist aufgebraucht, und nur du bist in Tenpai. Was erhältst du?',
           },
           options: [
             { label: { en: '3,000 points', de: '3.000 Punkte' } },
-            { label: { en: 'Nothing', de: 'Nichts' } },
-            { label: { en: '1,000 points', de: '1.000 Punkte' } },
+            {
+              label: { en: 'Nothing', de: 'Nichts' },
+              whyNot: {
+                en: 'Nobody won, but being in Tenpai still pays.',
+                de: 'Gewonnen hat zwar niemand, aber Tenpai wird trotzdem belohnt.',
+              },
+            },
+            {
+              label: { en: '1,000 points', de: '1.000 Punkte' },
+              whyNot: {
+                en: '1,000 is what each of the others pays, and there are three of them.',
+                de: '1.000 Punkte zahlt jeder einzelne Gegner, und davon gibt es drei.',
+              },
+            },
           ],
           why: {
             en: 'The other three pay 1,000 each.',
-            de: 'Die drei anderen zahlen je 1.000.',
+            de: 'Die drei Gegner zahlen jeweils 1.000 Punkte an dich.',
           },
         },
         {
@@ -59,8 +85,20 @@ export const stageF: Stage = {
           },
           options: [
             { label: { en: 'The same player', de: 'Derselbe Spieler' } },
-            { label: { en: 'The player to the right', de: 'Der Spieler rechts davon' } },
-            { label: { en: 'Whoever has the most points', de: 'Wer die meisten Punkte hat' } },
+            {
+              label: { en: 'The player to the right', de: 'Der Spieler rechts vom Geber' },
+              whyNot: {
+                en: 'The role only moves on when the dealer doesn’t win and isn’t in Tenpai either.',
+                de: 'Die Rolle wechselt erst, wenn der Geber weder gewinnt noch in Tenpai ist.',
+              },
+            },
+            {
+              label: { en: 'Whoever has the most points', de: 'Wer die meisten Punkte hat' },
+              whyNot: {
+                en: 'Points don’t matter for this. The role goes around the table.',
+                de: 'Die Punkte sind dafür unerheblich. Die Rolle wandert reihum.',
+              },
+            },
           ],
           why: {
             en: 'The dealer stays for as long as they keep winning.',
@@ -78,21 +116,28 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: 'Whoever throws the winning tile pays for it alone. If your own hand is still far away, it’s better to fold.',
-            de: 'Wer den Siegstein abwirft, zahlt alles allein. Ist deine eigene Hand noch weit weg, steigst du besser aus.',
+            de: 'Wer den Gewinnstein abwirft, zahlt allein. Bist du noch weit vom Sieg entfernt, steige besser aus: Wirf nur noch sichere Steine ab.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'The safest tiles are the ones that player already threw, called [[genbutsu|Genbutsu]]. They’re Furiten on those, so they can’t Ron them.',
-            de: 'Am sichersten sind die Steine, die dein Gegner selbst schon abgeworfen hat. Sie heißen [[genbutsu|Genbutsu]], und weil er darauf Furiten ist, kann er kein Ron machen.',
+            en: 'The safest tiles are the ones the other player already threw themselves. They’re called [[genbutsu|Genbutsu]].',
+            de: 'Am sichersten sind Steine, die der Gegner selbst schon abgeworfen hat. Sie heißen [[genbutsu|Genbutsu]].',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'They can’t Ron those, because they’d be [[furiten]].',
+            de: 'Mit diesen Steinen kann er nicht durch Ron gewinnen, denn er wäre [[furiten]].',
           },
         },
         {
           type: 'table',
           text: {
             en: 'Your hand is bad, and Right is about to declare Riichi. Try not to pay anything.',
-            de: 'Deine Hand ist schlecht, und Rechts erklärt gleich Riichi. Versuch, nichts zu bezahlen.',
+            de: 'Deine Hand ist schwach, und der Gegner rechts sagt gleich Riichi an. Versuche, nichts zu bezahlen.',
           },
           script: {
             hands: ['2589m147p368s123z', '234678m56p22345s'],
@@ -103,7 +148,7 @@ export const stageF: Stage = {
           rivalRiichi: { seat: 1, turn: 2 },
           moves: [
             {
-              say: { en: 'Start with {4z}.', de: 'Fang mit {4z} an.' },
+              say: { en: 'Start with {4z}.', de: 'Beginne mit {4z}.' },
               move: { discard: '4z' },
             },
             {
@@ -113,41 +158,58 @@ export const stageF: Stage = {
             {
               say: {
                 en: 'Right declared Riichi! Throw {9m} or {1p}, because Right already threw both of them.',
-                de: 'Rechts hat Riichi erklärt! Wirf {9m} oder {1p} ab, denn beide hat Rechts schon abgeworfen.',
+                de: 'Der Gegner rechts hat Riichi angesagt! Wirf {9m} oder {1p} ab, denn beide hat er selbst schon abgeworfen.',
               },
               move: { discard: '9m1p2z' },
             },
             {
               say: {
                 en: 'Right just threw {8s}, so that one is safe now too. Anything thrown after Riichi is.',
-                de: 'Rechts hat gerade {8s} abgeworfen, also ist der Stein jetzt auch sicher. Das gilt für alles, was nach Riichi abgeworfen wird.',
+                de: 'Der Gegner rechts hat gerade {8s} abgeworfen, also ist auch dieser Stein sicher. Das gilt für jeden Stein, der nach Riichi abgeworfen wird.',
               },
               move: { discard: '8s9m1p1z2z' },
             },
           ],
           ending: {
             en: 'You didn’t pay anything. Right was waiting for {4p} and {7p}, and you had both in your hand.',
-            de: 'Du hast nichts bezahlt. Rechts hat auf {4p} und {7p} gewartet, und beide hattest du auf der Hand.',
+            de: 'Du hast nichts bezahlt. Der Gegner rechts hat auf {4p} und {7p} gewartet, und beide hattest du auf der Hand.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'If you have no safe tile, look for [[suji]]. If {4p} was thrown, a two-sided wait can’t win on {1p} or {7p}.',
-            de: 'Hast du keinen sicheren Stein, such nach [[suji]]. Wurde {4p} abgeworfen, gewinnt beidseitiges Warten nicht mehr auf {1p} oder {7p}.',
+            en: 'If you have no safe tile, look for [[suji]]. If they threw {4p}, a two-sided wait can’t win on {1p} or {7p}.',
+            de: 'Hast du keinen sicheren Stein, hilft [[suji]]. Hat der Gegner {4p} abgeworfen, sind {1p} und {7p} sicherer als andere, aber nicht völlig sicher.',
           },
           tiles: ['147p|258p|369p'],
+          showsNoBlocks: true,
         },
         {
           type: 'pick',
           text: {
-            en: 'The player who declared Riichi threw {5s}. Which tile is safer?',
-            de: 'Dein Gegner hat Riichi erklärt und {5s} abgeworfen. Welcher Stein ist sicherer?',
+            en: 'The player who declared Riichi threw {5s}. Which tile is the safest?',
+            de: 'Ein Gegner hat {5s} abgeworfen und dann Riichi angesagt. Welcher Stein ist am sichersten?',
           },
-          options: [{ tiles: '8s' }, { tiles: '7s' }, { tiles: '6s' }],
+          options: [
+            { tiles: '8s' },
+            {
+              tiles: '7s',
+              whyNot: {
+                en: '{7s} still loses to {68s} or {89s}, and {5s} says nothing about it.',
+                de: '{7s} könnte noch {68s} oder {89s} vervollständigen. Der abgeworfene {5s} sagt darüber nichts aus.',
+              },
+            },
+            {
+              tiles: '6s',
+              whyNot: {
+                en: '{6s} still loses to {78s}, which waits for {6s} and {9s}.',
+                de: '{6s} könnte noch {78s} vervollständigen, das auf {6s} und {9s} wartet.',
+              },
+            },
+          ],
           why: {
-            en: '{8s} is suji because of {5s}, so it’s safer. It can still hit if they’re waiting in some other way.',
-            de: '{8s} ist wegen {5s} Suji und damit sicherer. Treffen kann der Stein trotzdem, wenn dein Gegner anders wartet.',
+            en: '{8s} is suji because of {5s}, so {67s} can’t Ron it. Other kinds of waits still can.',
+            de: '{8s} ist wegen {5s} Suji: Wer mit {67s} wartet, ist Furiten. Mit anderen Wartearten bleibt Ron möglich.',
           },
         },
       ],
@@ -161,46 +223,70 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: 'Up to 4 han, every han roughly doubles your points.',
-            de: 'Bis 4 Han verdoppelt jedes Han deine Punkte ungefähr.',
+            de: 'Bis 4 Han verdoppelt jedes weitere Han deine Punkte ungefähr.',
           },
         },
         {
           type: 'say',
           text: {
             en: 'From 5 han on there are fixed steps: Mangan 8,000, Haneman 12,000, Baiman 16,000, Sanbaiman 24,000, Yakuman 32,000.',
-            de: 'Ab 5 Han gibt es feste Stufen: Mangan 8.000, Haneman 12.000, Baiman 16.000, Sanbaiman 24.000, Yakuman 32.000.',
+            de: 'Ab 5 Han gelten feste Stufen: Mangan 8.000, Haneman 12.000, Baiman 16.000, Sanbaiman 24.000, Yakuman 32.000.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'At 30 fu, 1 han gives you 1,000 points. How much do you get for 2 han?',
-            de: 'Bei 30 Fu bekommst du für 1 Han 1.000 Punkte. Wie viel bekommst du für 2 Han?',
+            de: 'Bei einer gewöhnlichen Hand ist 1 Han 1.000 Punkte wert. Wie viele Punkte bringen 2 Han?',
           },
           options: [
             { label: { en: '2,000', de: '2.000' } },
-            { label: { en: '1,500', de: '1.500' } },
-            { label: { en: '8,000', de: '8.000' } },
+            {
+              label: { en: '1,500', de: '1.500' },
+              whyNot: {
+                en: '1,500 would be half as much again, but another han doubles the points.',
+                de: '1.500 wäre nur die Hälfte mehr. Ein weiteres Han verdoppelt die Punkte aber.',
+              },
+            },
+            {
+              label: { en: '8,000', de: '8.000' },
+              whyNot: {
+                en: '8,000 is a Mangan, and that takes more han.',
+                de: '8.000 Punkte sind ein Mangan, und dafür brauchst du mehr Han.',
+              },
+            },
           ],
           why: {
-            en: 'After that it’s 3,900 and 7,700. You’ll find all the values in the score table.',
-            de: 'Danach sind es 3.900 und 7.700. Alle Werte findest du in der Punktetabelle.',
+            en: '2 han are worth twice as much as 1. After that it’s 3,900 and 7,700, and the score table has all the values.',
+            de: '2 Han sind doppelt so viel wert wie 1 Han. Danach folgen 3.900 und 7.700 Punkte, alle Werte stehen in der Punktetabelle.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'A Mangan is worth 8,000. How much does the dealer get?',
-            de: 'Ein Mangan bringt 8.000. Wie viel bekommt der Geber?',
+            de: 'Ein Mangan ist 8.000 Punkte wert. Wie viele Punkte erhält der Geber dafür?',
           },
           options: [
             { label: { en: '12,000', de: '12.000' } },
-            { label: { en: '8,000', de: '8.000' } },
-            { label: { en: '16,000', de: '16.000' } },
+            {
+              label: { en: '8,000', de: '8.000' },
+              whyNot: {
+                en: '8,000 is for everyone who isn’t the dealer. The dealer gets more.',
+                de: '8.000 Punkte gelten für Nichtgeber. Der Geber erhält mehr.',
+              },
+            },
+            {
+              label: { en: '16,000', de: '16.000' },
+              whyNot: {
+                en: '16,000 would be double, but the dealer gets one and a half times as much.',
+                de: '16.000 wäre das Doppelte. Der Geber erhält aber das Anderthalbfache.',
+              },
+            },
           ],
           why: {
             en: 'The dealer gets one and a half times as much. If someone else wins by Tsumo, the dealer also pays more.',
-            de: 'Der Geber bekommt anderthalbmal so viel. Gewinnt jemand anderes mit Tsumo, zahlt der Geber dafür auch mehr.',
+            de: 'Der Geber erhält das Anderthalbfache. Gewinnt ein anderer mit Tsumo, zahlt der Geber dafür auch mehr.',
           },
         },
       ],
@@ -213,61 +299,124 @@ export const stageF: Stage = {
         {
           type: 'say',
           text: {
-            en: '[[fu]] are small points you get for the shape of your hand. Start at 20, add everything up and round up to the next 10.',
-            de: '[[fu]] sind kleine Punkte für die Form deiner Hand. Fang bei 20 an, zähl alles dazu und runde auf den nächsten Zehner auf.',
+            en: '[[fu]] are small points you get for the shape of your hand and for how you win.',
+            de: '[[fu]] sind kleine Punkte für die Form deiner Hand und für die Art deines Sieges.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'Ron with a closed hand adds 10, Tsumo adds 2. Waiting for the middle, the edge or the pair adds 2, and so does a pair of dragons, your own wind or the round wind.',
-            de: 'Ron mit geschlossener Hand bringt 10, Tsumo 2. Warten auf die Mitte, den Rand oder das Paar bringt 2, ein Paar aus Drachen, deinem Wind oder dem Rundenwind auch.',
+            en: 'You start at 20 and add everything up. Then you round up to the next 10.',
+            de: 'Du beginnst bei 20 und zählst alles hinzu. Die Summe wird auf den nächsten Zehner aufgerundet.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'An open triplet of 2 to 8 gives you 2 fu. Closed it’s double, with 1, 9 or honors it’s double again, and a Kan gives you four times as much.',
-            de: 'Ein offener Drilling aus 2 bis 8 bringt 2 Fu. Geschlossen ist es das Doppelte, mit 1, 9 oder Ehrensteinen noch einmal das Doppelte, und ein Kan bringt viermal so viel.',
+            en: 'Ron with a closed hand adds 10 fu, Tsumo adds 2.',
+            de: 'Ron mit geschlossener Hand bringt 10 Fu, Tsumo bringt 2.',
           },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'If you were waiting for a gap, an edge or the pair, you get 2 more.',
+            de: 'Hast du auf eine Lücke, am Rand oder auf das Paar gewartet, kommen 2 hinzu.',
+          },
+          tiles: ['46p|12p|9s'],
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'A pair of dragons, your own wind or the round wind adds 2 as well.',
+            de: 'Ein Paar aus Drachen, deinem Platzwind oder dem Rundenwind bringt ebenfalls 2.',
+          },
+          tiles: ['77z'],
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'An open triplet of 2 to 8 gives you 2 fu. If it’s closed, it’s worth double.',
+            de: 'Ein offener Drilling aus Mittelsteinen bringt 2 Fu. Ein verdeckter, also selbst gezogener, bringt das Doppelte.',
+          },
+          tiles: ['555p'],
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'With 1, 9 or honors it’s double again. A Kan is worth four times as much as a triplet.',
+            de: 'Besteht er aus Endsteinen oder Ehrensteinen, verdoppelt sich der Wert erneut. Ein Kan bringt viermal so viel wie ein Drilling.',
+          },
+          tiles: ['999m'],
         },
         {
           type: 'pick',
           text: {
-            en: 'You win by Ron with a Pinfu hand. How much fu do you get?',
-            de: 'Du gewinnst mit Ron und einer Pinfu-Hand. Wie viel Fu bekommst du?',
+            en: 'You win by Ron with [[pinfu]]. How much fu do you get?',
+            de: 'Du gewinnst durch Ron mit [[pinfu]]. Wie viele Fu bekommst du?',
           },
           options: [
             { label: { en: '30', de: '30' } },
-            { label: { en: '20', de: '20' } },
-            { label: { en: '40', de: '40' } },
+            {
+              label: { en: '20', de: '20' },
+              whyNot: {
+                en: '20 is only where you start. Ron with a closed hand adds 10.',
+                de: '20 ist nur der Ausgangswert. Ron mit geschlossener Hand bringt 10 dazu.',
+              },
+            },
+            {
+              label: { en: '40', de: '40' },
+              whyNot: {
+                en: 'For 40 you’d need fu from triplets or from the pair, and this hand has none.',
+                de: 'Für 40 bräuchtest du Fu aus Drillingen oder dem Paar, und die fehlen hier.',
+              },
+            },
           ],
           why: {
-            en: 'You start with 20 and get 10 for Ron with a closed hand. Nothing else in a Pinfu hand gives fu.',
-            de: 'Du fängst bei 20 an und bekommst 10 für Ron mit geschlossener Hand. Sonst bringt bei Pinfu nichts Fu.',
+            en: 'You start with 20 and get 10 for Ron with a closed hand. Nothing else in this hand gives fu.',
+            de: 'Du beginnst bei 20 und erhältst 10 für Ron mit geschlossener Hand. Weitere Fu gibt es mit diesem Yaku nicht.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'How much fu do you get for a closed triplet of {999m}?',
-            de: 'Wie viel Fu bekommst du für einen geschlossenen Drilling aus {999m}?',
+            de: 'Wie viele Fu bringt ein verdeckter Drilling aus {999m}?',
           },
           options: [
             { label: { en: '8', de: '8' } },
-            { label: { en: '4', de: '4' } },
-            { label: { en: '2', de: '2' } },
+            {
+              label: { en: '4', de: '4' },
+              whyNot: {
+                en: '4 would be right for a closed triplet of 2 to 8. With a 9 it’s double.',
+                de: '4 wäre bei einem verdeckten Drilling aus Mittelsteinen richtig. Bei der 9 ist es das Doppelte.',
+              },
+            },
+            {
+              label: { en: '2', de: '2' },
+              whyNot: {
+                en: '2 is for an open triplet of 2 to 8. This one is closed, and it’s a 9.',
+                de: '2 bringt ein offener Drilling aus Mittelsteinen. Dieser ist verdeckt und besteht aus Endsteinen.',
+              },
+            },
           ],
           why: {
             en: 'It starts at 2. It’s doubled because it’s closed, and doubled again because it’s a 9.',
-            de: 'Es fängt bei 2 an. Das wird verdoppelt, weil er geschlossen ist, und wegen der 9 noch einmal.',
+            de: 'Der Grundwert ist 2. Er verdoppelt sich, weil der Drilling verdeckt ist, und wegen der 9 noch einmal.',
           },
         },
         {
           type: 'say',
           text: {
-            en: 'Pinfu with Tsumo is always 20, and [[chiitoitsu]] is always 25. An open hand counts as at least 30.',
-            de: 'Pinfu mit Tsumo ist immer 20, und [[chiitoitsu]] ist immer 25. Eine offene Hand zählt mindestens 30.',
+            en: 'Some hands have fixed values. [[pinfu]] with Tsumo is always 20, and [[chiitoitsu]] is always 25.',
+            de: 'Einige Hände haben feste Werte. [[pinfu]] mit Tsumo zählt immer 20 Fu, [[chiitoitsu]] immer 25.',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'An open hand counts as at least 30 fu.',
+            de: 'Eine offene Hand zählt mindestens 30 Fu.',
           },
         },
       ],
@@ -281,7 +430,7 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: '[[toitoi]] is four triplets. [[honitsu]] is one suit plus honors.',
-            de: '[[toitoi]] sind vier Drillinge. [[honitsu]] ist eine Farbe plus Ehrensteine.',
+            de: '[[toitoi]] besteht aus vier Drillingen. [[honitsu]] enthält nur eine Farbe und Ehrensteine.',
           },
           tiles: ['222m|888p|333s|666s|99p', '123p|456p|888p|222z|55z'],
         },
@@ -289,7 +438,7 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: '[[ittsuu]] is 1 to 9 in one suit. [[sanshoku]] is the same sequence in all three suits.',
-            de: '[[ittsuu]] ist 1 bis 9 in einer Farbe. [[sanshoku]] ist dieselbe Sequenz in allen drei Farben.',
+            de: '[[ittsuu]] braucht 1 bis 9 in einer Farbe, [[sanshoku]] dieselbe Sequenz in allen drei Farben.',
           },
           tiles: ['123s|456s|789s', '567m|567p|567s'],
         },
@@ -297,33 +446,61 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: '[[chiitoitsu]] is seven pairs instead of five blocks. Your hand has to stay closed for it.',
-            de: '[[chiitoitsu]] sind sieben Paare statt fünf Blöcken. Deine Hand muss dafür geschlossen bleiben.',
+            de: '[[chiitoitsu]] besteht aus sieben Paaren statt aus fünf Blöcken. Deine Hand muss dafür geschlossen sein.',
           },
           tiles: ['11m|44m|22p|77p|33s|99s|66z'],
         },
         {
           type: 'pick',
-          text: { en: 'Which hand is Honitsu?', de: 'Welche Hand ist Honitsu?' },
+          text: { en: 'Which hand is [[honitsu]]?', de: 'Welche Hand erfüllt [[honitsu]]?' },
           options: [
             { tiles: '123456789s11777z' },
-            { tiles: '123456789s11p777z' },
-            { tiles: '222m888p333666s99p' },
+            {
+              tiles: '123456789s11p777z',
+              whyNot: {
+                en: 'The pair {11p} brings in a second suit, and only one is allowed.',
+                de: 'Das Paar {11p} bringt eine zweite Farbe ins Spiel, erlaubt ist aber nur eine.',
+              },
+            },
+            {
+              tiles: '222m888p333666s99p',
+              whyNot: {
+                en: 'That’s four triplets, so it’s [[toitoi]], but it uses all three suits.',
+                de: 'Das sind vier Drillinge, also [[toitoi]], aber aus allen drei Farben.',
+              },
+            },
           ],
           why: {
-            en: 'It only has one suit and honors. It’s also Ittsuu and Yakuhai.',
-            de: 'Sie hat nur eine Farbe und Ehrensteine. Außerdem ist sie Ittsuu und Yakuhai.',
+            en: 'It only has Sou and honors. It’s also [[ittsuu]] and [[yakuhai]].',
+            de: 'Sie enthält nur Sou und Ehrensteine. Außerdem erfüllt sie [[ittsuu]] und [[yakuhai]].',
           },
         },
         {
           type: 'pick',
           text: {
-            en: 'Which two blocks still need {345s} to make Sanshoku Doujun?',
-            de: 'Welche zwei Blöcke brauchen noch {345s} für Sanshoku Doujun?',
+            en: 'Which two blocks only need {345s} to make [[sanshoku]]?',
+            de: 'Zu welchen zwei Blöcken fehlt nur noch {345s} für [[sanshoku]]?',
           },
-          options: [{ tiles: '345m345p' }, { tiles: '345m456p' }, { tiles: '333m333p' }],
+          options: [
+            { tiles: '345m345p' },
+            {
+              tiles: '345m456p',
+              whyNot: {
+                en: '{456p} starts one number higher, but all three sequences have to be the same.',
+                de: '{456p} beginnt eine Zahl höher, alle drei Sequenzen müssen aber gleich sein.',
+              },
+            },
+            {
+              tiles: '333m333p',
+              whyNot: {
+                en: 'These are triplets, but you need the same sequence three times.',
+                de: 'Das sind Drillinge, du brauchst aber dreimal dieselbe Sequenz.',
+              },
+            },
+          ],
           why: {
-            en: 'They’re the same numbers in all three suits. You’ll find the other yaku on the yaku page.',
-            de: 'Es sind dieselben Zahlen in allen drei Farben. Die anderen Yaku findest du auf der Yaku-Seite.',
+            en: 'With {345s} you have the same numbers in all three suits. You’ll find the other yaku on the yaku page.',
+            de: 'Mit {345s} liegen die gleichen Zahlen in allen drei Farben vor. Die übrigen Yaku findest du auf der Yaku-Seite.',
           },
         },
       ],
@@ -338,21 +515,22 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: 'You can also play mahjong [[sanma|with three players]]. The Man tiles from 2 to 8 are left out, and there’s no Chi.',
-            de: 'Mahjong geht auch [[sanma|zu dritt]]. Die Man-Steine von 2 bis 8 fehlen dann, und es gibt kein Chi.',
+            de: 'Mahjong lässt sich auch [[sanma|zu dritt]] spielen. Die Man-Steine von 2 bis 8 fehlen dann, und Chi ist nicht erlaubt.',
           },
           tiles: ['19m|123456789p|123456789s'],
+          showsNoBlocks: true,
         },
         {
           type: 'say',
           text: {
             en: 'If you have a North, you can put it aside with [[kita]]. It counts as a dora, and you draw a new tile.',
-            de: 'Hast du einen Nordwind, kannst du ihn mit [[kita]] beiseitelegen. Er zählt als Dora, und du ziehst einen neuen Stein.',
+            de: 'Einen Nordwind kannst du mit [[kita]] beiseitelegen. Er zählt als Dora, und du ziehst einen neuen Stein.',
           },
           tiles: ['4z'],
         },
         {
           type: 'table',
-          text: { en: 'Try a hand with three players.', de: 'Probiere eine Hand zu dritt.' },
+          text: { en: 'Try a hand with three players.', de: 'Spiele eine Hand zu dritt.' },
           players: 3,
           script: {
             hands: ['999m1234556p78s4z'],
@@ -365,30 +543,49 @@ export const stageF: Stage = {
             {
               say: {
                 en: '{4z} doesn’t help your hand. Press Kita.',
-                de: '{4z} hilft deiner Hand nicht. Drücke Kita.',
+                de: '{4z} nützt deiner Hand nichts. Drücke Kita.',
               },
               move: { press: 'kita' },
             },
             {
               say: {
                 en: 'Your hand is still closed. Press Riichi and throw {3z}.',
-                de: 'Deine Hand ist immer noch geschlossen. Drücke Riichi und wirf {3z} ab.',
+                de: 'Deine Hand bleibt dabei geschlossen. Drücke Riichi und wirf {3z} ab.',
               },
               move: { discard: '3z', riichi: true },
             },
-            { say: { en: 'There’s {9s}. Ron!', de: 'Da ist {9s}. Ron!' }, move: { press: 'ron' } },
+            {
+              say: { en: 'There’s {9s}. Ron!', de: '{9s} wurde abgeworfen. Drücke Ron!' },
+              move: { press: 'ron' },
+            },
           ],
         },
         {
           type: 'pick',
           text: {
             en: 'Which tile isn’t used with three players?',
-            de: 'Welchen Stein gibt es zu dritt nicht?',
+            de: 'Welcher Stein fehlt im Spiel zu dritt?',
           },
-          options: [{ tiles: '5m' }, { tiles: '9m' }, { tiles: '5p' }],
+          options: [
+            { tiles: '5m' },
+            {
+              tiles: '9m',
+              whyNot: {
+                en: '{9m} stays in. Only the Man tiles from 2 to 8 are left out.',
+                de: '{9m} bleibt im Spiel. Nur die Man-Steine von 2 bis 8 fehlen.',
+              },
+            },
+            {
+              tiles: '5p',
+              whyNot: {
+                en: '{5p} stays in. All of the Pin tiles are used.',
+                de: '{5p} bleibt im Spiel. Die Pin-Steine sind vollständig vorhanden.',
+              },
+            },
+          ],
           why: {
             en: 'Only the 1 and the 9 of Man are left. That’s why {9m} is the dora when {1m} is the indicator.',
-            de: 'Von Man gibt es nur noch die 1 und die 9. Deshalb ist {9m} die Dora, wenn {1m} der Anzeiger ist.',
+            de: 'Von Man gibt es nur die 1 und die 9. Deshalb ist {9m} Dora, wenn {1m} der Anzeiger ist.',
           },
         },
       ],
@@ -402,14 +599,14 @@ export const stageF: Stage = {
           type: 'say',
           text: {
             en: 'In an East game, everyone usually gets to be dealer once. Whoever has the most points at the end wins.',
-            de: 'In einer Ostpartie ist normalerweise jeder einmal Geber. Wer am Ende die meisten Punkte hat, gewinnt.',
+            de: 'Ihr spielt nur die Ostrunde, in der normalerweise jeder einmal Geber ist. Es gewinnt, wer am Ende die meisten Punkte hat.',
           },
         },
         {
           type: 'match',
           text: {
             en: 'You’re playing against three beginners. The coach explains every move, but you decide.',
-            de: 'Du spielst gegen drei Anfänger. Der Coach erklärt jeden Zug, aber du entscheidest.',
+            de: 'Du spielst gegen drei Anfänger. Der Coach erklärt dir jeden Zug, die Entscheidung triffst du.',
           },
         },
       ],

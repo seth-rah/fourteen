@@ -1,6 +1,6 @@
 import type { SoloSetup } from '../engine/solo';
 import type { BlockShape } from '../engine/shape';
-import type { Option } from '../content/question';
+import type { Answers } from '../content/question';
 import type { Shortcut, Text } from '../content/types';
 import type { TileSkin } from '../ui/tileSkin';
 import type { WallScript } from '../engine/wall';
@@ -48,16 +48,18 @@ export type SkillId =
 export interface SayScreen {
   type: 'say';
   text: Text;
-  /** Rows of tiles in notation; `|` leaves a gap. */
+  /** Rows of tiles in notation. `|` separates blocks, and a loose tile stands alone. */
   tiles?: string[];
+  /** The rows show a range or a set of tiles instead of blocks. */
+  showsNoBlocks?: true;
 }
 
 export interface PickScreen {
   type: 'pick';
   text: Text;
   tiles?: string[];
-  /** The first option is the right one; they are shuffled when shown. */
-  options: [Option, Option, Option];
+  options: Answers;
+  /** Why the right answer is right. */
   why: Text;
 }
 

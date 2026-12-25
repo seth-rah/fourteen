@@ -1,7 +1,7 @@
 import type { Language, Text } from './types';
 
 /** Tiles, links and values look different on screen than in the source. */
-const MARKUP = /\{[^}]*\}[.,:;!?]*|\[\[[^\]]*\]\]/;
+const MARKUP = /(?:\{[^}]*\}|\[\[[^\]]*\]\])[.,:;!?]*/;
 
 const escaped = (plain: string): string => plain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

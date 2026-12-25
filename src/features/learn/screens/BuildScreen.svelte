@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t } from '../../../app/language.svelte';
   import { ui } from '../../../content/ui';
-  import { blockShape } from '../../../engine/shape';
-  import { parseTiles } from '../../../engine/tiles';
+  import { blockShape, type BlockShape } from '../../../engine/shape';
+  import { parseTiles, suitOf, typeOf } from '../../../engine/tiles';
   import type { BuildScreen } from '../../../tracks/types';
   import Hand from '../../../ui/Hand.svelte';
 
@@ -26,6 +26,17 @@
     if (isGoal) onsolved();
   }
 
+  const MISTAKES = {
+    sequence: ui.notInARow,
+    triplet: ui.notTheSame,
+    pair: ui.notTheSame,
+  } satisfies Record<BlockShape, unknown>;
+
+  const mistake = $derived.by(() => {
+    const suits = new Set(picked.map((index) => suitOf(typeOf(tiles[index]!))));
+    return suits.size > 1 ? ui.mixedSuits : MISTAKES[screen.goal];
+  });
+
   const stateOf = (index: number) => {
     if (!picked.includes(index)) return outcome === 'right' ? 'dim' : 'normal';
     return outcome === 'right' ? 'highlight' : outcome === 'wrong' ? 'crossed' : 'selected';
@@ -34,13 +45,18 @@
 
 <Hand {tiles} label={t(ui.yourTiles)} {stateOf} onpick={pick} />
 <p role="status">
-  {#if outcome}{t(outcome === 'right' ? ui.right : ui.tryAgain)}{/if}
+  {#if outcome === 'right'}
+    <strong>{t(ui.right)}</strong>
+  {:else if outcome === 'wrong'}
+    <strong>{t(ui.tryAgain)}</strong> {t(mistake)}
+  {/if}
 </p>
 
 <style>
   p {
     min-height: 1.5rem;
+    max-width: 38rem;
     margin: 0;
-    font-weight: 700;
+    text-align: center;
   }
 </style>

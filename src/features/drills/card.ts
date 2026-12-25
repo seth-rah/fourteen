@@ -1,4 +1,4 @@
-import type { Option } from '../../content/question';
+import type { Answer, Answers } from '../../content/question';
 import type { Language, Text } from '../../content/types';
 import type { WinResult } from '../../engine/score';
 import type { Rng } from '../../engine/rng';
@@ -13,8 +13,8 @@ export interface QuestionCard {
   marks?: false;
   /** A finished hand to judge; its breakdown follows the answer. */
   win?: WinResult;
-  /** The first option is the right one; they are shuffled when shown. */
-  options: [Option, Option, Option];
+  options: Answers;
+  /** Why the right answer is right. */
   why: Text;
 }
 
@@ -46,18 +46,22 @@ export function tryUntilFound<Found>(attempt: () => Found | null): Found {
 }
 
 /** Puts the right answer first, followed by two different wrong ones, or gives up. */
-export function withWrongAnswers<Answer extends string | number>(
-  right: Answer,
-  wrong: Answer[],
-): [Answer, Answer, Answer] | null {
+export function withWrongAnswers<Value extends string | number>(
+  right: Value,
+  wrong: Value[],
+): [Value, Value, Value] | null {
   const [first, second] = [...new Set(wrong)].filter((answer) => answer !== right);
   return first === undefined || second === undefined ? null : [right, first, second];
 }
 
-export const mapOptions = <Answer>(
-  answers: [Answer, Answer, Answer],
-  toOption: (answer: Answer) => Option,
-): [Option, Option, Option] => [toOption(answers[0]), toOption(answers[1]), toOption(answers[2])];
+export function toAnswers<Value>(
+  [right, ...wrong]: [Value, Value, Value],
+  toAnswer: (value: Value) => Answer,
+  whyNot: (value: Value) => Text,
+): Answers {
+  const toWrong = (value: Value) => ({ ...toAnswer(value), whyNot: whyNot(value) });
+  return [toAnswer(right), toWrong(wrong[0]), toWrong(wrong[1])];
+}
 
 /** A text that only differs in how numbers are written. */
 export const inBothLanguages = (write: (language: Language) => string): Text => ({

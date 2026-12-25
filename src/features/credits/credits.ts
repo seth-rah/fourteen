@@ -30,7 +30,7 @@ export const creditGroups: CreditGroup[] = [
     ],
   },
   {
-    title: { en: 'Read more', de: 'Mehr lesen' },
+    title: { en: 'Read more', de: 'Zum Weiterlesen' },
     credits: [
       {
         name: 'Riichi Wiki',
@@ -40,7 +40,7 @@ export const creditGroups: CreditGroup[] = [
     ],
   },
   {
-    title: { en: 'Made with', de: 'Gebaut mit' },
+    title: { en: 'Made with', de: 'Entstanden mit' },
     credits: [
       {
         name: 'riichi-mahjong-tiles',
@@ -60,7 +60,7 @@ export const creditGroups: CreditGroup[] = [
         url: 'https://github.com/garyleung142857/mahjong-tile-efficiency',
         note: {
           en: 'Works out how far a hand is from winning, MIT licence.',
-          de: 'Berechnet, wie weit eine Hand vom Sieg weg ist, MIT-Lizenz.',
+          de: 'Berechnet, wie viele Steine einer Hand noch fehlen, MIT-Lizenz.',
         },
       },
       {

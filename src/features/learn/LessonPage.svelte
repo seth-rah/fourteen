@@ -2,6 +2,7 @@
   import { tick, untrack } from 'svelte';
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
+  import { scrollIntoReach } from '../../app/scrolling';
   import { completeLesson, progress } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
   import { suggestNext } from '../../tracks';
@@ -30,6 +31,8 @@
   const canContinue = $derived(isSolved || screen?.type === 'say' || screen?.type === 'compare');
   /** These bring their own way to continue. */
   const endsItself = $derived(screen?.type === 'table' || screen?.type === 'match');
+  /** The instruction of a hand has done its job once the hand is won. */
+  const showsInstruction = $derived(!(screen?.type === 'solo' && isSolved));
   const next = $derived(isFinished ? suggestNext(track, progress.skills) : undefined);
 
   let text = $state<HTMLElement>();
@@ -44,7 +47,13 @@
     text?.focus();
   }
 
-  const solve = () => (isSolved = true);
+  let continueButton = $state<HTMLElement>();
+
+  async function solve() {
+    isSolved = true;
+    await tick();
+    if (continueButton) scrollIntoReach(continueButton);
+  }
 
   if (untrack(() => track.skin)) {
     provideTileSkin(() => (screen?.themed && !isSolved ? track.skin : undefined));
@@ -52,7 +61,7 @@
 
   $effect(() => {
     if (screen?.type !== 'say' || !screen.themed) return;
-    const timer = setTimeout(solve, THEMED_LOOK_TIME);
+    const timer = setTimeout(() => (isSolved = true), THEMED_LOOK_TIME);
     return () => clearTimeout(timer);
   });
 </script>
@@ -63,7 +72,11 @@
 
 {#if screen}
   <section>
-    <p class="text" tabindex="-1" bind:this={text}><RichText text={screen.text} /></p>
+    {#if showsInstruction}
+      <p class="text" tabindex="-1" bind:this={text}>
+        <RichText text={screen.text} namesYakuInFull />
+      </p>
+    {/if}
     {#key position}
       {#if screen.type === 'say'}
         {#if screen.tiles}<TileRows rows={screen.tiles} />{/if}
@@ -91,6 +104,7 @@
         type="button"
         disabled={!canContinue}
         onclick={advance}
+        bind:this={continueButton}
       >
         {t(ui.continue)}
       </button>
@@ -130,16 +144,27 @@
   section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: 1.1rem;
     justify-items: center;
-    padding-block: 1.5rem;
+    padding-block: 1.1rem;
   }
 
   .text {
     max-width: 38rem;
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     text-align: center;
+  }
+
+  @media (width >= 30rem) {
+    section {
+      gap: 1.5rem;
+      padding-block: 1.5rem;
+    }
+
+    .text {
+      font-size: 1.25rem;
+    }
   }
 
   .continue {

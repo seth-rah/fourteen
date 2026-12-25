@@ -13,8 +13,9 @@
     isFinishable,
     shapeKind,
     unfinishedBlocks,
+    winningSplits,
   } from '../engine/arrangement';
-  import { waits } from '../engine/shape';
+  import { isWaitingForATile } from '../engine/shape';
   import {
     compareCodes,
     formatTiles,
@@ -22,6 +23,7 @@
     TILE_TYPES,
     typeOf,
     type TileCode,
+    type TileType,
   } from '../engine/tiles';
   import BlockRow from './BlockRow.svelte';
   import Hand from './Hand.svelte';
@@ -46,6 +48,8 @@
     own: Text[];
     /** The same for a stronger split, if there is one. */
     stronger: Text[];
+    /** The hand wins with more tiles than this split shows. */
+    showsAllWins?: boolean;
   }
 
   const LARGEST_BLOCK = 3;
@@ -76,9 +80,17 @@
       ? chosenTarget
       : blocks.findIndex((block) => open.includes(block)),
   );
+  const wins = $derived(winningSplits(tiles, PLAYERS));
+  /** The hand can win with tiles that finish none of the blocks the player left unfinished. */
+  const hasHiddenWaits = $derived(
+    wins.some(({ tile }) => !open.some((block) => availableTypes(block, tiles).includes(tile))),
+  );
+  const task = $derived(hasHiddenWaits ? fill(ui.finishHand, { n: wins.length }) : ui.finishBlocks);
   const choices = $derived.by(() => {
     const block = blocks[target];
-    return block ? TILE_TYPES.filter((type) => suitOf(type) === suitOf(typeOf(block[0]!))) : [];
+    if (!block) return [];
+    const suits = [typeOf(block[0]!), ...wins.map(({ tile }) => tile)].map(suitOf);
+    return TILE_TYPES.filter((type) => suits.includes(suitOf(type)));
   });
 
   function inOrder(codes: TileCode[]): TileCode[] {
@@ -132,6 +144,9 @@
   }
 
   function verdictOn(chances: number): Verdict {
+    if (hasHiddenWaits) {
+      return { praise: ui.goodSplit, comparison: null, own: [], stronger: [], showsAllWins: true };
+    }
     const own = unfinishedBlocks(blocks);
     if (chances < best.chances) {
       const better = unfinishedBlocks(best.blocks);
@@ -252,31 +267,68 @@
   }
 
   function tryToFinish(choice: number) {
-    const block = blocks[target]!;
     const tile = choices[choice]!;
-    const fitting = availableTypes(block, [...blocks.flat(), ...loose]);
-    if (!fitting.some((type) => type === tile)) {
-      isRight = false;
-      feedback = [fill(ui.doesNotFit, { tile: marker([tile]), block: marker(block) })];
-      return;
-    }
-    added = { ...added, [target]: tile };
-    blocks = blocks.with(target, inOrder([...block, tile]));
-    chosenTarget = null;
-    const takes = fill(ui.takes, {
-      block: marker(block),
-      tiles: alternatives(fitting),
-    });
-    if (unfinishedBlocks(blocks).length > 0) feedback = [takes];
-    else finish([takes, ...wholeHand(fitting.length)]);
+    const hand = blocks.flat();
+    const fits = (index: number) =>
+      open.includes(blocks[index]!) && availableTypes(blocks[index]!, hand).includes(tile);
+    const finished = [target, ...blocks.keys()].find(fits);
+    if (finished !== undefined) addTo(finished, tile);
+    else if (!regroupWith(tile)) refuse(tile);
   }
 
-  /** Another split of the same tiles can win with more than the block just finished. */
-  function wholeHand(taken: number): Text[] {
-    const waiting = best.missing === 1 ? waits(tiles, PLAYERS) : [];
-    return waiting.length > taken
-      ? [fill(ui.wholeHandWaits, { tiles: alternatives(waiting) })]
-      : [];
+  function addTo(index: number, tile: TileType) {
+    const block = blocks[index]!;
+    const takes = fill(ui.takes, {
+      block: marker(block),
+      tiles: alternatives(availableTypes(block, [...blocks.flat(), ...loose])),
+    });
+    added = { ...added, [index]: tile };
+    blocks = blocks.with(index, inOrder([...block, tile]));
+    proceed(takes);
+  }
+
+  /** Splits the hand anew if that is what makes this tile useful. */
+  function regroupWith(tile: TileType): boolean {
+    const held = [...blocks.flat(), ...loose];
+    const hand = isWaitingForATile(held) ? held : blocks.flat();
+    const next = bestArrangement([...hand, tile]);
+    if (next.missing >= bestArrangement(hand).missing || !isFinishable(next)) return false;
+    ({ blocks, loose } = next);
+    added = { [blocks.findIndex((block) => block.includes(tile))]: tile };
+    proceed(fill(ui.regrouped, { tile: marker([tile]) }));
+    return true;
+  }
+
+  function refuse(tile: TileType) {
+    isRight = false;
+    feedback = [
+      fill(hasHiddenWaits ? ui.doesNotFinishHand : ui.doesNotFit, {
+        tile: marker([tile]),
+        block: marker(blocks[target]!),
+      }),
+    ];
+  }
+
+  function proceed(remark: Text) {
+    chosenTarget = null;
+    if (unfinishedBlocks(blocks).length > 0) feedback = [remark];
+    else finish(verdict?.showsAllWins ? everyWin() : [remark]);
+  }
+
+  /** Each winning tile with the blocks that only it leads to. */
+  function everyWin(): Text[] {
+    const isShared = (block: TileCode[]) =>
+      wins.every((win) => win.blocks.some((other) => marker(other) === marker(block)));
+    const lines = wins.map(({ tile, blocks: split }) =>
+      fill(ui.winningSplit, {
+        tile: marker([tile]),
+        blocks: split
+          .filter((block) => !isShared(block))
+          .map(marker)
+          .join(' '),
+      }),
+    );
+    return [ui.everyWin, ...lines];
   }
 
   function finish(remarks: Text[]) {
@@ -294,6 +346,12 @@
   /** With two pairs only one has to grow, so just the one in question is called unfinished. */
   const isLabelled = (index: number): boolean =>
     index === target || shapeKind(blocks[index]!) !== 'pair';
+
+  function nameOf(block: TileCode[], isUnfinished: boolean): string {
+    const kind = t(kindNames[shapeKind(block)!]);
+    if (!isUnfinished) return kind;
+    return hasHiddenWaits ? t(ui.unfinished) : `${kind}, ${t(ui.unfinished)}`;
+  }
 
   const stateOf = (block: number) => (tile: number) =>
     added[block] !== undefined && blocks[block]!.indexOf(added[block]) === tile
@@ -326,7 +384,7 @@
         onclick={() => press(index)}
       >
         <span class="tiles">
-          {#if isOpen}
+          {#if isOpen && !hasHiddenWaits}
             {#each placesOf(block) as { tile, isMissing }, position (position)}
               {#if isMissing}
                 <span class="place" role="img" aria-label={t(ui.missingTile)}></span>
@@ -340,9 +398,7 @@
         </span>
         {#if !themed.skin}
           <span class="kind">
-            {t(kindNames[shapeKind(block)!])}{#if isOpen && isLabelled(index)}, {t(
-                ui.unfinished,
-              )}{/if}
+            {nameOf(block, isOpen && isLabelled(index))}
           </span>
         {/if}
       </button>
@@ -406,8 +462,8 @@
       {/if}
     </div>
   {:else if phase === 'finish'}
-    <p class="task">{t(ui.finishBlocks)}</p>
-    <Hand tiles={choices} label={t(ui.finishBlocks)} onpick={tryToFinish} />
+    <p class="task">{t(task)}</p>
+    <Hand tiles={choices} label={t(task)} onpick={tryToFinish} />
   {/if}
 </div>
 

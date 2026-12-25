@@ -1,4 +1,4 @@
-import type { Term, Text } from './types';
+import type { Language, Term, Text } from './types';
 
 type TranslatedTerm = Term & { de: string };
 type Yaku = Term & { de?: never };
@@ -166,7 +166,7 @@ const match = {
     leadsWith: 'meaning',
   },
   kita: { jp: 'Kita', en: 'North Bonus', de: 'Nordwind-Bonus', kanji: '北抜き' },
-  round: { jp: 'Kyoku', en: 'Round', de: 'Runde', kanji: '局', leadsWith: 'meaning' },
+  round: { jp: 'Kyoku', en: 'Round', de: 'Gespielte Hand', kanji: '局', leadsWith: 'meaning' },
   honba: { jp: 'Honba', en: 'Repeat Counter', de: 'Wiederholungszähler', kanji: '本場' },
   'match-length': {
     jp: 'Tonpuusen & Hanchan',
@@ -254,7 +254,7 @@ const match = {
   'abortive-draw': {
     jp: 'Tochuu Ryuukyoku',
     en: 'Abortive Draw',
-    de: 'Abbruch der Runde',
+    de: 'Abbruch der Hand',
     kanji: '途中流局',
     leadsWith: 'meaning',
   },
@@ -289,7 +289,7 @@ const match = {
   'deal-in': {
     jp: 'Houjuu',
     en: 'Deal-in',
-    de: 'Den Siegstein abwerfen',
+    de: 'Den Gewinnstein abwerfen',
     kanji: '放銃',
     leadsWith: 'meaning',
   },
@@ -388,7 +388,7 @@ const strategy = {
   'tsumogiri-tedashi': {
     jp: 'Tsumogiri & Tedashi',
     en: 'Drawn Tile or From the Hand',
-    de: 'Gezogener Stein oder aus der Hand',
+    de: 'Gezogen oder aus der Hand abgeworfen',
     kanji: 'ツモ切り・手出し',
   },
   tsumogiri: {
@@ -410,7 +410,7 @@ const strategy = {
     kanji: '合わせ打ち',
     leadsWith: 'meaning',
   },
-  betaori: { jp: 'Betaori', en: 'Full Fold', de: 'Völliger Rückzug', kanji: 'ベタオリ' },
+  betaori: { jp: 'Betaori', en: 'Full Fold', de: 'Vollständig aussteigen', kanji: 'ベタオリ' },
   zentsuppa: {
     jp: 'Zentsuppa',
     en: 'All-Out Attack',
@@ -448,7 +448,7 @@ const strategy = {
   yakitori: {
     jp: 'Yakitori',
     en: 'No-Win Penalty',
-    de: 'Strafe ohne Sieg',
+    de: 'Strafe für Spieler ohne Sieg',
     kanji: '焼き鳥',
     leadsWith: 'meaning',
   },
@@ -458,7 +458,7 @@ const strategy = {
   sashikomi: {
     jp: 'Sashikomi',
     en: 'Deliberate Deal-in',
-    de: 'Absichtlich den Siegstein abwerfen',
+    de: 'Absichtlich den Gewinnstein abwerfen',
     kanji: '差し込み',
     leadsWith: 'meaning',
   },
@@ -554,8 +554,22 @@ export const isTermId = (id: string): id is TermId => Object.hasOwn(terms, id);
 /** The meaning in the reader's language. Yaku are only explained in English. */
 export const meaningOf = ({ en, de = en }: Term): Text => ({ en, de });
 
+export const isYaku = (id: TermId): boolean => Object.hasOwn(yaku, id);
+
 /** The name players use, which comes first wherever a term is shown. */
 export function leadingName({ jp, en, de, leadsWith }: Term): Text {
   if (!jp) return { en, de: de ?? en };
   return leadsWith === 'meaning' ? { en, de: de ?? jp } : { en: jp, de: jp };
+}
+
+/** Both names of a term, such as "Tanyao (All Simples)". */
+export function fullName(id: TermId): Text {
+  const { jp } = terms[id];
+  const name = leadingName(terms[id]);
+  const meaning = meaningOf(terms[id]);
+  const inFull = (language: Language): string => {
+    const otherName = name[language] === meaning[language] ? jp : meaning[language];
+    return otherName ? `${name[language]} (${otherName})` : name[language];
+  };
+  return { en: inFull('en'), de: inFull('de') };
 }

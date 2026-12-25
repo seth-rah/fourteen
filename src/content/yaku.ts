@@ -227,7 +227,7 @@ export const yakuEntries: YakuEntry[] = [
     tab: 'yakuman',
     summary: {
       en: 'Any hand that reaches 13 han from yaku and bonus tiles.',
-      de: 'Jede Hand, die mit Yaku und Bonus-Steinen auf 13 Han kommt.',
+      de: 'Jede Hand, die mit Yaku und Bonus-Steinen auf mindestens 13 Han kommt.',
     },
     example: example('22334466778m55m', '8m', { riichi: 'riichi', doraIndicators: ['1m', '3m'] }),
   },
@@ -248,7 +248,7 @@ export const yakuEntries: YakuEntry[] = [
 
   draw('exhaustive-draw', {
     en: 'The wall is empty. The players in Tenpai share 3,000 points (2,000 with three players), and the others pay them.',
-    de: 'Die Mauer ist leer. Wer in Tenpai ist, bekommt einen Teil von 3.000 Punkten (zu dritt 2.000), und die anderen zahlen sie.',
+    de: 'Die Mauer ist aufgebraucht. Wer in Tenpai ist, teilt sich 3.000 Punkte (zu dritt 2.000), die von den übrigen Spielern kommen.',
   }),
   draw('nagashi-mangan', {
     en: 'You only discarded terminals and honors, and nobody called any of them.',
@@ -256,15 +256,15 @@ export const yakuEntries: YakuEntry[] = [
   }),
   draw('kyuushu-kyuuhai', {
     en: 'You have nine different terminals and honors on your first turn. You can stop the hand.',
-    de: 'Du hast im ersten Zug neun verschiedene Endsteine und Ehrensteine. Du darfst die Hand abbrechen.',
+    de: 'Du hast in deinem ersten Zug neun verschiedene Endsteine und Ehrensteine. Dann darfst du die Hand abbrechen.',
   }),
   draw('four-winds', {
     en: 'All four players throw the same wind first.',
-    de: 'Alle vier werfen zuerst denselben Wind ab.',
+    de: 'Alle vier werfen im ersten Zug denselben Wind ab.',
   }),
   draw('four-riichi', {
     en: 'All four players declare Riichi.',
-    de: 'Alle vier erklären Riichi.',
+    de: 'Alle vier haben Riichi angesagt.',
   }),
   draw('four-kans', {
     en: 'Four Kans by at least two different players.',

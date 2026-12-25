@@ -1,5 +1,6 @@
 import { readingHooks } from '../../../content/readingHooks';
 import { tileName } from '../../../content/tileNames';
+import type { Text } from '../../../content/types';
 import { pick, shuffle, type Rng } from '../../../engine/rng';
 import {
   isHonor,
@@ -11,7 +12,7 @@ import {
 } from '../../../engine/tiles';
 import {
   inBothLanguages,
-  mapOptions,
+  toAnswers,
   withWrongAnswers,
   type QuestionCard,
   type CardMaker,
@@ -42,6 +43,12 @@ const relatives = (tile: TileType): TileType[] =>
           : rankOf(other) === rankOf(tile),
       );
 
+/** The tile with its name and what to look for. */
+const recognise = (tile: TileType): Text =>
+  inBothLanguages(
+    (language) => `{${tile}} = ${tileName(tile)[language]}. ${readingHooks[tile][language]}`,
+  );
+
 function tileCard(tile: TileType, wrong: TileType[]): QuestionCard {
   const answers = withWrongAnswers(tile, wrong);
   if (!answers) throw new Error(`No wrong answers for ${tile}`);
@@ -49,10 +56,8 @@ function tileCard(tile: TileType, wrong: TileType[]): QuestionCard {
     topic: tile,
     question: { en: 'Which tile is this?', de: 'Welcher Stein ist das?' },
     tiles: [tile],
-    options: mapOptions(answers, (type) => ({ label: tileName(type) })),
-    why: inBothLanguages(
-      (language) => `{${tile}} = ${tileName(tile)[language]}. ${readingHooks[tile][language]}`,
-    ),
+    options: toAnswers(answers, (type) => ({ label: tileName(type) }), recognise),
+    why: recognise(tile),
   };
 }
 

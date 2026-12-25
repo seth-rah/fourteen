@@ -4,23 +4,23 @@ import type { Text } from './types';
 export const yakuCaptions = {
   riichi: {
     en: 'Your hand was closed, only one tile was missing, and you paid 1,000 points to say so.',
-    de: 'Deine Hand war geschlossen, nur ein Stein hat gefehlt, und du hast es für 1.000 Punkte angesagt.',
+    de: 'Deiner geschlossenen Hand fehlte nur noch ein Stein, und du hast das für 1.000 Punkte angesagt.',
   },
   'double-riichi': {
     en: 'You declared Riichi on your very first turn.',
-    de: 'Du hast gleich in deinem ersten Zug Riichi erklärt.',
+    de: 'Du hast schon in deinem ersten Zug Riichi angesagt.',
   },
   ippatsu: {
     en: 'You won within one turn after Riichi, and nobody called in between.',
-    de: 'Du hast innerhalb einer Runde nach Riichi gewonnen, und niemand hat dazwischen gerufen.',
+    de: 'Du hast spätestens in deinem nächsten Zug nach Riichi gewonnen, und niemand hat dazwischen gerufen.',
   },
   'menzen-tsumo': {
     en: 'Your hand was closed, and you drew the winning tile yourself.',
-    de: 'Deine Hand war geschlossen, und du hast den letzten Stein selbst gezogen.',
+    de: 'Deine Hand war geschlossen, und du hast den Gewinnstein selbst gezogen.',
   },
   pinfu: {
     en: 'Four sequences, a pair that isn’t worth anything and a two-sided wait.',
-    de: 'Vier Sequenzen, ein Paar ohne Wert und beidseitiges Warten.',
+    de: 'Vier Sequenzen, ein Paar ohne eigenen Wert und beidseitiges Warten.',
   },
   tanyao: {
     en: 'Only numbers from 2 to 8, with no terminals or honors.',
@@ -32,7 +32,7 @@ export const yakuCaptions = {
   },
   ryanpeikou: {
     en: 'Two different sequences, and each of them twice.',
-    de: 'Zwei verschiedene Sequenzen, und jede davon zweimal.',
+    de: 'Zwei verschiedene Sequenzen, jede davon doppelt.',
   },
   sanshoku: {
     en: 'The same sequence in all three suits.',
@@ -44,15 +44,15 @@ export const yakuCaptions = {
   },
   ittsuu: {
     en: '1 to 9 in one suit.',
-    de: '1 bis 9 in einer Farbe.',
+    de: 'Die Zahlen 1 bis 9 in einer Farbe.',
   },
   chanta: {
     en: 'A terminal or honor in every group and in the pair.',
-    de: 'Ein Endstein oder Ehrenstein in jeder Gruppe und im Paar.',
+    de: 'In jeder Gruppe und im Paar steckt ein Endstein oder Ehrenstein.',
   },
   junchan: {
     en: 'A terminal in every group and in the pair, but no honors.',
-    de: 'Ein Endstein in jeder Gruppe und im Paar, aber keine Ehrensteine.',
+    de: 'In jeder Gruppe und im Paar steckt ein Endstein, Ehrensteine kommen nicht vor.',
   },
   honroutou: {
     en: 'Only terminals and honors.',
@@ -64,33 +64,33 @@ export const yakuCaptions = {
   },
   sanankou: {
     en: 'Three triplets where you drew every tile yourself.',
-    de: 'Drei Drillinge, bei denen du jeden Stein selbst gezogen hast.',
+    de: 'Drei Drillinge, deren Steine du alle selbst gezogen hast.',
   },
   suuankou: {
     en: 'Four triplets where you drew every tile yourself.',
-    de: 'Vier Drillinge, bei denen du jeden Stein selbst gezogen hast.',
+    de: 'Vier Drillinge, deren Steine du alle selbst gezogen hast.',
   },
   'suuankou-tanki': {
     en: 'Four concealed triplets, and the last tile finished the pair.',
-    de: 'Vier verdeckte Drillinge, und der letzte Stein hat das Paar vollendet.',
+    de: 'Vier verdeckte Drillinge, und der letzte Stein hat das Paar vervollständigt.',
   },
   sankantsu: { en: 'Three quads.', de: 'Drei Vierlinge.' },
   suukantsu: { en: 'Four quads.', de: 'Vier Vierlinge.' },
   shousangen: {
     en: 'Two dragon triplets and a pair of the third dragon.',
-    de: 'Zwei Drachen-Drillinge und ein Paar vom dritten Drachen.',
+    de: 'Zwei Drillinge aus Drachen und ein Paar aus dem dritten.',
   },
   daisangen: {
     en: 'Triplets of all three dragons.',
-    de: 'Drillinge von allen drei Drachen.',
+    de: 'Drillinge aus allen drei Drachen.',
   },
   honitsu: {
     en: 'One suit plus honors.',
-    de: 'Eine Farbe plus Ehrensteine.',
+    de: 'Nur eine Farbe und Ehrensteine.',
   },
   chinitsu: {
     en: 'All tiles are from one suit, with no honors.',
-    de: 'Alle Steine haben dieselbe Farbe, und es gibt keine Ehrensteine.',
+    de: 'Alle Steine gehören zu einer Farbe, Ehrensteine kommen nicht vor.',
   },
   chiitoitsu: {
     en: 'Seven different pairs.',
@@ -98,33 +98,33 @@ export const yakuCaptions = {
   },
   kokushi: {
     en: 'One of every terminal and honor, and one of them twice.',
-    de: 'Jeder Endstein und Ehrenstein einmal, einer davon doppelt.',
+    de: 'Jeder Endstein und jeder Ehrenstein einmal, einer davon doppelt.',
   },
   'kokushi-13': {
     en: 'You already had all 13, so any of them finished the hand.',
-    de: 'Du hattest schon alle 13, also hat jeder davon die Hand fertig gemacht.',
+    de: 'Du hattest bereits alle 13 verschiedenen Endsteine und Ehrensteine, daher konnte jeder von ihnen die Hand vollenden.',
   },
   shousuushii: {
     en: 'Three wind triplets and a pair of the fourth wind.',
-    de: 'Drillinge von drei Winden und ein Paar vom vierten.',
+    de: 'Drei Drillinge aus Winden und ein Paar aus dem vierten.',
   },
   daisuushii: {
     en: 'Triplets of all four winds.',
-    de: 'Drillinge von allen vier Winden.',
+    de: 'Drillinge aus allen vier Winden.',
   },
   tsuuiisou: { en: 'Only honors.', de: 'Nur Ehrensteine.' },
   chinroutou: { en: 'Only terminals.', de: 'Nur Endsteine.' },
   ryuuiisou: {
     en: 'Only tiles that are completely green.',
-    de: 'Nur Steine, die ganz grün sind.',
+    de: 'Nur Steine, die vollständig grün sind.',
   },
   chuuren: {
     en: '1112345678999 in one suit, plus one more tile from that suit.',
-    de: '1112345678999 in einer Farbe, plus ein weiterer Stein dieser Farbe.',
+    de: '1112345678999 in einer Farbe und ein weiterer Stein derselben Farbe.',
   },
   'junsei-chuuren': {
     en: 'You had 1112345678999, so every tile from that suit finished the hand.',
-    de: 'Du hattest 1112345678999, also hat jeder Stein dieser Farbe die Hand fertig gemacht.',
+    de: 'Du hattest 1112345678999, daher konnte jeder Stein dieser Farbe die Hand vollenden.',
   },
   haitei: {
     en: 'You won with the last tile of the wall.',
@@ -140,33 +140,33 @@ export const yakuCaptions = {
   },
   chankan: {
     en: 'You took the tile someone added to their Pon.',
-    de: 'Du hast den Stein genommen, den jemand an sein Pon anlegen wollte.',
+    de: 'Du hast mit dem Stein gewonnen, den ein Gegner zu seinem Pon legen wollte.',
   },
   tenhou: {
     en: 'The dealer had a finished hand right from the start.',
-    de: 'Der Geber hatte von Anfang an eine fertige Hand.',
+    de: 'Der Geber hatte schon nach dem Austeilen eine vollständige Hand.',
   },
   chiihou: {
     en: 'Your very first draw finished the hand.',
-    de: 'Schon dein erster gezogener Stein hat die Hand fertig gemacht.',
+    de: 'Schon der erste gezogene Stein hat deine Hand vollendet.',
   },
 } satisfies Record<string, Text>;
 
 export const yakuhaiCaptions = {
-  haku: { en: 'A triplet of White Dragon.', de: 'Ein Drilling vom weißen Drachen.' },
-  hatsu: { en: 'A triplet of Green Dragon.', de: 'Ein Drilling vom grünen Drachen.' },
-  chun: { en: 'A triplet of Red Dragon.', de: 'Ein Drilling vom roten Drachen.' },
+  haku: { en: 'A triplet of White Dragon.', de: 'Ein Drilling aus weißen Drachen.' },
+  hatsu: { en: 'A triplet of Green Dragon.', de: 'Ein Drilling aus grünen Drachen.' },
+  chun: { en: 'A triplet of Red Dragon.', de: 'Ein Drilling aus roten Drachen.' },
   'round-wind': {
     en: 'A triplet of the prevailing wind.',
-    de: 'Ein Drilling vom Rundenwind.',
+    de: 'Ein Drilling aus dem Rundenwind.',
   },
-  'seat-wind': { en: 'A triplet of your own wind.', de: 'Ein Drilling von deinem Platzwind.' },
+  'seat-wind': { en: 'A triplet of your own wind.', de: 'Ein Drilling aus deinem Platzwind.' },
 } satisfies Record<string, Text>;
 
 export const bonusCaptions = {
   dora: {
     en: 'The dora is the tile after the indicator. Each one is worth 1 han.',
-    de: 'Dora ist der Stein nach dem Anzeiger. Jeder davon bringt 1 Han.',
+    de: 'Dora ist der Stein, der auf den Anzeiger folgt. Jeder davon bringt 1 Han.',
   },
   kandora: {
     en: 'Every Kan reveals one more indicator.',
@@ -174,7 +174,7 @@ export const bonusCaptions = {
   },
   uradora: {
     en: 'After Riichi, the tile under the indicator is an indicator too.',
-    de: 'Nach Riichi ist auch der Stein unter dem Anzeiger ein Anzeiger.',
+    de: 'Nach Riichi zählt auch der verdeckte Anzeiger darunter.',
   },
   'red-tiles': {
     en: 'Each red five adds 1 han.',
@@ -182,7 +182,7 @@ export const bonusCaptions = {
   },
   kita: {
     en: 'Each North set aside adds 1 han.',
-    de: 'Jeder abgelegte Nordwind bringt 1 Han.',
+    de: 'Jeder beiseitegelegte Nordwind bringt 1 Han.',
   },
 } satisfies Record<string, Text>;
 
@@ -191,9 +191,9 @@ export const fuCaptions = {
   chiitoitsu: { en: 'Seven Pairs, always 25', de: 'Chiitoitsu, immer 25' },
   triplet: { en: 'Triplet', de: 'Drilling' },
   quad: { en: 'Quad', de: 'Vierling' },
-  pair: { en: 'Value pair', de: 'Wertvolles Paar' },
+  pair: { en: 'Value pair', de: 'Paar mit Wert' },
   'pair-wait': { en: 'Pair wait', de: 'Warten auf das Paar' },
-  'closed-wait': { en: 'Middle wait', de: 'Warten auf die Mitte' },
+  'closed-wait': { en: 'Middle wait', de: 'Warten auf eine Lücke' },
   'edge-wait': { en: 'Edge wait', de: 'Warten am Rand' },
   'closed-ron': { en: 'Closed hand with Ron', de: 'Geschlossene Hand mit Ron' },
   tsumo: { en: 'Tsumo', de: 'Tsumo' },
@@ -201,7 +201,7 @@ export const fuCaptions = {
 
 export const badgeLabels = {
   'riichi-stick': { en: 'Riichi stick', de: 'Riichi-Stab' },
-  'one-turn': { en: 'Within one turn', de: 'Innerhalb einer Runde' },
+  'one-turn': { en: 'Within one turn', de: 'Gleich nach Riichi' },
   'own-draw': { en: 'From the wall', de: 'Aus der Mauer' },
   concealed: { en: 'Drawn yourself', de: 'Selbst gezogen' },
   'last-tile': { en: 'Last tile', de: 'Letzter Stein' },

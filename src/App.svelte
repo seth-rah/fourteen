@@ -131,6 +131,13 @@
   }
 
   @media (width < 30rem) {
+    header {
+      --choice-option-width: 2.1rem;
+      --choice-option-padding: 0.4rem;
+      column-gap: 0.4rem;
+      padding-inline: max(0.75rem, env(safe-area-inset-left));
+    }
+
     .brand {
       flex-direction: column;
       align-items: flex-start;

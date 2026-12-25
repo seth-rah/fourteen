@@ -5,7 +5,7 @@ export const stageB: Stage = {
   title: { en: 'Building a full hand', de: 'Eine ganze Hand bauen' },
   goal: {
     en: 'Get to know the other tiles and build hands with all 14.',
-    de: 'Lerne die anderen Steine kennen und baue Hände mit allen 14.',
+    de: 'Lerne die übrigen Steine kennen und baue vollständige Hände aus 14 Steinen.',
   },
   lessons: [
     {
@@ -17,40 +17,61 @@ export const stageB: Stage = {
           type: 'say',
           text: {
             en: 'Sou tiles show bamboo. Count the sticks, except on the 1, which is a bird.',
-            de: 'Sou sind Bambusstäbe. Zähl sie einfach, nur die 1 ist ein Vogel.',
+            de: 'Sou-Steine zeigen Bambusstäbe, deren Anzahl den Wert angibt. Nur auf der 1 ist stattdessen ein Vogel.',
           },
           tiles: ['123456789s'],
+          showsNoBlocks: true,
         },
         {
           type: 'say',
           text: {
             en: 'On Man tiles the number is written in Japanese at the top. The red sign below is the same on all of them.',
-            de: 'Auf Man-Steinen steht oben die Zahl auf Japanisch. Das rote Zeichen darunter ist auf allen gleich.',
+            de: 'Auf Man-Steinen steht oben die Zahl auf Japanisch. Das rote Zeichen darunter ist bei allen gleich.',
           },
           tiles: ['123456789m'],
+          showsNoBlocks: true,
         },
         {
           type: 'pick',
-          text: { en: 'Which of these is a sequence?', de: 'Was davon ist eine Sequenz?' },
-          options: [{ tiles: '567s' }, { tiles: '5s6p7m' }, { tiles: '557s' }],
+          text: {
+            en: 'Which of these is a sequence?',
+            de: 'Welche drei Steine bilden eine Sequenz?',
+          },
+          options: [
+            { tiles: '567s' },
+            {
+              tiles: '5s6p7m',
+              whyNot: {
+                en: 'The numbers fit, but these are three different suits.',
+                de: 'Die Zahlen stimmen, aber die Steine gehören zu drei verschiedenen Farben.',
+              },
+            },
+            {
+              tiles: '557s',
+              whyNot: {
+                en: '{557s} has the 5 twice, and the 6 is missing.',
+                de: 'In {557s} kommt die 5 doppelt vor, und die 6 fehlt.',
+              },
+            },
+          ],
           why: {
-            en: 'All three tiles have to be from the same suit.',
-            de: 'Alle drei Steine müssen dieselbe Farbe haben.',
+            en: '5, 6 and 7 are in a row, and all three are Sou.',
+            de: '5, 6 und 7 folgen aufeinander, und alle drei Steine sind Sou.',
           },
         },
         {
           type: 'solo',
           text: {
             en: 'Two groups and one pair again, but now with two suits.',
-            de: 'Wieder zwei Gruppen und ein Paar, aber jetzt mit zwei Farben.',
+            de: 'Bilde wieder zwei Gruppen und ein Paar, diesmal aus zwei Farben.',
           },
           setup: { size: 8, draws: 'pin-and-sou' },
         },
         {
           type: 'solo',
           text: {
-            en: 'Now three groups and one pair. All tiles of a sequence have to be from the same suit.',
-            de: 'Jetzt drei Gruppen und ein Paar. Eine Sequenz geht nur mit Steinen derselben Farbe.',
+            en: 'Now three groups and one pair. Every group stays in one suit, whether it’s a sequence or a triplet.',
+            de: 'Bilde nun drei Gruppen und ein Paar. Jede Gruppe besteht aus Steinen einer Farbe, egal ob Sequenz oder Drilling.',
           },
           setup: { size: 11, draws: 'pin-and-sou' },
         },
@@ -65,7 +86,7 @@ export const stageB: Stage = {
           type: 'say',
           text: {
             en: 'A full hand has 14 tiles, made up of four groups and one pair. People call them the five [[blocks|blocks]].',
-            de: 'Eine ganze Hand hat 14 Steine, nämlich vier Gruppen und ein Paar. Man nennt sie die fünf [[blocks|Blöcke]].',
+            de: 'Eine vollständige Hand hat 14 Steine: vier Gruppen und ein Paar. Zusammen sind das die fünf [[blocks|Blöcke]].',
           },
           tiles: ['123p|777p|22p|456s|789s'],
         },
@@ -73,7 +94,7 @@ export const stageB: Stage = {
           type: 'blocks',
           text: {
             en: 'Split this hand into its five blocks.',
-            de: 'Teile diese Hand in ihre fünf Blöcke.',
+            de: 'Teile diese Hand in ihre fünf Blöcke auf.',
           },
           tiles: '12355588p234678s',
         },
@@ -81,7 +102,7 @@ export const stageB: Stage = {
           type: 'say',
           text: {
             en: 'Two tiles can already be a block if only one more is missing.',
-            de: 'Auch zwei Steine können schon ein Block sein, wenn nur noch einer fehlt.',
+            de: 'Auch zwei Steine gelten schon als Block, wenn ihnen nur noch einer zu einer Gruppe fehlt.',
           },
           tiles: ['45p|88s'],
         },
@@ -89,33 +110,125 @@ export const stageB: Stage = {
           type: 'blocks',
           text: {
             en: 'One tile is missing here. Sort the blocks first, then pick the missing tile.',
-            de: 'Hier fehlt ein Stein. Sortiere zuerst die Blöcke und wähle dann den fehlenden aus.',
+            de: 'In dieser Hand fehlt ein Stein. Sortiere zuerst die Blöcke und wähle dann den fehlenden Stein.',
           },
           tiles: '1144478p234678s',
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'A tile that goes with nothing else is a loose tile. {1m} and {9m} are far apart, so they aren’t a block.',
+            de: 'Ein Stein, der zu keinem anderen gehört, heißt Einzelstein. {1m} und {9m} liegen weit auseinander und sind deshalb kein Block.',
+          },
+          tiles: ['1m|9m'],
+        },
+        {
+          type: 'pick',
+          text: {
+            en: 'Here you have five blocks and two loose tiles. Which tile can go?',
+            de: 'Diese Hand hat fünf Blöcke und zwei Einzelsteine. Welchen Stein kannst du abwerfen?',
+          },
+          tiles: ['34m|9m|123p|555p|88p|1s|67s'],
+          options: [
+            { tiles: '9m' },
+            {
+              tiles: '4m',
+              whyNot: {
+                en: '{4m} belongs to the block {34m}, which only needs one more tile.',
+                de: '{4m} gehört zum Block {34m}, dem nur noch ein Stein fehlt.',
+              },
+            },
+            {
+              tiles: '8p',
+              whyNot: {
+                en: '{8p} belongs to your only pair, and a full hand needs one.',
+                de: '{8p} gehört zu deinem einzigen Paar, und das brauchst du.',
+              },
+            },
+          ],
+          why: {
+            en: '{9m} is a loose tile. So is {1s}, and you could throw that one too.',
+            de: '{9m} ist ein Einzelstein. Das gilt auch für {1s}, den du ebenso abwerfen könntest.',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'Unfinished blocks aren’t all equally good. {45p} is strong, because {3p} and {6p} both finish it.',
+            de: 'Unfertige Blöcke sind unterschiedlich gut. {45p} ist stark, denn sowohl {3p} als auch {6p} vervollständigt ihn.',
+          },
+          tiles: ['345p', '456p'],
+        },
+        {
+          type: 'say',
+          text: {
+            en: '{46p} has a gap and {12p} sits at the edge. Both are weak, because only one kind of tile finishes them.',
+            de: '{46p} hat eine Lücke, und {12p} liegt am Rand. Beide sind schwach, weil jeweils nur ein bestimmter Stein passt.',
+          },
+          tiles: ['456p', '123p'],
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'The edge is the weakest. A gap can still improve: with {7p}, {46p} turns into {67p}.',
+            de: 'Am schwächsten ist der Rand. Eine Lücke kann noch besser werden: Mit {7p} wird {46p} zu {67p}.',
+          },
+        },
+        {
+          type: 'pick',
+          text: {
+            en: 'Which block is the easiest to finish?',
+            de: 'Welcher Block lässt sich am leichtesten vervollständigen?',
+          },
+          options: [
+            { tiles: '45p' },
+            {
+              tiles: '46p',
+              whyNot: {
+                en: '{46p} has a gap. Only {5p} finishes it, and there are 4 of those.',
+                de: '{46p} hat eine Lücke. Nur {5p} schließt sie, und davon gibt es 4.',
+              },
+            },
+            {
+              tiles: '12p',
+              whyNot: {
+                en: '{12p} is at the edge. Only {3p} finishes it, and there are 4 of those.',
+                de: '{12p} liegt am Rand. Nur {3p} vervollständigt ihn, und davon gibt es 4.',
+              },
+            },
+          ],
+          why: {
+            en: '{3p} and {6p} both finish {45p}, so there are 8 tiles for it.',
+            de: '{45p} wird durch {3p} oder {6p} vollständig, dafür gibt es also 8 Steine.',
+          },
         },
         {
           type: 'pick',
           text: {
             en: 'You have six blocks but only need five. Which one can go?',
-            de: 'Du hast sechs Blöcke, brauchst aber nur fünf. Welcher kann weg?',
+            de: 'Du hast sechs Blöcke, brauchst aber nur fünf. Auf welchen kannst du verzichten?',
           },
-          tiles: ['123p|555p|88p|67s|34s|1s9s'],
-          options: [{ tiles: '1s9s' }, { tiles: '67s' }, { tiles: '123p' }],
+          tiles: ['34m|123p|555p|88p|12s|67s'],
+          options: [
+            { tiles: '12s' },
+            {
+              tiles: '67s',
+              whyNot: {
+                en: '{67s} is one of your strong blocks, because {5s} and {8s} both finish it.',
+                de: '{67s} ist ein starker Block, denn {5s} und {8s} vervollständigen ihn.',
+              },
+            },
+            {
+              tiles: '88p',
+              whyNot: {
+                en: '{88p} is your only pair, and a full hand needs one.',
+                de: '{88p} ist dein einziges Paar, und das brauchst du.',
+              },
+            },
+          ],
           why: {
-            en: '{1s} and {9s} can’t become a group together. The other blocks are finished or nearly finished.',
-            de: '{1s} und {9s} können zusammen keine Gruppe werden. Die anderen Blöcke sind fertig oder fast fertig.',
-          },
-        },
-        {
-          type: 'pick',
-          text: {
-            en: 'Which of these is the easiest to finish?',
-            de: 'Was davon wird am leichtesten fertig?',
-          },
-          options: [{ tiles: '45p' }, { tiles: '46p' }, { tiles: '12p' }],
-          why: {
-            en: '{45p} works with {3p} and with {6p}. The others only work with one tile.',
-            de: 'Zu {45p} passt {3p} und auch {6p}. Zu den anderen passt jeweils nur ein Stein.',
+            en: '{12s} is at the edge and only takes {3s}. That makes it your weakest block.',
+            de: '{12s} liegt am Rand, und nur {3s} hilft dir weiter. Das ist dein schwächster Block.',
           },
         },
       ],
@@ -129,7 +242,7 @@ export const stageB: Stage = {
           type: 'solo',
           text: {
             en: 'Now build four groups and one pair from all three suits. Take your time.',
-            de: 'Jetzt baust du vier Gruppen und ein Paar aus allen drei Farben. Lass dir Zeit.',
+            de: 'Bilde nun vier Gruppen und ein Paar aus allen drei Farben. Lass dir dabei Zeit.',
           },
           setup: { size: 14, draws: 'numbers' },
         },
@@ -137,7 +250,7 @@ export const stageB: Stage = {
           type: 'say',
           text: {
             en: 'That was a complete mahjong hand. Now let’s take a closer look at the tiles.',
-            de: 'Das war eine komplette Mahjong-Hand. Jetzt schauen wir uns die Steine genauer an.',
+            de: 'Das war deine erste vollständige Mahjong-Hand. Als Nächstes lernst du die Steine genauer kennen.',
           },
         },
       ],
@@ -154,29 +267,62 @@ export const stageB: Stage = {
             de: 'Die Steine von 2 bis 8 heißen [[simple-tiles|Mittelsteine]]. Die 1 und die 9 heißen [[terminal-tiles|Endsteine]].',
           },
           tiles: ['1p|2345678p|9p'],
+          showsNoBlocks: true,
         },
         {
           type: 'pick',
           text: {
             en: 'Which tile fits into the most sequences?',
-            de: 'Welcher Stein passt in die meisten Sequenzen?',
+            de: 'Mit welchem Stein sind die meisten Sequenzen möglich?',
           },
-          options: [{ tiles: '5s' }, { tiles: '9s' }, { tiles: '2s' }],
+          options: [
+            { tiles: '5s' },
+            {
+              tiles: '9s',
+              whyNot: {
+                en: '{9s} only fits into one: {789s}.',
+                de: 'Mit {9s} ist nur eine möglich: {789s}.',
+              },
+            },
+            {
+              tiles: '2s',
+              whyNot: {
+                en: '{2s} only fits into two: {123s} and {234s}.',
+                de: 'Mit {2s} sind nur zwei möglich: {123s} und {234s}.',
+              },
+            },
+          ],
           why: {
-            en: '{5s} fits {345s}, {456s} and {567s}. {9s} only fits {789s}.',
-            de: '{5s} passt in {345s}, {456s} und {567s}. {9s} nur in {789s}.',
+            en: '{5s} fits into three: {345s}, {456s} and {567s}.',
+            de: 'Mit {5s} sind drei möglich: {345s}, {456s} und {567s}.',
           },
         },
         {
           type: 'pick',
           text: {
-            en: 'None of these three fits with anything. Which one do you discard first?',
-            de: 'Keiner von diesen dreien passt zu etwas. Welchen wirfst du zuerst ab?',
+            en: 'These three are loose tiles in your hand. Which one do you discard first?',
+            de: 'Diese drei Steine sind Einzelsteine. Welchen wirfst du zuerst ab?',
           },
-          options: [{ tiles: '1m' }, { tiles: '6p' }, { tiles: '4s' }],
+          options: [
+            { tiles: '1m' },
+            {
+              tiles: '6p',
+              whyNot: {
+                en: '{6p} is worth keeping. {4p}, {5p}, {7p} and {8p} would all go with it.',
+                de: '{6p} lohnt sich noch, denn {4p}, {5p}, {7p} und {8p} ergeben damit einen Block.',
+              },
+            },
+            {
+              tiles: '4s',
+              whyNot: {
+                en: '{4s} is worth keeping. {2s}, {3s}, {5s} and {6s} would all go with it.',
+                de: '{4s} lohnt sich noch, denn {2s}, {3s}, {5s} und {6s} ergeben damit einen Block.',
+              },
+            },
+          ],
           why: {
-            en: 'It’s harder to build a group with a single 1 or 9 than with a number from the middle.',
-            de: 'Mit einer einzelnen 1 oder 9 bekommst du schwerer eine Gruppe als mit einer Zahl aus der Mitte.',
+            en: '{1m} is the hardest to use. For a sequence, only {2m} and {3m} go with it.',
+            de: '{1m} ist am wenigsten nützlich. Für eine Sequenz kommen nur {2m} und {3m} infrage.',
           },
         },
       ],
@@ -192,82 +338,149 @@ export const stageB: Stage = {
             en: 'There are four [[wind-tiles|winds]]: East, South, West and North.',
             de: 'Es gibt vier [[wind-tiles|Winde]]: Ost, Süd, West und Nord.',
           },
-          tiles: ['1234z'],
+          tiles: ['1z|2z|3z|4z'],
         },
         {
           type: 'say',
           text: {
             en: 'And there are three [[dragon-tiles|dragons]]: White, Green and Red. The White Dragon is just blank.',
-            de: 'Und es gibt drei [[dragon-tiles|Drachen]]: Weiß, Grün und Rot. Der weiße ist einfach leer.',
+            de: 'Dazu kommen drei [[dragon-tiles|Drachen]]: Weiß, Grün und Rot. Der weiße Drache ist ein leerer Stein.',
           },
-          tiles: ['567z'],
+          tiles: ['5z|6z|7z'],
         },
         {
           type: 'say',
           text: {
             en: 'Winds and dragons are called [[honor-tiles|honors]]. You can’t make sequences with them, only pairs and triplets.',
-            de: 'Winde und Drachen heißen [[honor-tiles|Ehrensteine]]. Damit gehen keine Sequenzen, nur Paare und Drillinge.',
+            de: 'Winde und Drachen heißen [[honor-tiles|Ehrensteine]]. Aus ihnen lassen sich keine Sequenzen bilden, nur Paare und Drillinge.',
           },
           tiles: ['222z|77z'],
         },
         {
           type: 'pick',
-          text: { en: 'Which of these is a group?', de: 'Was davon ist eine Gruppe?' },
-          options: [{ tiles: '666z' }, { tiles: '567z' }, { tiles: '123z' }],
+          text: {
+            en: 'Which of these is a group?',
+            de: 'Welche drei Steine bilden eine Gruppe?',
+          },
+          options: [
+            { tiles: '666z' },
+            {
+              tiles: '567z',
+              whyNot: {
+                en: 'These are three different dragons, and honors don’t make sequences.',
+                de: 'Das sind drei verschiedene Drachen, und Ehrensteine bilden keine Sequenzen.',
+              },
+            },
+            {
+              tiles: '123z',
+              whyNot: {
+                en: 'These are three different winds, and honors don’t make sequences.',
+                de: 'Das sind drei verschiedene Winde, und Ehrensteine bilden keine Sequenzen.',
+              },
+            },
+          ],
           why: {
-            en: 'With honors, all three tiles have to be the same.',
-            de: 'Bei Ehrensteinen müssen alle drei gleich sein.',
+            en: '{666z} is a triplet, the only group you can make with honors.',
+            de: '{666z} ist ein Drilling. Nur so lässt sich aus Ehrensteinen eine Gruppe bilden.',
           },
         },
         {
           type: 'pick',
-          text: { en: 'Which one is West?', de: 'Welcher Stein ist West?' },
-          options: [{ tiles: '3z' }, { tiles: '1z' }, { tiles: '2z' }],
+          text: { en: 'Which one is West?', de: 'Welcher Stein ist der Westwind?' },
+          options: [
+            { tiles: '3z' },
+            {
+              tiles: '1z',
+              whyNot: {
+                en: '{1z} is East. It looks like the sun behind a tree.',
+                de: '{1z} ist der Ostwind. Er erinnert an die Sonne hinter einem Baum.',
+              },
+            },
+            {
+              tiles: '2z',
+              whyNot: {
+                en: '{2z} is South. It looks like a house with an antenna.',
+                de: '{2z} ist der Südwind. Er erinnert an ein Haus mit Antenne.',
+              },
+            },
+          ],
           why: {
-            en: 'It looks like a box on two legs, or a table in a Western.',
-            de: 'Sieht aus wie ein Kasten auf zwei Beinen, oder wie ein Tisch im Western.',
+            en: '{3z} looks like a box on two legs, or a table in a Western.',
+            de: '{3z} ist der Westwind. Er sieht aus wie ein Kasten auf zwei Beinen, ähnlich einem Tisch in einem Western.',
           },
         },
       ],
     },
     {
       id: 'tenpai-waits',
-      title: { en: 'One tile away', de: 'Ein Stein fehlt' },
+      title: { en: 'One tile away', de: 'Nur noch ein Stein' },
       teaches: ['waits'],
       screens: [
         {
           type: 'say',
           text: {
             en: 'When only one tile is missing, you’re in [[tenpai]]. The tiles that would finish your hand are called your wait.',
-            de: 'Wenn nur noch ein Stein fehlt, bist du in [[tenpai]]. Die Steine, die deine Hand fertig machen, heißen Wartesteine.',
+            de: 'Fehlt dir nur noch ein Stein, bist du in [[tenpai]]. Die Steine, die deine Hand vollenden, heißen Wartesteine.',
           },
-          tiles: ['123m|777p|234s|99m|45p'],
+          tiles: ['123m|99m|45p|777p|234s'],
         },
         {
           type: 'blocks',
           text: {
-            en: 'Find the blocks. What is still missing?',
-            de: 'Finde die Blöcke. Was fehlt noch?',
+            en: 'Sort the blocks of this hand. Which tile is missing?',
+            de: 'Sortiere die Blöcke dieser Hand. Welcher Stein fehlt?',
           },
-          tiles: '23456p777s123m99m',
+          tiles: '23499m67p345777s',
         },
         {
           type: 'pick',
           text: {
             en: 'Which of these can be finished by the most tiles?',
-            de: 'Was davon kannst du mit den meisten Steinen fertig machen?',
+            de: 'Für welchen dieser Blöcke gibt es die meisten Wartesteine?',
           },
-          options: [{ tiles: '67s' }, { tiles: '68s' }, { tiles: '89s' }],
+          options: [
+            { tiles: '67s' },
+            {
+              tiles: '68s',
+              whyNot: {
+                en: '{68s} has a gap, so only the 4 copies of {7s} finish it.',
+                de: '{68s} hat eine Lücke. Nur {7s} schließt sie, und davon gibt es 4.',
+              },
+            },
+            {
+              tiles: '89s',
+              whyNot: {
+                en: '{89s} is at the edge, so only the 4 copies of {7s} finish it.',
+                de: '{89s} liegt am Rand. Nur {7s} vervollständigt ihn, und davon gibt es 4.',
+              },
+            },
+          ],
           why: {
-            en: '{67s} is finished by {5s} or {8s}, and there are 8 of those. The others only have 4.',
-            de: '{67s} wird mit {5s} oder {8s} fertig, und davon gibt es 8. Bei den anderen sind es nur 4.',
+            en: '{67s} is finished by {5s} or {8s}, and there are 8 of those.',
+            de: '{67s} wird durch {5s} oder {8s} vollständig, und davon gibt es zusammen 8.',
           },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'Five numbers in a row are even better. {1p}, {4p} and {7p} each turn {23456p} into two sequences.',
+            de: 'Noch besser sind fünf aufeinanderfolgende Zahlen. {1p}, {4p} und {7p} machen aus {23456p} jeweils zwei Sequenzen.',
+          },
+          tiles: ['123p|456p', '234p|456p', '234p|567p'],
+        },
+        {
+          type: 'blocks',
+          text: {
+            en: 'This hand has five in a row. Sort the blocks and pick a tile that finishes it.',
+            de: 'Diese Hand enthält eine solche Fünferreihe. Sortiere die Blöcke und wähle einen Stein, der sie vollendet.',
+          },
+          tiles: '23456p777s123m99m',
         },
         {
           type: 'solo',
           text: {
             en: 'Now build a full hand with every tile in the game.',
-            de: 'Jetzt baust du eine ganze Hand mit allen Steinen, die es gibt.',
+            de: 'Baue nun eine vollständige Hand. Diesmal sind alle Steine des Spiels dabei.',
           },
           setup: { size: 14, draws: 'all' },
         },

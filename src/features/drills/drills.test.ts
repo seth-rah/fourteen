@@ -20,6 +20,8 @@ import { ui } from '../../content/ui';
 import { inFu, inHan } from '../../content/units';
 import { wording } from '../../content/wording.testkit';
 import { yakuEntries } from '../../content/yaku';
+import type { WrongAnswer } from '../../content/question';
+import type { Text } from '../../content/types';
 import { explainWin } from '../../explain/explainWin';
 import type { BlockCard, Card, QuestionCard } from './card';
 import { drillById, drills } from './drills';
@@ -42,8 +44,12 @@ describe.each(questionDrills)('$id', ({ makeCard }) => {
           'tiles' in option ? option.tiles : option.label[language],
         );
         expect(new Set(answers).size, answers.join()).toBe(3);
-        expect(card.why[language].length).toBeGreaterThan(0);
-        expect(() => parseRichText(card.why[language])).not.toThrow();
+        const [, ...wrong] = card.options;
+        for (const reason of [card.why, ...wrong.map(({ whyNot }) => whyNot)]) {
+          expect(reason[language].length).toBeGreaterThan(0);
+          expect(() => parseRichText(reason[language])).not.toThrow();
+        }
+        expect(new Set(wrong.map(({ whyNot }) => whyNot[language])).size, answers.join()).toBe(2);
       }
     }
   });
@@ -143,6 +149,8 @@ it.each([[['pin']], [['dragons']], [['man', 'winds']], [['sou', 'dragons']]] as 
   },
 );
 
+const numbersIn = ({ en }: Text) => en.replace(/\{[^}]*\}/g, '').match(/\d+/g);
+
 it('asks for the discard that leads to tenpai fastest, and never ranks finished waits', () => {
   for (const card of cardsOf('discards', 100)) {
     const hand = tilesOf(card);
@@ -163,8 +171,15 @@ it('asks for the discard that leads to tenpai fastest, and never ranks finished 
     const [right] = card.options.map((option) => 'tiles' in option && option.tiles);
     const best = speeds.get(right as TileCode)!;
     expect(best.distance).toBeGreaterThan(0);
-    const numbers = card.why.en.replace(/\{[^}]*\}/g, '').match(/\d+/g);
-    expect(numbers).toContain(String(best.copies));
+    expect(numbersIn(card.why)).toContain(String(best.copies));
+    for (const option of card.options.slice(1) as WrongAnswer[]) {
+      const { distance, copies } = speeds.get(
+        'tiles' in option ? (option.tiles as TileCode) : '1m',
+      )!;
+      expect(numbersIn(option.whyNot)).toContain(
+        String(distance > best.distance ? distance : copies),
+      );
+    }
     for (const [tile, { distance, copies }] of speeds) {
       if (tile === right) continue;
       const isSlower =
@@ -302,9 +317,11 @@ it('asks for the han and fu that scoring gives', () => {
   for (const { win, options, why } of cardsOf('fu')) {
     const { fu } = scoreWin(win!.input)!;
     expect(options[0]).toMatchObject({ label: inFu(fu) });
-    const [, terms, sum] = why.en.match(/([\d +]+) = (\d+)/)!;
-    const added = terms!.split(' + ').reduce((total, part) => total + Number(part), 0);
-    expect(added, why.en).toBe(Number(sum));
+    const { rawFu } = win!.reading;
+    const [, terms = `${rawFu}`] = why.en.match(/([\d +]+) = /) ?? [];
+    const added = terms.split(' + ').reduce((total, part) => total + Number(part), 0);
+    expect(added, why.en).toBe(rawFu);
+    expect(why.en).toContain(`${rawFu}`);
   }
 });
 

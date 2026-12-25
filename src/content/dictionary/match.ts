@@ -9,20 +9,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['pattern', 'winning condition'],
     summary: {
       en: 'A pattern your hand needs before you’re allowed to win with it. You need at least one.',
-      de: 'Ein Muster, das deine Hand braucht, damit du mit ihr gewinnen darfst. Du brauchst mindestens eins.',
+      de: 'Ein festgelegtes Muster, das deine Hand zum Gewinnen braucht. Mindestens eines muss sie enthalten.',
     },
     points: [
       {
         en: 'Every yaku is worth some [[han]], and if you have several, you add them up.',
-        de: 'Jeder Yaku bringt [[han]], und wenn du mehrere hast, zählst du sie zusammen.',
+        de: 'Jeder Yaku ist eine bestimmte Anzahl [[han]] wert. Mehrere Yaku werden zusammengezählt.',
       },
       {
         en: 'These are good to start with: [[riichi]], [[tanyao]], [[yakuhai]].',
-        de: 'Für den Anfang gut geeignet: [[riichi]], [[tanyao]], [[yakuhai]].',
+        de: 'Für den Einstieg eignen sich [[riichi]], [[tanyao]] und [[yakuhai]].',
       },
       {
         en: '[[dora]] gives you han, but it isn’t a yaku.',
-        de: '[[dora]] bringt dir Han, ist aber kein Yaku.',
+        de: '[[dora]] bringt Han, ist aber kein Yaku.',
       },
     ],
     related: ['no-yaku', 'winning-hand', 'han'],
@@ -34,20 +34,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['why can’t i win', 'why cant i win', 'yaku nashi'],
     summary: {
       en: 'Four groups and a pair aren’t enough to win. Without a [[yaku]] you can’t call [[ron]] or [[tsumo]].',
-      de: 'Vier Gruppen und ein Paar reichen nicht zum Gewinnen. Ohne [[yaku]] geht weder [[ron]] noch [[tsumo]].',
+      de: 'Vier Gruppen und ein Paar genügen nicht. Ohne [[yaku]] ist weder [[ron]] noch [[tsumo]] möglich.',
     },
     points: [
       {
-        en: 'If your hand is closed, you can always get one with [[riichi]].',
-        de: 'Mit geschlossener Hand bekommst du mit [[riichi]] immer einen.',
+        en: 'If your hand is closed, you can almost always get one with [[riichi]].',
+        de: 'Mit geschlossener Hand kannst du dir durch [[riichi]] fast immer einen verschaffen.',
       },
       {
         en: 'If you want an [[open-hand|open hand]], think about your yaku before the first call.',
-        de: 'Willst du eine [[open-hand|offene Hand]], überleg dir deinen Yaku vor dem ersten Ruf.',
+        de: 'Vor dem ersten Ruf zu einer [[open-hand|offenen Hand]] solltest du wissen, welchen Yaku du anstrebst.',
       },
       {
         en: 'If your hand is closed but you didn’t declare Riichi, you can still win by Tsumo.',
-        de: 'Ist deine Hand geschlossen, aber ohne Riichi, kannst du immer noch mit Tsumo gewinnen.',
+        de: 'Mit geschlossener Hand gewinnst du auch ohne Riichi, wenn du den letzten Stein selbst ziehst.',
       },
     ],
     related: ['yaku', 'closed-hand', 'calling'],
@@ -59,7 +59,7 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['hora', 'complete hand', 'how to win'],
     summary: {
       en: 'A hand wins with 14 tiles: four groups, a pair and at least one [[yaku]].',
-      de: 'Zum Gewinnen brauchst du 14 Steine: vier Gruppen und ein Paar, dazu mindestens einen [[yaku]].',
+      de: 'Eine Gewinnhand besteht aus 14 Steinen: vier Gruppen und einem Paar. Dazu kommt mindestens ein [[yaku]].',
     },
     points: [
       { en: '{234m}{567p}{888s}{345s}{22z}', de: '{234m}{567p}{888s}{345s}{22z}' },
@@ -69,7 +69,7 @@ export const matchEntries: DictionaryEntry[] = [
       },
       {
         en: 'You can win with a tile you draw ([[tsumo]]) or with one someone else discards ([[ron]]).',
-        de: 'Du gewinnst mit einem Stein, den du ziehst ([[tsumo]]), oder mit einem, den jemand anderes abwirft ([[ron]]).',
+        de: 'Den letzten Stein ziehst du selbst ([[tsumo]]), oder ein Gegner wirft ihn ab ([[ron]]).',
       },
     ],
     related: ['yaku', 'blocks', 'tenpai'],
@@ -81,20 +81,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['why can’t i ron', 'why cant i ron', 'sacred discard'],
     summary: {
       en: 'If you’ve discarded a tile that would finish your hand, you can’t [[ron]]. [[tsumo]] still works.',
-      de: 'Hast du einen Stein abgeworfen, der deine Hand fertig machen würde, geht kein [[ron]]. [[tsumo]] geht trotzdem.',
+      de: 'Hast du einen Stein abgeworfen, der deine Hand vollenden würde, ist [[ron]] nicht erlaubt. [[tsumo]] bleibt möglich.',
     },
     points: [
       {
         en: 'This goes for every tile you’re waiting for. If you have {45p} and threw {3p}, you can’t Ron {6p} either.',
-        de: 'Das gilt für alle deine Wartesteine. Hast du {45p} und hast {3p} abgeworfen, geht auch auf {6p} kein Ron.',
+        de: 'Das gilt für alle deine Wartesteine. Wartest du mit {45p} und hast {3p} abgeworfen, ist auch mit {6p} kein Ron erlaubt.',
       },
       {
         en: 'If you pass on a win, you’re blocked until your next discard.',
-        de: 'Lässt du einen Sieg aus, bist du bis zu deinem nächsten Abwurf gesperrt.',
+        de: 'Verzichtest du auf einen Sieg, bist du bis zu deinem nächsten Abwurf gesperrt.',
       },
       {
         en: 'If you pass on one after Riichi, you’re blocked for the rest of the hand.',
-        de: 'Lässt du nach Riichi einen aus, bist du für den Rest der Hand gesperrt.',
+        de: 'Nach Riichi dauert diese Sperre bis zum Ende der Hand.',
       },
     ],
     related: ['ron', 'tenpai', 'minogashi'],
@@ -111,17 +111,17 @@ export const matchEntries: DictionaryEntry[] = [
     points: [
       {
         en: 'You need a [[closed-hand|closed hand]], 1,000 points and at least 4 tiles left in the wall.',
-        de: 'Du brauchst eine [[closed-hand|geschlossene Hand]], 1.000 Punkte und noch mindestens 4 Steine in der Mauer.',
+        de: 'Voraussetzungen sind eine [[closed-hand|geschlossene Hand]], 1.000 Punkte und mindestens 4 Steine in der Mauer.',
       },
       {
         en: 'You can’t change your hand any more, so you discard whatever you draw.',
-        de: 'Du kannst deine Hand nicht mehr ändern und wirfst alles ab, was du ziehst.',
+        de: 'Deine Hand steht danach fest. Du wirfst jeden gezogenen Stein ab, mit dem du nicht gewinnst.',
       },
       {
         en: 'You can also get [[ippatsu]] and [[uradora]].',
-        de: 'Du kannst außerdem [[ippatsu]] und [[uradora]] bekommen.',
+        de: 'Zusätzlich sind [[ippatsu]] und [[uradora]] möglich.',
       },
-      { en: 'You can’t fold any more.', de: 'Du kannst dich nicht mehr zurückziehen.' },
+      { en: 'You can’t fold any more.', de: 'Aussteigen ist danach nicht mehr möglich.' },
     ],
     related: ['tenpai', 'dama', 'deposit', 'double-riichi'],
   },
@@ -132,15 +132,15 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['fanpai', 'value honors', 'dragon triplet'],
     summary: {
       en: 'A triplet of dragons, of your seat wind or of the wind of the round. It’s worth 1 han, open or closed.',
-      de: 'Ein Drilling aus Drachen, deinem Platzwind oder dem Rundenwind. Er bringt 1 Han, offen oder geschlossen.',
+      de: 'Ein Drilling aus Drachen, deinem Platzwind oder dem Rundenwind. Er bringt 1 Han, ob offen oder geschlossen.',
     },
     points: [
       { en: 'These always count: {5z}, {6z}, {7z}', de: 'Diese zählen immer: {5z}, {6z}, {7z}' },
       {
         en: 'It’s the quickest way to get a yaku. Once you have your [[pon]], you can call whatever you need.',
-        de: 'So kommst du am schnellsten an einen Yaku. Hast du dein [[pon]], kannst du rufen, was du brauchst.',
+        de: 'Das ist der schnellste Weg zu einem Yaku. Nach deinem [[pon]] kannst du rufen, was du brauchst.',
       },
-      { en: 'A pair isn’t enough.', de: 'Ein Paar reicht nicht.' },
+      { en: 'A pair isn’t enough.', de: 'Ein Paar genügt nicht.' },
     ],
     related: ['dragon-tiles', 'wind-tiles', 'pon'],
   },
@@ -152,16 +152,16 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['doras', 'dora & dora indicators', 'bonus'],
     summary: {
       en: 'Bonus tiles. Each one in your winning hand is worth 1 han, but it isn’t a [[yaku]].',
-      de: 'Bonus-Steine. Jeder in deiner Gewinnhand bringt 1 Han, ist aber kein [[yaku]].',
+      de: 'Bonus-Steine. Jeder davon bringt deiner Gewinnhand 1 Han, ist aber kein [[yaku]].',
     },
     points: [
       {
         en: 'The indicator shows the tile before the dora, so {4p} means {5p}.',
-        de: 'Der Anzeiger zeigt den Stein vor der Dora, {4p} heißt also {5p}.',
+        de: 'Dora ist der Stein nach dem Anzeiger: {4p} weist auf {5p}.',
       },
       {
         en: 'After 9 it goes back to 1, so {9p} means {1p}.',
-        de: 'Nach der 9 kommt die 1, {9p} heißt also {1p}.',
+        de: 'Auf die 9 folgt die 1: {9p} weist auf {1p}.',
       },
       {
         en: 'Winds: {1z} → {2z} → {3z} → {4z} → {1z}',
@@ -178,7 +178,7 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['three player', '3p', 'sanma mahjong', '3 player'],
     summary: {
       en: 'Mahjong with three players. It’s faster, and the hands are usually worth more.',
-      de: 'Mahjong zu dritt. Es geht schneller, und die Hände sind meistens mehr wert.',
+      de: 'Mahjong zu dritt. Die Partien sind schneller, und die Hände sind meist mehr wert.',
     },
     points: [
       {
@@ -187,7 +187,7 @@ export const matchEntries: DictionaryEntry[] = [
       },
       {
         en: 'There’s no [[chi]], but you can call Pon and Kan.',
-        de: 'Es gibt kein [[chi]], aber Pon und Kan.',
+        de: '[[chi]] ist nicht erlaubt, Pon und Kan schon.',
       },
       {
         en: 'North is a bonus tile you can put aside with [[kita]].',
@@ -195,7 +195,7 @@ export const matchEntries: DictionaryEntry[] = [
       },
       {
         en: 'If you win by Tsumo, only two players pay you, so you get less.',
-        de: 'Gewinnst du mit Tsumo, zahlen nur zwei, also bekommst du weniger.',
+        de: 'Bei Tsumo zahlen nur zwei Gegner, daher bekommst du weniger.',
       },
     ],
     related: ['kita', 'match-length'],
@@ -208,21 +208,21 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['pei', 'north', 'nukidora', 'north dora'],
     summary: {
       en: 'You can only do this with 3 players. You put {4z} aside for 1 han and draw a replacement tile.',
-      de: 'Das geht nur zu dritt. Du legst {4z} für 1 Han beiseite und ziehst einen Ersatzstein.',
+      de: 'Kita gibt es nur im Spiel zu dritt. Du legst {4z} für 1 Han beiseite und ziehst einen Ersatzstein.',
     },
     points: [
       {
         en: 'It gives you han, but it isn’t a yaku.',
-        de: 'Es bringt dir Han, ist aber kein Yaku.',
+        de: 'Das bringt Han, ist aber kein Yaku.',
       },
       { en: 'Your hand stays closed.', de: 'Deine Hand bleibt geschlossen.' },
       {
         en: 'After that nobody can get [[ippatsu]] any more.',
-        de: 'Danach kann niemand mehr [[ippatsu]] bekommen.',
+        de: '[[ippatsu]] ist danach für niemanden mehr möglich.',
       },
       {
         en: 'If someone is waiting for the North you put aside, they can Ron it.',
-        de: 'Wartet jemand auf den Nordwind, den du beiseitelegst, geht darauf Ron.',
+        de: 'Wartet ein Gegner auf diesen Nordwind, kann er mit Ron gewinnen.',
       },
     ],
     related: ['sanma', 'dora', 'rinshan'],
@@ -234,16 +234,16 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['hand', 'east 1', 'deal', 'rounds'],
     summary: {
       en: 'One hand, from the deal until someone wins or it’s a draw. The first one is called “East 1”.',
-      de: 'Eine Hand, vom Austeilen bis zum Sieg oder Unentschieden. Die erste heißt „Ost 1“.',
+      de: 'Eine gespielte Hand, vom Austeilen bis zum Sieg oder Unentschieden. Die erste heißt „Ost 1“.',
     },
     points: [
       {
         en: 'From East 1 to East 4 everyone is dealer once. After that come South 1 to South 4.',
-        de: 'Von Ost 1 bis Ost 4 sind alle einmal Geber. Danach kommen Süd 1 bis Süd 4.',
+        de: 'Von Ost 1 bis Ost 4 ist jeder einmal Geber. Danach folgen Süd 1 bis Süd 4.',
       },
       {
         en: 'If the dealer stays, the same round is played again with one more [[honba]].',
-        de: 'Bleibt der Geber, wird dieselbe Runde noch einmal mit einem weiteren [[honba]] gespielt.',
+        de: 'Bleibt der Geber im Amt, wird mit einem weiteren [[honba]] unter derselben Nummer weitergespielt.',
       },
     ],
     related: ['match-length', 'dealer-non-dealer', 'honba'],
@@ -255,17 +255,17 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['repeat', 'bonus counter', 'sticks'],
     summary: {
       en: 'A counter that goes up when the dealer stays or nobody wins. Each one makes the next win worth 300 more points, or 200 with three players.',
-      de: 'Ein Zähler, der steigt, wenn der Geber bleibt oder niemand gewinnt. Jeder macht den nächsten Sieg 300 Punkte mehr wert, zu dritt 200.',
+      de: 'Ein Zähler, der steigt, wenn der Geber im Amt bleibt oder niemand gewinnt. Jeder Honba erhöht den nächsten Gewinn um 300 Punkte, zu dritt um 200.',
     },
     points: [
       {
         en: 'With Ron, the player who discarded pays all of it.',
-        de: 'Bei Ron zahlt die Person, die abgeworfen hat, alles.',
+        de: 'Bei Ron zahlt diesen Zuschlag allein, wer den Stein abgeworfen hat.',
       },
-      { en: 'With Tsumo, everyone pays 100.', de: 'Bei Tsumo zahlen alle je 100.' },
+      { en: 'With Tsumo, everyone pays 100.', de: 'Bei Tsumo zahlen alle jeweils 100.' },
       {
         en: 'It goes back to zero when someone other than the dealer wins.',
-        de: 'Er geht auf null zurück, wenn jemand anderes als der Geber gewinnt.',
+        de: 'Gewinnt jemand anderes als der Geber, beginnt der Zähler wieder bei null.',
       },
     ],
     related: ['renchan-rinchan', 'deposit', 'point-payments'],
@@ -277,14 +277,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['tonpuusen', 'east only', 'hanchan', 'tonnansen', 'half game', 'south round'],
     summary: {
       en: 'An East Only game just has the East round. A Hanchan has an East and a South round.',
-      de: 'Ein Tonpuusen hat nur eine Ostrunde. Ein Hanchan hat eine Ostrunde und eine Südrunde.',
+      de: 'Ein Tonpuusen besteht nur aus der Ostrunde. Ein Hanchan besteht aus Ostrunde und Südrunde.',
     },
     points: [
-      { en: 'East Only takes about 4 to 6 hands.', de: 'Ein Tonpuusen dauert etwa 4 bis 6 Hände.' },
-      { en: 'A Hanchan takes about 8 to 12 hands.', de: 'Ein Hanchan dauert etwa 8 bis 12 Hände.' },
+      {
+        en: 'East Only takes about 4 to 6 hands.',
+        de: 'Ein Tonpuusen umfasst etwa 4 bis 6 Hände.',
+      },
+      {
+        en: 'A Hanchan takes about 8 to 12 hands.',
+        de: 'Ein Hanchan umfasst etwa 8 bis 12 Hände.',
+      },
       {
         en: 'If nobody has reached the target score by then, you play one more wind.',
-        de: 'Hat bis dahin niemand die Zielpunktzahl erreicht, spielt ihr noch einen Wind weiter.',
+        de: 'Hat danach niemand die Zielpunktzahl erreicht, wird eine weitere Windrunde gespielt.',
       },
     ],
     related: ['round', 'match-result'],
@@ -302,15 +308,15 @@ export const matchEntries: DictionaryEntry[] = [
     points: [
       {
         en: 'The dealer gets 1.5 times as much for a win.',
-        de: 'Der Geber bekommt für einen Sieg das 1,5-Fache.',
+        de: 'Der Geber erhält für einen Sieg das 1,5-Fache.',
       },
       {
         en: 'If someone else wins by Tsumo, the dealer pays double.',
-        de: 'Gewinnt jemand anderes mit Tsumo, zahlt der Geber doppelt.',
+        de: 'Gewinnt jemand anderes mit Tsumo, zahlt der Geber doppelt so viel wie die übrigen.',
       },
       {
         en: 'If the dealer wins, they stay dealer. That’s called [[renchan]].',
-        de: 'Gewinnt der Geber, bleibt er Geber. Das heißt [[renchan]].',
+        de: 'Gewinnt der Geber, bleibt er im Amt. Das heißt [[renchan]].',
       },
     ],
     related: ['renchan-rinchan', 'wind-tiles', 'point-payments'],
@@ -323,17 +329,17 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['dealer repeat', 'tenpai renchan', 'rotation'],
     summary: {
       en: 'Renchan means the dealer stays. Rinchan means the next player becomes dealer.',
-      de: 'Renchan heißt, dass der Geber bleibt. Rinchan heißt, dass die nächste Person Geber wird.',
+      de: 'Bei Renchan bleibt der Geber im Amt. Bei Rinchan geht die Rolle an die nächste Person über.',
     },
     points: [
       {
         en: 'It’s Renchan if the dealer wins, is in [[tenpai]] when the wall is empty, or if the hand is [[abortive-draw|stopped early]].',
-        de: 'Renchan gibt es, wenn der Geber gewinnt, bei leerer Mauer in [[tenpai]] ist oder die Hand [[abortive-draw|abgebrochen]] wird.',
+        de: 'Zu Renchan kommt es, wenn der Geber gewinnt oder bei aufgebrauchter Mauer in [[tenpai]] ist oder wenn die Hand [[abortive-draw|abgebrochen]] wird.',
       },
-      { en: 'In all other cases it’s Rinchan.', de: 'In allen anderen Fällen gibt es Rinchan.' },
+      { en: 'In all other cases it’s Rinchan.', de: 'In allen anderen Fällen folgt Rinchan.' },
       {
         en: 'Rinshan sounds similar, but that’s the [[dead-wall-rinshan|replacement tile]].',
-        de: 'Rinshan klingt ähnlich, ist aber der [[dead-wall-rinshan|Ersatzstein]].',
+        de: 'Rinshan klingt ähnlich, bezeichnet aber den [[dead-wall-rinshan|Ersatzstein]].',
       },
     ],
     related: ['dealer-non-dealer', 'honba'],
@@ -345,30 +351,30 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['pung'],
     summary: {
       en: 'You take a tile that anyone discards to finish a [[triplet|triplet]]. You need to have two of it already.',
-      de: 'Du nimmst einen Stein, den irgendwer abwirft, für einen [[triplet|Drilling]]. Zwei davon musst du schon haben.',
+      de: 'Du nimmst einen beliebigen Abwurf, um einen [[triplet|Drilling]] zu vervollständigen. Zwei gleiche Steine musst du bereits haben.',
     },
     risks: [
       {
         en: 'You still can’t win without a yaku, and a Pon only gives you one with dragons or the right winds.',
-        de: 'Ohne Yaku kannst du trotzdem nicht gewinnen, und ein Pon bringt nur mit Drachen oder den richtigen Winden einen.',
+        de: 'Einen Yaku brauchst du trotzdem. Ein Pon bringt ihn nur mit Drachen oder den passenden Winden.',
       },
       {
         en: 'It [[open-hand|opens your hand]], so you can’t declare [[riichi]]. You can’t undo that.',
-        de: 'Es [[open-hand|öffnet deine Hand]], also geht kein [[riichi]] mehr. Rückgängig machen kannst du das nicht.',
+        de: 'Ein Pon [[open-hand|öffnet deine Hand]], [[riichi]] ist also nicht mehr möglich. Rückgängig machen lässt sich das nicht.',
       },
       {
         en: 'It uses up your pair. If that was your only one, you’ll need a new one.',
-        de: 'Es verbraucht dein Paar. War es dein einziges, brauchst du ein neues.',
+        de: 'Dein Paar wird dafür verbraucht. War es dein einziges, brauchst du ein neues.',
       },
     ],
     points: [
       {
         en: 'Play goes on from you, so some players may lose their turn.',
-        de: 'Danach geht es bei dir weiter, andere verlieren dadurch vielleicht ihren Zug.',
+        de: 'Danach bist du an der Reihe. Andere können dadurch übersprungen werden.',
       },
       {
         en: 'If someone else wants [[chi]] on the same tile, Pon goes first.',
-        de: 'Will jemand anderes denselben Stein für [[chi]], geht Pon vor.',
+        de: 'Möchte jemand denselben Stein für [[chi]], hat Pon Vorrang.',
       },
     ],
     related: ['calling', 'chi', 'kan', 'yakuhai'],
@@ -380,28 +386,28 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['chii', 'chow'],
     summary: {
       en: 'You take a tile from the player before you to finish a [[sequence|sequence]].',
-      de: 'Du nimmst einen Stein, den die Person vor dir abwirft, für eine [[sequence|Sequenz]].',
+      de: 'Du nimmst den Abwurf der Person links von dir, um eine [[sequence|Sequenz]] zu vervollständigen.',
     },
     risks: [
       {
         en: 'You still can’t win without a yaku, and a Chi never gives you one by itself.',
-        de: 'Ohne Yaku kannst du trotzdem nicht gewinnen, und ein Chi allein bringt dir nie einen.',
+        de: 'Einen Yaku brauchst du trotzdem, und ein Chi allein bringt nie einen.',
       },
       {
         en: 'It [[open-hand|opens your hand]], so you can’t get [[riichi]] or [[pinfu]]. You can’t undo that.',
-        de: 'Es [[open-hand|öffnet deine Hand]], also gehen [[riichi]] und [[pinfu]] nicht mehr. Rückgängig machen kannst du das nicht.',
+        de: 'Ein Chi [[open-hand|öffnet deine Hand]], [[riichi]] und [[pinfu]] sind also nicht mehr möglich. Rückgängig machen lässt sich das nicht.',
       },
       {
         en: 'It finishes one block, but your whole hand may be worth less afterwards.',
-        de: 'Es macht einen Block fertig, aber die ganze Hand ist danach vielleicht weniger wert.',
+        de: 'Ein Block ist danach vollständig, die ganze Hand ist aber möglicherweise weniger wert.',
       },
     ],
     points: [
       {
         en: 'You can only call it on the player to your left.',
-        de: 'Das geht nur bei der Person links von dir.',
+        de: 'Erlaubt ist Chi nur beim Abwurf der Person links von dir.',
       },
-      { en: 'With 3 players there’s no Chi.', de: 'Zu dritt gibt es kein Chi.' },
+      { en: 'With 3 players there’s no Chi.', de: 'Im Spiel zu dritt gibt es kein Chi.' },
     ],
     related: ['calling', 'pon', 'kuikae'],
   },
@@ -412,16 +418,16 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['swap call'],
     summary: {
       en: 'You call a tile and then throw one that would have fit the same spot. This app doesn’t allow it.',
-      de: 'Du rufst einen Stein und wirfst dann einen ab, der an dieselbe Stelle gepasst hätte. Das ist in dieser App nicht erlaubt.',
+      de: 'Du rufst einen Stein und wirfst sofort einen ab, der an dieselbe Stelle gepasst hätte. In dieser App ist das nicht erlaubt.',
     },
     points: [
       {
         en: 'If you Chi {3p} with {45p}, you can’t throw {3p} or {6p}.',
-        de: 'Machst du Chi {3p} mit {45p}, darfst du weder {3p} noch {6p} abwerfen.',
+        de: 'Nimmst du {3p} mit Chi zu {45p}, darfst du weder {3p} noch {6p} abwerfen.',
       },
       {
         en: 'It only matters for the discard right after the call.',
-        de: 'Es geht nur um den Abwurf direkt nach dem Ruf.',
+        de: 'Das betrifft nur den Abwurf direkt nach dem Ruf.',
       },
     ],
     related: ['chi', 'pon'],
@@ -433,20 +439,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['kong', 'ankan', 'daiminkan', 'shouminkan', 'kakan'],
     summary: {
       en: 'You declare four of the same tile. Then you draw a replacement tile, and a new dora is turned over.',
-      de: 'Du sagst vier gleiche Steine an. Dann ziehst du einen Ersatzstein, und eine neue Dora wird aufgedeckt.',
+      de: 'Du sagst vier gleiche Steine an. Danach ziehst du einen Ersatzstein, und eine neue Dora wird aufgedeckt.',
     },
     risks: [
       {
         en: 'The new [[dora]] helps everyone. Anyone who wins with [[riichi]] even gets another hidden one.',
-        de: 'Die neue [[dora]] hilft allen. Wer mit [[riichi]] gewinnt, bekommt sogar noch eine verdeckte dazu.',
+        de: 'Die neue [[dora]] hilft allen. Wer mit [[riichi]] gewinnt, erhält sogar eine weitere, verdeckte.',
       },
       {
         en: 'If you use someone’s discard, it [[open-hand|opens your hand]] and doesn’t get you any closer to winning.',
-        de: 'Nimmst du dafür einen Abwurf, [[open-hand|öffnet das deine Hand]] und bringt dich dem Sieg nicht näher.',
+        de: 'Mit einem fremden Abwurf [[open-hand|öffnet ein Kan deine Hand]], ohne dich dem Sieg näher zu bringen.',
       },
       {
         en: 'If you add the fourth tile to your Pon, someone else can [[chankan|rob]] it and win.',
-        de: 'Legst du den vierten Stein an dein Pon an, kann ihn jemand [[chankan|rauben]] und damit gewinnen.',
+        de: 'Legst du den vierten Stein zu deinem Pon, kann ihn ein Gegner [[chankan|rauben]] und damit gewinnen.',
       },
     ],
     points: [
@@ -456,7 +462,7 @@ export const matchEntries: DictionaryEntry[] = [
       },
       {
         en: 'If you have three and take someone’s discard, your hand is [[open-hand|open]].',
-        de: 'Hast du drei und nimmst einen Abwurf dazu, ist deine Hand [[open-hand|offen]].',
+        de: 'Nimmst du zu deinen drei Steinen einen fremden Abwurf, ist deine Hand [[open-hand|offen]].',
       },
     ],
     related: ['quad', 'kandora-uradora', 'dead-wall-rinshan', 'rinshan'],
@@ -468,20 +474,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['naki', 'stealing', 'call'],
     summary: {
       en: 'You take someone’s discard with [[chi]], [[pon]] or [[kan]]. It’s faster, but your hand is [[open-hand|open]] afterwards.',
-      de: 'Du nimmst einen fremden Abwurf mit [[chi]], [[pon]] oder [[kan]]. Das geht schneller, aber deine Hand ist danach [[open-hand|offen]].',
+      de: 'Du nimmst einen fremden Abwurf mit [[chi]], [[pon]] oder [[kan]]. Du kommst schneller voran, aber deine Hand ist danach [[open-hand|offen]].',
     },
     risks: [
       {
         en: 'Without a yaku you can’t win, and you can’t declare [[riichi]] any more. Know your yaku before you call.',
-        de: 'Ohne Yaku kannst du nicht gewinnen, und [[riichi]] geht dann auch nicht mehr. Überleg dir deinen Yaku, bevor du rufst.',
+        de: 'Ohne Yaku kannst du nicht gewinnen, und [[riichi]] ist nicht mehr möglich. Lege dich vor dem ersten Ruf auf einen Yaku fest.',
       },
       {
         en: 'You can’t throw away tiles you called. After three calls you only have four or five left to choose from when someone attacks.',
-        de: 'Gerufene Steine kannst du nicht mehr abwerfen. Nach drei Rufen hast du nur noch vier oder fünf zur Auswahl, wenn jemand angreift.',
+        de: 'Gerufene Steine kannst du nicht mehr abwerfen. Nach drei Rufen hast du nur noch vier oder fünf Steine zur Auswahl, wenn ein Gegner angreift.',
       },
       {
         en: '[[open-hand|Open hands]] are often worth less, and everyone can see what you’re collecting.',
-        de: '[[open-hand|Offene Hände]] sind oft weniger wert, und alle können sehen, was du sammelst.',
+        de: '[[open-hand|Offene Hände]] sind oft weniger wert, und alle sehen, was du sammelst.',
       },
     ],
     related: ['open-hand', 'closed-hand', 'no-yaku'],
@@ -493,20 +499,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['ready', 'waiting', 'wait', 'machi', 'shanten', 'iishanten'],
     summary: {
       en: 'You only need one more tile to finish your hand.',
-      de: 'Dir fehlt nur noch ein Stein zur fertigen Hand.',
+      de: 'Deiner Hand fehlt nur noch ein Stein.',
     },
     points: [
       {
         en: 'If you still have {45p}, you’re waiting for {3p} and {6p}.',
-        de: 'Hast du noch {45p}, wartest du auf {3p} und {6p}.',
+        de: 'Ist {45p} dein letzter unfertiger Block, wartest du auf {3p} und {6p}.',
       },
       {
         en: 'The more tiles you’re waiting for, the better your chances.',
-        de: 'Je mehr Steine passen, desto besser sind deine Chancen.',
+        de: 'Je mehr passende Steine noch übrig sind, desto besser sind deine Chancen.',
       },
       {
         en: 'If nobody wins and you’re in Tenpai, you get points instead of paying.',
-        de: 'Gewinnt niemand und du bist in Tenpai, bekommst du Punkte, statt zu zahlen.',
+        de: 'Endet die Hand ohne Sieger, bekommst du in Tenpai Punkte, statt zu zahlen.',
       },
     ],
     related: ['riichi', 'dama', 'taatsu', 'exhaustive-draw'],
@@ -518,24 +524,24 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['opened', 'exposed', 'melded hand'],
     summary: {
       en: 'A hand that has taken someone’s discard with [[chi]], [[pon]] or [[kan]]. Those tiles lie face up next to it, and it stays open until the round ends.',
-      de: 'Eine Hand, für die du einen fremden Abwurf mit [[chi]], [[pon]] oder [[kan]] genommen hast. Diese Steine liegen offen daneben, und sie bleibt bis zum Ende der Runde offen.',
+      de: 'Eine Hand, für die du einen fremden Abwurf mit [[chi]], [[pon]] oder [[kan]] genommen hast. Diese Steine liegen offen daneben, und deine Hand bleibt offen, bis sie zu Ende gespielt ist.',
     },
     points: [
       {
         en: 'You can’t get these any more: [[riichi]], [[pinfu]], [[iipeikou]], [[menzen-tsumo]].',
-        de: 'Diese gehen nicht mehr: [[riichi]], [[pinfu]], [[iipeikou]], [[menzen-tsumo]].',
+        de: 'Nicht mehr möglich sind [[riichi]], [[pinfu]], [[iipeikou]] und [[menzen-tsumo]].',
       },
       {
         en: 'These still work: [[tanyao]], [[yakuhai]], [[toitoi]], [[honitsu]].',
-        de: 'Diese gehen weiterhin: [[tanyao]], [[yakuhai]], [[toitoi]], [[honitsu]].',
+        de: 'Weiterhin möglich sind [[tanyao]], [[yakuhai]], [[toitoi]] und [[honitsu]].',
       },
       {
         en: 'A [[kan]] with four tiles you drew yourself doesn’t open it, and neither does winning by [[ron]].',
-        de: 'Ein [[kan]] aus vier selbst gezogenen Steinen öffnet sie nicht, ein Sieg mit [[ron]] auch nicht.',
+        de: 'Ein [[kan]] aus vier selbst gezogenen Steinen öffnet die Hand nicht, ebenso wenig ein Sieg mit [[ron]].',
       },
       {
         en: 'What can go wrong is explained under [[calling|calling tiles]].',
-        de: 'Was dabei schiefgehen kann, steht unter [[calling|Steine rufen]].',
+        de: 'Welche Risiken das hat, steht unter [[calling|Steine rufen]].',
       },
     ],
     related: ['closed-hand', 'calling', 'no-yaku'],
@@ -547,20 +553,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['menzen', 'concealed hand', 'closed'],
     summary: {
       en: 'You haven’t called anyone’s discard. If you declare a concealed Kan, your hand is still closed.',
-      de: 'Du hast keinen fremden Abwurf gerufen. Auch mit einem verdeckten Kan ist deine Hand noch geschlossen.',
+      de: 'Eine Hand, für die du keinen fremden Abwurf genommen hast. Auch nach einem verdeckten Kan bleibt sie geschlossen.',
     },
     points: [
       {
         en: 'You need it for [[riichi]], [[pinfu]] and [[menzen-tsumo]].',
-        de: 'Du brauchst sie für [[riichi]], [[pinfu]] und [[menzen-tsumo]].',
+        de: 'Sie ist Voraussetzung für [[riichi]], [[pinfu]] und [[menzen-tsumo]].',
       },
       {
         en: 'Some yaku are worth 1 han less if your hand is [[open-hand|open]].',
-        de: 'Manche Yaku bringen 1 Han weniger, wenn deine Hand [[open-hand|offen]] ist.',
+        de: 'Einige Yaku sind mit [[open-hand|offener Hand]] 1 Han weniger wert.',
       },
       {
         en: 'If you win by Ron, it still counts as closed.',
-        de: 'Auch wenn du mit Ron gewinnst, gilt sie als geschlossen.',
+        de: 'Auch bei einem Sieg mit Ron gilt sie als geschlossen.',
       },
     ],
     related: ['open-hand', 'calling', 'riichi'],
@@ -572,12 +578,12 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['win on discard'],
     summary: {
       en: 'You win with a tile someone else discards. That player pays for everything.',
-      de: 'Du gewinnst mit einem Stein, den jemand anderes abwirft. Diese Person zahlt alles.',
+      de: 'Du gewinnst mit dem Abwurf eines Gegners. Dieser zahlt den gesamten Betrag allein.',
     },
     points: [
       {
         en: 'It works with anyone’s discard, not only the left player’s.',
-        de: 'Das geht bei allen, nicht nur bei der Person links von dir.',
+        de: 'Ron ist bei jedem Abwurf erlaubt, nicht nur bei dem von links.',
       },
       {
         en: 'You need a [[yaku]], and you can’t be [[furiten]].',
@@ -585,7 +591,7 @@ export const matchEntries: DictionaryEntry[] = [
       },
       {
         en: 'Several players can Ron the same tile.',
-        de: 'Mehrere können auf denselben Stein Ron machen.',
+        de: 'Mehrere Spieler können mit demselben Stein durch Ron gewinnen.',
       },
     ],
     related: ['tsumo', 'furiten', 'deal-in'],
@@ -597,16 +603,16 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['self draw', 'self-draw'],
     summary: {
       en: 'You win with a tile you draw yourself. Everyone else pays a share.',
-      de: 'Du gewinnst mit einem Stein, den du selbst ziehst. Alle anderen zahlen einen Teil.',
+      de: 'Du gewinnst mit einem selbst gezogenen Stein. Alle anderen zahlen einen Teil.',
     },
     points: [
       {
         en: 'If your hand is closed, that’s already a yaku: [[menzen-tsumo]].',
-        de: 'Ist deine Hand geschlossen, ist das schon ein Yaku: [[menzen-tsumo]].',
+        de: 'Mit geschlossener Hand ist das bereits ein Yaku: [[menzen-tsumo]].',
       },
       {
         en: 'It works even if you’re [[furiten]].',
-        de: 'Das geht auch, wenn du [[furiten]] bist.',
+        de: 'Tsumo ist auch dann erlaubt, wenn du [[furiten]] bist.',
       },
     ],
     related: ['ron', 'menzen-tsumo'],
@@ -619,20 +625,20 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['draw game', 'no-ten', 'noten', 'tenpai payment'],
     summary: {
       en: 'Nobody won the hand. Usually that’s because the wall is empty.',
-      de: 'Niemand hat die Hand gewonnen. Meistens liegt das daran, dass die Mauer leer ist.',
+      de: 'Niemand hat die Hand gewonnen, meist weil die Mauer aufgebraucht ist.',
     },
     points: [
       {
         en: 'The players who aren’t in [[tenpai]] pay 3,000 in total to the ones who are, or 2,000 with three players.',
-        de: 'Wer nicht in [[tenpai]] ist, zahlt an die anderen, zusammen 3.000 oder zu dritt 2.000.',
+        de: 'Wer nicht in [[tenpai]] ist, zahlt an die übrigen. Insgesamt sind das 3.000 Punkte, zu dritt 2.000.',
       },
       {
         en: 'If everyone or nobody is in Tenpai, nobody pays.',
-        de: 'Sind alle oder niemand in Tenpai, zahlt niemand.',
+        de: 'Sind alle oder ist niemand in Tenpai, zahlt niemand.',
       },
       {
         en: 'The next hand has one more [[honba]].',
-        de: 'Die nächste Hand hat einen [[honba]] mehr.',
+        de: 'Für die nächste Hand kommt ein [[honba]] hinzu.',
       },
     ],
     related: ['abortive-draw', 'nagashi-mangan', 'tenpai'],
@@ -644,11 +650,14 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['all terminals and honors discard'],
     summary: {
       en: 'Nobody won, you only threw terminals and honors, and nobody called any of them. You get paid as if you had won a Mangan by Tsumo.',
-      de: 'Niemand hat gewonnen, du hast nur Endsteine und Ehrensteine abgeworfen, und niemand hat einen davon gerufen. Du wirst bezahlt wie für einen Mangan mit Tsumo.',
+      de: 'Du hast nur Endsteine und Ehrensteine abgeworfen, und niemand hat einen davon gerufen. Endet die Hand ohne Sieger, erhältst du die Punkte für einen Mangan mit Tsumo.',
     },
     points: [
-      { en: 'It doesn’t matter what’s in your hand.', de: 'Was du auf der Hand hast, ist egal.' },
-      { en: 'You’re allowed to call tiles yourself.', de: 'Du darfst selbst rufen.' },
+      {
+        en: 'It doesn’t matter what’s in your hand.',
+        de: 'Welche Steine du auf der Hand hast, spielt keine Rolle.',
+      },
+      { en: 'You’re allowed to call tiles yourself.', de: 'Du selbst darfst Steine rufen.' },
     ],
     related: ['ryuukyoku', 'terminals-honors'],
   },
@@ -660,18 +669,18 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['abort', 'nine terminals'],
     summary: {
       en: 'The hand ends early and is dealt again.',
-      de: 'Die Hand endet vorzeitig und wird neu ausgeteilt.',
+      de: 'Die Hand endet vorzeitig, und die Steine werden neu ausgeteilt.',
     },
     points: [
       {
         en: 'You have nine different terminals and honors on your first turn. It’s up to you if you want to stop.',
-        de: 'Du hast in deinem ersten Zug neun verschiedene Endsteine und Ehrensteine. Ob du abbrichst, entscheidest du.',
+        de: 'Du hast in deinem ersten Zug neun verschiedene Endsteine und Ehrensteine. Ob du abbrichst, ist deine Entscheidung.',
       },
       {
         en: 'All four players throw the same wind first.',
-        de: 'Alle vier werfen zuerst denselben Wind ab.',
+        de: 'Alle vier werfen im ersten Zug denselben Wind ab.',
       },
-      { en: 'All four declare [[riichi]].', de: 'Alle vier erklären [[riichi]].' },
+      { en: 'All four declare [[riichi]].', de: 'Alle vier haben [[riichi]] angesagt.' },
       { en: 'Four Kans by at least two players.', de: 'Vier Kans von mindestens zwei Personen.' },
     ],
     related: ['ryuukyoku', 'kokushi'],
@@ -683,16 +692,16 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['dealing in', 'hoju', 'play into'],
     summary: {
       en: 'You discard the tile someone else needs to win, and you pay for it alone.',
-      de: 'Du wirfst den Stein ab, mit dem jemand anderes gewinnt, und zahlst dafür allein.',
+      de: 'Du wirfst den Stein ab, mit dem ein Gegner gewinnt, und zahlst dafür allein.',
     },
     points: [
       {
         en: 'Not doing this is as important as winning.',
-        de: 'Das zu vermeiden ist genauso wichtig wie zu gewinnen.',
+        de: 'Das zu vermeiden, ist ebenso wichtig wie ein eigener Sieg.',
       },
       {
         en: 'If someone has declared Riichi, throw [[genbutsu|safe tiles]] first.',
-        de: 'Hat jemand Riichi erklärt, wirf zuerst [[genbutsu|sichere Steine]] ab.',
+        de: 'Hat ein Gegner Riichi angesagt, wirf zuerst [[genbutsu|sichere Steine]] ab.',
       },
     ],
     related: ['defense', 'ron', 'betaori'],
@@ -704,16 +713,16 @@ export const matchEntries: DictionaryEntry[] = [
     aliases: ['riichi stick', 'riichi sticks', 'kyotaku', 'riichibou'],
     summary: {
       en: 'The 1,000-point sticks people paid for [[riichi]]. Whoever wins next gets all of them.',
-      de: 'Die 1.000-Punkte-Stäbe, die für [[riichi]] bezahlt wurden. Wer als Nächstes gewinnt, bekommt alle.',
+      de: 'Die 1.000-Punkte-Stäbe, die für [[riichi]] bezahlt wurden. Wer als Nächstes gewinnt, erhält sie alle.',
     },
     points: [
       {
         en: 'If nobody wins, they stay on the table.',
-        de: 'Gewinnt niemand, bleiben sie auf dem Tisch.',
+        de: 'Gewinnt niemand, bleiben sie auf dem Tisch liegen.',
       },
       {
-        en: 'If several players Ron, the first one in turn order gets them.',
-        de: 'Machen mehrere Ron, bekommt sie, wer zuerst an der Reihe wäre.',
+        en: 'If several players Ron, the first one in turn order after the player who threw the tile gets them.',
+        de: 'Gewinnen mehrere mit Ron, erhält sie, wer nach der abwerfenden Person zuerst an der Reihe wäre.',
       },
     ],
     related: ['riichi', 'honba'],

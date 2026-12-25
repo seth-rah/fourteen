@@ -22,7 +22,7 @@ import {
   type TileType,
 } from '../../../engine/tiles';
 import {
-  mapOptions,
+  toAnswers,
   tryUntilFound,
   withWrongAnswers,
   type BlockCard,
@@ -84,6 +84,27 @@ function isPlaceVisible(hand: TileType[], missing: TileType): boolean {
   return [...unfinishedBlocks(blocks).flatMap(finishingTypes), ...loose].includes(missing);
 }
 
+/** What a hand that waits for one tile still lacks if this one comes instead. */
+function whyIncomplete(hand: TileType[], tile: TileType): Text {
+  const open = unfinishedBlocks(bestArrangement(hand).blocks).map(marker).join(' ');
+  const isPairOpen = open.includes(' ');
+  if (!open) {
+    return {
+      en: `With {${tile}} there still isn’t a pair.`,
+      de: `Mit {${tile}} fehlt immer noch das Paar.`,
+    };
+  }
+  return isPairOpen
+    ? {
+        en: `With {${tile}} neither of the pairs ${open} becomes a triplet.`,
+        de: `Mit {${tile}} wird keines der Paare ${open} zu einem Drilling.`,
+      }
+    : {
+        en: `With {${tile}} the block ${open} is still unfinished.`,
+        de: `Mit {${tile}} bleibt der Block ${open} unfertig.`,
+      };
+}
+
 export const makeCompletionCard: CardMaker = (rng, isHard) =>
   tryUntilFound((): QuestionCard | null => {
     const finished = finishedHand(rng);
@@ -110,19 +131,23 @@ export const makeCompletionCard: CardMaker = (rng, isHard) =>
       topic: notation(hand),
       question: {
         en: 'Four groups and one pair: which tile completes this hand?',
-        de: 'Vier Gruppen und ein Paar: Welcher Stein macht diese Hand fertig?',
+        de: 'Vier Gruppen und ein Paar: Welcher Stein vollendet diese Hand?',
       },
       tiles: [shownHand(hand, isHard)],
-      options: mapOptions(answers, (type) => ({ tiles: type })),
+      options: toAnswers(
+        answers,
+        (type) => ({ tiles: type }),
+        (type) => whyIncomplete(hand, type),
+      ),
       why:
         waiting.length === 1
           ? {
-              en: `Only {${missing}} completes it: ${all}`,
-              de: `Nur {${missing}} macht sie fertig: ${all}`,
+              en: `Only {${missing}} completes the hand: ${all}`,
+              de: `Nur {${missing}} vollendet die Hand: ${all}`,
             }
           : {
-              en: `These all complete it: ${winning}. With {${missing}}: ${all}`,
-              de: `Damit wird sie fertig: ${winning}. Mit {${missing}}: ${all}`,
+              en: `The hand is waiting for ${winning}. With {${missing}} it becomes: ${all}`,
+              de: `Die Hand wartet auf ${winning}. Mit {${missing}} ergibt sich: ${all}`,
             },
     };
   });
@@ -133,6 +158,15 @@ const distanceName = (missing: number): Text => ({
   en: missing === 1 ? 'Tenpai' : `${missing - 1}-shanten`,
   de: missing === 1 ? 'Tenpai' : `${missing - 1}-Shanten`,
 });
+
+function whyOtherDistance(claimed: number, missing: number): Text {
+  const name = distanceName(claimed);
+  const isTooClose = claimed < missing;
+  return {
+    en: `${name.en} means that ${claimed === 1 ? 'only 1 tile is' : `${claimed} tiles are`} missing. This hand needs ${isTooClose ? 'more' : 'fewer'}.`,
+    de: `${name.de} bedeutet, dass ${claimed === 1 ? 'nur noch 1 Stein fehlt' : `noch ${claimed} Steine fehlen`}. Diese Hand braucht ${isTooClose ? 'mehr' : 'weniger'}.`,
+  };
+}
 
 export const makeDistanceCard: CardMaker = (rng, isHard) =>
   tryUntilFound((): QuestionCard | null => {
@@ -147,19 +181,23 @@ export const makeDistanceCard: CardMaker = (rng, isHard) =>
       topic: notation(hand),
       question: {
         en: 'How far away is this hand?',
-        de: 'Wie weit ist diese Hand weg?',
+        de: 'Wie weit ist diese Hand vom Sieg entfernt?',
       },
       tiles: [shownHand(hand, isHard)],
-      options: mapOptions(answers, (count) => ({ label: distanceName(count) })),
+      options: toAnswers(
+        answers,
+        (count) => ({ label: distanceName(count) }),
+        (count) => whyOtherDistance(count, missing),
+      ),
       why:
         missing === 1
           ? {
-              en: `${blocks} You need one more tile, and then you win. That’s ${name.en}.`,
-              de: `${blocks} Dir fehlt ein Stein, dann gewinnst du. Das ist ${name.de}.`,
+              en: `You need one more tile to win. That’s ${name.en}: ${blocks}`,
+              de: `Dir fehlt nur noch ein Stein. Das ist ${name.de}: ${blocks}`,
             }
           : {
-              en: `${blocks} You need ${missing} more tiles to win. That’s ${name.en}.`,
-              de: `${blocks} Dir fehlen noch ${missing} Steine zum Gewinnen. Das ist ${name.de}.`,
+              en: `You need ${missing} more tiles to win. That’s ${name.en}: ${blocks}`,
+              de: `Dir fehlen noch ${missing} Steine. Das ist ${name.de}: ${blocks}`,
             },
     };
   });
@@ -186,6 +224,19 @@ function rankDiscards(hand: TileType[]): Discard[] {
 const isEquallyGood = (a: Discard, b: Discard): boolean =>
   a.shanten === b.shanten && a.helpful === b.helpful;
 
+function whySlower({ type, shanten: distance, helpful }: Discard, best: Discard): Text {
+  const name = distanceName(distance + 1);
+  return distance > best.shanten
+    ? {
+        en: `Without {${type}} you’re ${name.en}, so one more tile is missing than before.`,
+        de: `Ohne {${type}} bist du bei ${name.de}, also fehlt dir ein Stein mehr als vorher.`,
+      }
+    : {
+        en: `Without {${type}} you stay ${name.en}, but fewer tiles bring you closer to Tenpai: ${helpful}.`,
+        de: `Ohne {${type}} bleibst du bei ${name.de}, aber weniger Steine bringen dich näher an Tenpai: ${helpful}.`,
+      };
+}
+
 export const makeDiscardCard: CardMaker = (rng) =>
   tryUntilFound((): QuestionCard | null => {
     const hand = disturbed(rng, finishedHand(rng), 2);
@@ -204,10 +255,18 @@ export const makeDiscardCard: CardMaker = (rng) =>
         de: 'Welcher Abwurf führt am schnellsten zu Tenpai?',
       },
       tiles: [notation(hand)],
-      options: mapOptions(answers, (type) => ({ tiles: type })),
+      options: toAnswers(
+        answers,
+        (type) => ({ tiles: type }),
+        (type) =>
+          whySlower(
+            rest.find((discard) => discard.type === type)!,
+            best,
+          ),
+      ),
       why: {
-        en: `Without {${best.type}} you’re ${distanceName(best.shanten + 1).en}. Number of tiles that bring you closer to Tenpai: ${best.helpful}. Every other discard is slower.`,
-        de: `Ohne {${best.type}} bist du ${distanceName(best.shanten + 1).de}. So viele Steine bringen dich näher an Tenpai: ${best.helpful}. Jeder andere Abwurf ist langsamer.`,
+        en: `Without {${best.type}} you’re ${distanceName(best.shanten + 1).en}, and ${best.helpful} tiles bring you closer to Tenpai. Every other discard is slower.`,
+        de: `Ohne {${best.type}} bist du bei ${distanceName(best.shanten + 1).de}, und ${best.helpful} Steine bringen dich näher an Tenpai. Jeder andere Abwurf ist langsamer.`,
       },
     };
   });

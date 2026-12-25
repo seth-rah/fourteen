@@ -2,15 +2,22 @@
   import { t } from '../app/language.svelte';
   import { linkTo } from '../app/router.svelte';
   import { entryFor } from '../content/dictionary';
-  import { leadingName, terms, type TermId } from '../content/terms';
+  import { fullName, isYaku, leadingName, terms, type TermId } from '../content/terms';
   import { ui } from '../content/ui';
   import RichText from './RichText.svelte';
   import TermName from './TermName.svelte';
 
-  let { id, label }: { id: TermId; label?: string } = $props();
+  interface Props {
+    id: TermId;
+    label?: string;
+    namesYakuInFull?: boolean;
+  }
+
+  let { id, label, namesYakuInFull = false }: Props = $props();
 
   const term = $derived(terms[id]);
   const entry = $derived(entryFor(id));
+  const name = $derived(namesYakuInFull && isYaku(id) ? fullName(id) : leadingName(term));
   const popoverId = $props.id();
 
   /** Summaries link further terms, so each one is only drawn once it is opened. */
@@ -18,7 +25,7 @@
 </script>
 
 <button type="button" class="term" popovertarget={popoverId}>
-  {label ?? t(leadingName(term))}
+  {label ?? t(name)}
 </button><span
   id={popoverId}
   popover="auto"
@@ -46,6 +53,7 @@
     color: inherit;
     font: inherit;
     font-weight: 600;
+    white-space: normal;
     cursor: pointer;
   }
 
@@ -60,6 +68,7 @@
     font-size: 1rem;
     font-weight: 400;
     text-align: left;
+    white-space: normal;
   }
 
   .card::backdrop {

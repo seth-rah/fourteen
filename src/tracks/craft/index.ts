@@ -7,7 +7,7 @@ export const craftTrack: Track = {
   title: { en: 'Mahjong with blocks', de: 'Mahjong mit Blöcken' },
   intro: {
     en: 'For everyone who already knows how to build stairs.',
-    de: 'Für alle, die schon wissen, wie man Treppen baut.',
+    de: 'Für alle, die schon wissen, wie man eine Treppe baut.',
   },
   skin: blockSkin,
   entry: { path: 'craft/', title: craftTexts.title },
@@ -17,7 +17,7 @@ export const craftTrack: Track = {
       title: { en: 'Recipes you know', de: 'Rezepte, die du kennst' },
       goal: {
         en: 'Turn crafting recipes into sets of tiles.',
-        de: 'Verwandle Rezepte in Gruppen aus Steinen.',
+        de: 'Verwandle bekannte Rezepte in Gruppen aus Steinen.',
       },
       lessons: [
         {
@@ -27,13 +27,13 @@ export const craftTrack: Track = {
           screens: [
             {
               type: 'craft',
-              text: { en: 'Craft stairs.', de: 'Stell eine Treppe her.' },
+              text: { en: 'Craft stairs.', de: 'Stelle eine Treppe her.' },
               recipe: 'stairs',
               bag: { cobblestone: 6, dirt: 2, stick: 2 },
               becomes: '123p',
               why: {
                 en: 'One, two and three blocks high. Each tile shows just as many circles.',
-                de: 'Ein, zwei und drei Blöcke hoch. Jeder Stein zeigt genauso viele Kreise.',
+                de: 'Die Säulen sind ein, zwei und drei Blöcke hoch. Jeder Stein zeigt ebenso viele Kreise.',
               },
             },
             {
@@ -41,7 +41,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'In mahjong, stairs like these are called a [[sequence|sequence]].',
-                de: 'In Mahjong heißt so eine Treppe [[sequence|Sequenz]].',
+                de: 'Beim Mahjong heißt eine solche Treppe [[sequence|Sequenz]].',
               },
               tiles: ['123p'],
             },
@@ -50,7 +50,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Stairs can also start higher up. Tap three columns that form stairs.',
-                de: 'Eine Treppe darf weiter oben beginnen. Tippe drei Säulen an, die eine bilden.',
+                de: 'Eine Treppe kann auch weiter oben beginnen. Tippe drei Säulen an, die eine Treppe bilden.',
               },
               tiles: '1245689p',
               goal: 'sequence',
@@ -58,11 +58,30 @@ export const craftTrack: Track = {
             {
               type: 'pick',
               themed: true,
-              text: { en: 'Which of these is stairs?', de: 'Was davon ist eine Treppe?' },
-              options: [{ tiles: '345p' }, { tiles: '335p' }, { tiles: '357p' }],
+              text: {
+                en: 'Which of these is stairs?',
+                de: 'Welche drei Säulen bilden eine Treppe?',
+              },
+              options: [
+                { tiles: '345p' },
+                {
+                  tiles: '335p',
+                  whyNot: {
+                    en: '{335p} has two columns of the same height, and the 4 is missing.',
+                    de: 'In {335p} sind zwei Säulen gleich hoch, und die 4 fehlt.',
+                  },
+                },
+                {
+                  tiles: '357p',
+                  whyNot: {
+                    en: 'In {357p} each step is two blocks high, so nobody can climb it.',
+                    de: 'In {357p} ist jede Stufe zwei Blöcke hoch. Das ist keine Treppe.',
+                  },
+                },
+              ],
               why: {
                 en: 'Each column is exactly one block higher than the last.',
-                de: 'Jede Säule ist genau einen Block höher als die davor.',
+                de: 'Jede Säule ist genau einen Block höher als die vorherige.',
               },
             },
           ],
@@ -74,24 +93,24 @@ export const craftTrack: Track = {
           screens: [
             {
               type: 'craft',
-              text: { en: 'Craft a slab.', de: 'Stell eine Stufe her.' },
+              text: { en: 'Craft a slab.', de: 'Stelle eine Stufe her.' },
               recipe: 'slab',
               bag: { cobblestone: 5, stick: 2 },
               becomes: '111p',
               why: {
                 en: 'It’s one block high, so the tile has one circle.',
-                de: 'Sie ist einen Block hoch, also hat der Stein einen Kreis.',
+                de: 'Die Säulen sind einen Block hoch, also zeigt jeder Stein einen Kreis.',
               },
             },
             {
               type: 'craft',
-              text: { en: 'Now a wall.', de: 'Jetzt eine Mauer.' },
+              text: { en: 'Now a wall.', de: 'Stelle nun eine Mauer her.' },
               recipe: 'wall',
               bag: { cobblestone: 6, planks: 3 },
               becomes: '222p',
               why: {
                 en: 'It’s two blocks high, so the tile has two circles.',
-                de: 'Sie ist zwei Blöcke hoch, also hat der Stein zwei Kreise.',
+                de: 'Die Säulen sind zwei Blöcke hoch, also zeigt jeder Stein zwei Kreise.',
               },
             },
             {
@@ -122,13 +141,13 @@ export const craftTrack: Track = {
           screens: [
             {
               type: 'craft',
-              text: { en: 'Craft a door.', de: 'Stell eine Tür her.' },
+              text: { en: 'Craft a door.', de: 'Stelle eine Tür her.' },
               recipe: 'door',
               bag: { planks: 6, cobblestone: 3 },
               becomes: '33m',
               why: {
                 en: 'It’s three blocks high. Count the black strokes at the top.',
-                de: 'Sie ist drei Blöcke hoch. Zähl die schwarzen Striche oben.',
+                de: 'Die Säulen sind drei Blöcke hoch. Zähle die schwarzen Striche oben auf dem Stein.',
               },
             },
             {
@@ -136,7 +155,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Two equal columns are a [[pair|pair]]. Every house needs exactly one door.',
-                de: 'Zwei gleiche Säulen sind ein [[pair|Paar]]. Jedes Haus braucht genau eine Tür.',
+                de: 'Zwei gleiche Säulen bilden ein [[pair|Paar]]. Jedes Haus braucht genau eine Tür.',
               },
               tiles: ['33m'],
             },
@@ -159,48 +178,83 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Cobblestone becomes Pin. Count the circles.',
-                de: 'Bruchstein wird zu Pin. Zähl die Kreise.',
+                de: 'Bruchstein wird zu Pin. Zähle die Kreise.',
               },
               tiles: ['123456789p'],
+              showsNoBlocks: true,
             },
             {
               type: 'say',
               themed: true,
               text: {
                 en: 'Bamboo becomes Sou. Count the sticks, except on the 1, which is a bird.',
-                de: 'Bambus wird zu Sou. Zähl die Stäbe, nur die 1 ist ein Vogel.',
+                de: 'Bambus wird zu Sou. Zähle die Stäbe, nur auf der 1 ist stattdessen ein Vogel.',
               },
               tiles: ['123456789s'],
+              showsNoBlocks: true,
             },
             {
               type: 'say',
               themed: true,
               text: {
                 en: 'Oak becomes Man. The number is written at the top.',
-                de: 'Eiche wird zu Man. Die Zahl steht oben.',
+                de: 'Eiche wird zu Man. Die Zahl steht oben auf dem Stein.',
               },
               tiles: ['123456789m'],
+              showsNoBlocks: true,
             },
             {
               type: 'pick',
               text: {
                 en: 'Which tile is a column of 4 bamboo?',
-                de: 'Welcher Stein ist eine Säule aus 4 Bambus?',
+                de: 'Welcher Stein steht für eine Säule aus 4 Bambus?',
               },
-              options: [{ tiles: '4s' }, { tiles: '4p' }, { tiles: '5s' }],
-              why: { en: '{4s} has four sticks.', de: '{4s} hat vier Stäbe.' },
+              options: [
+                { tiles: '4s' },
+                {
+                  tiles: '4p',
+                  whyNot: {
+                    en: '{4p} has four circles, so it’s made of cobblestone.',
+                    de: '{4p} zeigt vier Kreise und steht deshalb für Bruchstein.',
+                  },
+                },
+                {
+                  tiles: '5s',
+                  whyNot: {
+                    en: '{5s} is bamboo, but it has five sticks.',
+                    de: '{5s} ist zwar Bambus, zeigt aber fünf Stäbe.',
+                  },
+                },
+              ],
+              why: { en: '{4s} has four sticks.', de: '{4s} zeigt vier Bambusstäbe.' },
             },
             {
               type: 'pick',
               themed: true,
               text: {
                 en: 'Stairs have to be made of one material. Which of these works?',
-                de: 'Eine Treppe muss aus einem einzigen Material sein. Welche geht?',
+                de: 'Eine Treppe besteht immer aus einem einzigen Material. Welche ist richtig?',
               },
-              options: [{ tiles: '567s' }, { tiles: '5s6p7m' }, { tiles: '56p7s' }],
+              options: [
+                { tiles: '567s' },
+                {
+                  tiles: '5s6p7m',
+                  whyNot: {
+                    en: 'The heights fit, but these are three different materials.',
+                    de: 'Die Höhen stimmen, aber das sind drei verschiedene Materialien.',
+                  },
+                },
+                {
+                  tiles: '56p7s',
+                  whyNot: {
+                    en: 'Two columns are cobblestone and the third is bamboo.',
+                    de: 'Zwei Säulen sind aus Bruchstein, die dritte ist aus Bambus.',
+                  },
+                },
+              ],
               why: {
-                en: 'You can’t mix materials in a group.',
-                de: 'In einer Gruppe darfst du keine Materialien mischen.',
+                en: 'All three columns are bamboo, and each is one block higher than the last.',
+                de: 'Alle drei Säulen sind aus Bambus, und jede ist einen Block höher als die vorherige.',
               },
             },
           ],
@@ -212,7 +266,7 @@ export const craftTrack: Track = {
       title: { en: 'Build a house', de: 'Bau ein Haus' },
       goal: {
         en: 'Put the parts together into a full hand.',
-        de: 'Setze die Teile zu einer ganzen Hand zusammen.',
+        de: 'Setze die Teile zu einer vollständigen Hand zusammen.',
       },
       lessons: [
         {
@@ -225,9 +279,9 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'A house has four walls or stairs and one door. That’s a full mahjong hand with 14 tiles.',
-                de: 'Ein Haus hat vier Mauern oder Treppen und eine Tür. Das ist eine ganze Mahjong-Hand mit 14 Steinen.',
+                de: 'Ein Haus besteht aus vier Mauern oder Treppen und einer Tür. Das entspricht einer vollständigen Mahjong-Hand mit 14 Steinen.',
               },
-              tiles: ['123p|555p|234m|789s|66m'],
+              tiles: ['234m|66m|123p|555p|789s'],
             },
             {
               type: 'blocks',
@@ -243,22 +297,77 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'One column is missing. Sort the pile, then finish the last part.',
-                de: 'Eine Säule fehlt. Sortiere den Haufen und bau dann das letzte Teil fertig.',
+                de: 'Hier fehlt eine Säule. Sortiere den Haufen und vervollständige dann das letzte Teil.',
               },
-              tiles: '45678s222p345m66p',
+              tiles: '78m22266p234678s',
+            },
+            {
+              type: 'say',
+              themed: true,
+              text: {
+                en: 'A column that goes with nothing else is just lying around. {1m} and {9m} don’t make a part together.',
+                de: 'Eine Säule, die zu keiner anderen gehört, liegt nur herum. {1m} und {9m} ergeben zusammen kein Teil.',
+              },
+              tiles: ['1m|9m'],
             },
             {
               type: 'pick',
               themed: true,
               text: {
-                en: 'You have six parts, but a house only needs five. Which one can go?',
-                de: 'Du hast sechs Teile, aber ein Haus braucht nur fünf. Welches kann weg?',
+                en: 'You have five parts and two loose columns. Which column can go?',
+                de: 'Du hast fünf Teile und zwei lose Säulen. Welche Säule kannst du wegwerfen?',
               },
-              tiles: ['123p|555p|88s|67p|34s|1m9m'],
-              options: [{ tiles: '1m9m' }, { tiles: '67p' }, { tiles: '123p' }],
+              tiles: ['1m|9m|67p|123p|555p|34s|88s'],
+              options: [
+                { tiles: '9m' },
+                {
+                  tiles: '4s',
+                  whyNot: {
+                    en: '{4s} belongs to {34s}, and those stairs only need one more column.',
+                    de: '{4s} gehört zu {34s}, und dieser Treppe fehlt nur noch eine Säule.',
+                  },
+                },
+                {
+                  tiles: '8s',
+                  whyNot: {
+                    en: '{8s} belongs to your only door, and every house needs one.',
+                    de: '{8s} gehört zu deiner einzigen Tür, und die braucht jedes Haus.',
+                  },
+                },
+              ],
               why: {
-                en: 'Columns of 1 and 9 can’t go together. The other parts are done or nearly done.',
-                de: 'Säulen mit 1 und 9 passen nicht zusammen. Die anderen Teile sind fertig oder fast fertig.',
+                en: '{9m} is loose. So is {1m}, and you could drop that one too.',
+                de: '{9m} ist eine lose Säule. Das gilt auch für {1m}, die du ebenso wegwerfen könntest.',
+              },
+            },
+            {
+              type: 'pick',
+              themed: true,
+              text: {
+                en: 'Now you have six parts, but a house only needs five. Which one can go?',
+                de: 'Nun hast du sechs Teile, ein Haus braucht aber nur fünf. Auf welches kannst du verzichten?',
+              },
+              tiles: ['12m|67p|123p|555p|34s|88s'],
+              options: [
+                { tiles: '12m' },
+                {
+                  tiles: '67p',
+                  whyNot: {
+                    en: '{67p} is better, because {5p} and {8p} both finish those stairs.',
+                    de: '{67p} ist besser, denn sowohl {5p} als auch {8p} vervollständigt diese Treppe.',
+                  },
+                },
+                {
+                  tiles: '88s',
+                  whyNot: {
+                    en: '{88s} is your only door, and every house needs one.',
+                    de: '{88s} ist deine einzige Tür, und die braucht jedes Haus.',
+                  },
+                },
+              ],
+              why: {
+                en: '{12m} can only be finished by {3m}. The other stairs each have two columns that fit.',
+                de: 'Für {12m} kommt nur {3m} infrage. Bei den anderen unfertigen Treppen helfen jeweils zwei verschiedene Säulen.',
               },
             },
           ],
@@ -273,7 +382,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Each turn you drop one column and then find a new one. Build one wall or stairs, and a door.',
-                de: 'In jedem Zug wirfst du eine Säule weg und findest dann eine neue. Baue eine Mauer oder Treppe und eine Tür.',
+                de: 'In jedem Zug wirfst du eine Säule weg und findest eine neue. Baue eine Mauer oder Treppe und dazu eine Tür.',
               },
               setup: { size: 5, draws: 'pin' },
             },
@@ -291,7 +400,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Now you need three walls or stairs, from two materials.',
-                de: 'Jetzt brauchst du drei Mauern oder Treppen, aus zwei Materialien.',
+                de: 'Jetzt brauchst du drei Mauern oder Treppen aus zwei Materialien.',
               },
               setup: { size: 11, draws: 'pin-and-sou' },
             },
@@ -300,7 +409,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'And now build the whole house.',
-                de: 'Und jetzt baust du das ganze Haus.',
+                de: 'Baue nun das ganze Haus.',
               },
               setup: { size: 14, draws: 'numbers' },
             },
@@ -313,27 +422,71 @@ export const craftTrack: Track = {
       title: { en: 'The recipe book', de: 'Das Rezeptbuch' },
       goal: {
         en: 'Learn the patterns a hand needs to win.',
-        de: 'Lerne die Muster, die eine Hand zum Gewinnen braucht.',
+        de: 'Lerne die Muster kennen, die eine Hand zum Gewinnen braucht.',
       },
       lessons: [
         {
-          id: 'recipe-tanyao',
+          id: 'recipe-riichi',
           title: { en: 'The first recipe', de: 'Das erste Rezept' },
-          teaches: ['needs-yaku', 'tanyao'],
+          teaches: ['needs-yaku', 'riichi'],
           screens: [
             {
               type: 'say',
               text: {
-                en: 'A finished house only counts if it’s in the recipe book. A recipe is called a [[yaku]].',
-                de: 'Ein fertiges Haus zählt nur, wenn es im Rezeptbuch steht. So ein Rezept heißt [[yaku]].',
+                en: 'A finished house only counts if it matches a recipe from the recipe book. A recipe like that is called a [[yaku]].',
+                de: 'Ein fertiges Haus zählt nur, wenn es einem Rezept aus dem Rezeptbuch entspricht. Ein solches Rezept heißt [[yaku]].',
               },
             },
+            {
+              type: 'say',
+              text: {
+                en: 'So far you’ve gathered every column yourself. That’s called a [[closed-hand|closed hand]].',
+                de: 'Bisher hast du jede Säule selbst gesammelt. Das heißt [[closed-hand|geschlossene Hand]].',
+              },
+            },
+            {
+              type: 'say',
+              text: {
+                en: 'If only one column is missing then, you can declare [[riichi]]. That’s the first recipe, and it works for almost any house.',
+                de: 'Fehlt dir dann nur noch eine Säule, darfst du [[riichi]] ansagen. Dieses erste Rezept eignet sich für fast jedes Haus.',
+              },
+            },
+            {
+              type: 'say',
+              text: {
+                en: 'It costs 1,000 points, and you can’t change your house any more. After that you can only wait.',
+                de: 'Die Ansage kostet 1.000 Punkte, und dein Haus steht damit fest. Danach kannst du nur noch abwarten.',
+              },
+            },
+            {
+              type: 'solo',
+              themed: true,
+              text: {
+                en: 'Build until only one column is missing. Then turn on Riichi and discard.',
+                de: 'Baue, bis nur noch eine Säule fehlt. Schalte dann Riichi ein und wirf eine Säule ab.',
+              },
+              setup: {
+                size: 14,
+                draws: 'no-winds',
+                hand: '123m456p79s34s55z9p',
+                firstDraws: '8s',
+                riichiAllowed: true,
+              },
+              explainWin: true,
+            },
+          ],
+        },
+        {
+          id: 'recipe-tanyao',
+          title: { en: 'Not too low, not too high', de: 'Nicht zu niedrig, nicht zu hoch' },
+          teaches: ['tanyao'],
+          screens: [
             {
               type: 'say',
               themed: true,
               text: {
                 en: 'For [[tanyao]] you can only use columns that are 2 to 8 high.',
-                de: 'Für [[tanyao]] darfst du nur Säulen mit 2 bis 8 Blöcken nehmen.',
+                de: 'Für [[tanyao]] sind nur Säulen erlaubt, die 2 bis 8 Blöcke hoch sind.',
               },
               tiles: ['234m|678m|345p|666s|88p'],
             },
@@ -342,7 +495,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Build it. Throw away every 1, every 9 and the TNT.',
-                de: 'Baue es. Wirf jede 1, jede 9 und das TNT weg.',
+                de: 'Baue dieses Rezept. Wirf dafür jede 1, jede 9 und das TNT weg.',
               },
               setup: { size: 14, draws: 'simples', hand: '19m1p34567p678s7z', goal: 'tanyao' },
               explainWin: true,
@@ -359,16 +512,16 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'Wool, wheat and TNT become the [[dragon-tiles|dragons]]. They have no height, so you can’t make stairs with them.',
-                de: 'Wolle, Weizen und TNT werden zu [[dragon-tiles|Drachen]]. Sie haben keine Höhe, also kannst du damit keine Treppe bauen.',
+                de: 'Wolle, Weizen und TNT werden zu [[dragon-tiles|Drachen]]. Sie haben keine Höhe, deshalb lässt sich daraus keine Treppe bauen.',
               },
-              tiles: ['567z'],
+              tiles: ['5z|6z|7z'],
             },
             {
               type: 'say',
               themed: true,
               text: {
-                en: 'Three of the same are already a recipe. It’s called [[yakuhai]].',
-                de: 'Drei gleiche sind schon ein Rezept. Es heißt [[yakuhai]].',
+                en: 'Three of the same dragon are already a recipe. It’s called [[yakuhai]].',
+                de: 'Drei gleiche Drachen sind bereits ein Rezept. Es heißt [[yakuhai]].',
               },
               tiles: ['666z'],
             },
@@ -377,7 +530,7 @@ export const craftTrack: Track = {
               themed: true,
               text: {
                 en: 'You have two wheat. Find the third and finish the house.',
-                de: 'Du hast zweimal Weizen. Finde den dritten und bau das Haus fertig.',
+                de: 'Du hast bereits zwei Weizen. Finde den dritten und stelle das Haus fertig.',
               },
               setup: {
                 size: 14,
@@ -385,50 +538,6 @@ export const craftTrack: Track = {
                 hand: '1123m45p789p68s66z',
                 firstDraws: '7z6z',
                 goal: 'yakuhai',
-              },
-              explainWin: true,
-            },
-          ],
-        },
-        {
-          id: 'recipe-riichi',
-          title: { en: 'Built alone', de: 'Allein gebaut' },
-          teaches: ['riichi'],
-          screens: [
-            {
-              type: 'say',
-              text: {
-                en: 'You gathered every column yourself. That’s called a [[closed-hand|closed hand]].',
-                de: 'Du hast jede Säule selbst gesammelt. Das nennt man eine [[closed-hand|geschlossene Hand]].',
-              },
-            },
-            {
-              type: 'say',
-              text: {
-                en: 'If only one column is missing, you can declare [[riichi]]. This recipe works with every house you built alone.',
-                de: 'Fehlt nur noch eine Säule, kannst du [[riichi]] erklären. Das Rezept geht mit jedem Haus, das du allein gebaut hast.',
-              },
-            },
-            {
-              type: 'say',
-              text: {
-                en: 'It costs 1,000 points, and you can’t change your house any more. After that you can only wait.',
-                de: 'Das kostet 1.000 Punkte, und du kannst dein Haus nicht mehr ändern. Danach kannst du nur noch warten.',
-              },
-            },
-            {
-              type: 'solo',
-              themed: true,
-              text: {
-                en: 'Build until only one column is missing. Then turn on Riichi and discard.',
-                de: 'Bau, bis nur noch eine Säule fehlt. Schalte dann Riichi ein und wirf ab.',
-              },
-              setup: {
-                size: 14,
-                draws: 'no-winds',
-                hand: '123m456p79s34s55z9p',
-                firstDraws: '8s',
-                riichiAllowed: true,
               },
               explainWin: true,
             },

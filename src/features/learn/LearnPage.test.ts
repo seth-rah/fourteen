@@ -44,6 +44,7 @@ it('plays a lesson from start to end and suggests the next one', async () => {
   expect(screen.getByRole('button', { name: ui.continue.en })).toBeDisabled();
   for (const tile of ['1 Pin', '2 Pin', '4 Pin']) await press(tile);
   expect(screen.getByText(ui.tryAgain.en)).toBeVisible();
+  expect(screen.getByText(ui.notInARow.en)).toBeVisible();
   for (const tile of ['4 Pin', '5 Pin', '6 Pin']) await press(tile);
   await press(ui.continue.en);
   await press(ui.continue.en);
@@ -56,7 +57,21 @@ it('plays a lesson from start to end and suggests the next one', async () => {
   ).toBeVisible();
 });
 
-it('explains a wrong answer too', async () => {
+it('brings the way onward onto the screen after an answer', async () => {
+  const scrolledTo = vi.fn<(element: Element) => void>();
+  Element.prototype.scrollIntoView = function () {
+    scrolledTo(this);
+  };
+  await openApp('#/learn/standard/sequences');
+  await press(ui.continue.en);
+  scrolledTo.mockClear();
+  await userEvent.click(screen.getByRole('group', { name: ui.answers.en }).children[0]!);
+  await waitFor(() =>
+    expect(scrolledTo).toHaveBeenCalledWith(screen.getByRole('button', { name: ui.continue.en })),
+  );
+});
+
+it('explains why the chosen answer is wrong and why the right one is right', async () => {
   await openApp('#/learn/standard/sequences');
   await press(ui.continue.en);
   const wrong = screen
@@ -64,7 +79,14 @@ it('explains a wrong answer too', async () => {
     .find((option) => within(option).queryByRole('img', { name: '6 Pin' }))!;
   await userEvent.click(wrong);
   expect(screen.getByText(ui.wrong.en)).toBeVisible();
-  expect(screen.getByText(wording(sequenceQuestion.why))).toBeVisible();
+  const [, sameTwice, withGaps] = sequenceQuestion.options;
+  const reasons = screen
+    .getAllByRole('status')
+    .map((status) => status.textContent)
+    .join(' ');
+  expect(reasons).toMatch(wording(withGaps.whyNot));
+  expect(reasons).toMatch(wording(sequenceQuestion.why));
+  expect(reasons).not.toMatch(wording(sameTwice.whyNot));
   expect(screen.getByRole('button', { name: ui.continue.en })).toBeEnabled();
 });
 
@@ -85,6 +107,8 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   for (let screenIndex = 0; screenIndex < 3; screenIndex++) await press(ui.continue.en);
 
   const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
+  const instruction = lesson('riichi').screens[3]!.text.en;
+  expect(screen.getByText(instruction)).toBeVisible();
   const twoMan = () => within(hand()).getByRole('button', { name: '2 Man' });
   await userEvent.click(twoMan());
   await userEvent.click(twoMan());
@@ -98,9 +122,10 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   await userEvent.click(ninePin());
   expect(await screen.findByText(ui.handComplete.en, {}, { timeout: 8000 })).toBeVisible();
   expect(
-    screen.getByRole('heading', { name: new RegExp(`Riichi.*${terms.riichi.en}`) }),
+    screen.getByRole('heading', { level: 3, name: new RegExp(`Riichi.*${terms.riichi.en}`) }),
   ).toBeVisible();
   expect(screen.queryByText('Chi')).not.toBeInTheDocument();
+  expect(screen.queryByText(instruction)).not.toBeInTheDocument();
 }, 15_000);
 
 /** The sentence above the hand that tells what just happened, tiles included. */

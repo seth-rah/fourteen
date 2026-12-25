@@ -79,11 +79,17 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
   "Sequence (Shuntsu 順子)", mechanics and yaku as "Furiten 振聴 (Blocked From Ron)". `leadingName` gives the first name.
 - A dictionary entry is `essential` only if a player needs it to play their own hand while ignoring the others,
   apart from calling their tiles. Everything about safety and reading opponents is `useful` at most.
-- Texts sound like a friend who explains the game: full everyday sentences, contractions in English, no slogans
-  and no dramatic contrasts. Short labels may stay fragments.
-- A lesson screen has at most 2 short sentences. A dictionary summary has at most 2 sentences plus up
+- English sounds like a friend who explains the game: full everyday sentences, contractions, no slogans and no
+  dramatic contrasts. German reads like a neutral, good rulebook and is written on its own, never sentence by sentence
+  from the English; only the facts are the same. Short labels may stay fragments.
+- German words with a fixed meaning: a hand is "vollendet", a block "vervollständigt", Riichi and Kan are "angesagt", a triplet is
+  "verdeckt", a hand "geschlossen", "Runde" means only East or South round.
+- A lesson screen has at most 2 short sentences and 140 visible characters. A dictionary summary has at most 2 sentences plus up
   to 4 bullets and 3 `risks`. A text that mentions an open hand links to `open-hand`.
 - A hand that the player builds or sorts in a lesson uses one suit only up to 8 tiles. Larger ones use at least two suits.
+- Every wrong answer has a `whyNot` that names it and says what is wrong with it. `why` only talks about the right one.
+- In a `tiles` row `|` separates blocks, and a loose tile stands alone. A row that shows no blocks says so with `showsNoBlocks`.
+- Lessons name a yaku only through a marker or `fullName`, so that its English meaning is always shown.
 - The title of a tutorial stage names what is learned; its `goal` says it in one line.
 - Inline markers: `{123p}` draws tiles, `[[furiten]]` links a term.
 - Tests never repeat the wording of the app. They read it from the content files, for parts of a sentence through

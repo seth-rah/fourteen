@@ -7,7 +7,7 @@
 </script>
 
 <button type="button" onclick={lookUp}>
-  <span aria-hidden="true">📖</span>
+  <span class="icon" aria-hidden="true">📖</span>
   {t(ui.lookUp)}
   <span class="visually-hidden">
     ({t(ui.dictionary)}, {t(ui.yaku)}, {t(ui.scoring)})
@@ -31,5 +31,15 @@
 
   button:hover {
     border-color: var(--accent);
+  }
+
+  @media (width < 30rem) {
+    button {
+      padding-inline: 0.5rem;
+    }
+
+    .icon {
+      display: none;
+    }
   }
 </style>

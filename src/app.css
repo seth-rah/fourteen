@@ -106,6 +106,10 @@ button {
   white-space: nowrap;
 }
 
+.button.primary {
+  scroll-margin-block: 1rem;
+}
+
 :root[data-reduced-motion] *,
 :root[data-reduced-motion] *::before,
 :root[data-reduced-motion] *::after {

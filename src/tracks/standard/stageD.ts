@@ -5,7 +5,7 @@ export const stageD: Stage = {
   title: { en: 'Playing against others', de: 'Gegen andere spielen' },
   goal: {
     en: 'Take turns at the table, win with someone else’s discard and declare Riichi.',
-    de: 'Spiele reihum am Tisch, gewinne mit einem fremden Abwurf und erkläre Riichi.',
+    de: 'Spiele Zug um Zug am Tisch, gewinne mit dem Abwurf eines Gegners und sage Riichi an.',
   },
   lessons: [
     {
@@ -17,14 +17,14 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'Now there are three others at the table. Everyone draws a tile and discards one, then it’s the next player’s turn, to the right.',
-            de: 'Jetzt sitzen drei andere mit am Tisch. Jeder zieht einen Stein und wirft einen ab, dann geht es rechts weiter.',
+            de: 'Nun spielst du gegen drei Gegner. Wer an der Reihe ist, zieht einen Stein und wirft einen ab, dann folgt die Person rechts daneben.',
           },
         },
         {
           type: 'say',
           text: {
             en: 'Your discards stay in front of you, where everyone can see them.',
-            de: 'Was du abwirfst, bleibt offen vor dir liegen, und alle können es sehen.',
+            de: 'Deine Abwürfe bleiben offen vor dir liegen, sodass alle sie sehen können.',
           },
         },
         {
@@ -42,29 +42,29 @@ export const stageD: Stage = {
           moves: [
             {
               say: {
-                en: 'You drew {7s}. {1z} doesn’t go with anything, so tap it twice.',
-                de: 'Du hast {7s} gezogen. {1z} passt zu nichts, also tippe zweimal darauf.',
+                en: 'You drew {7s}. {1z} is a loose tile, so tap it twice.',
+                de: 'Du hast {7s} gezogen. Wirf den Einzelstein {1z} ab, indem du ihn zweimal antippst.',
               },
               move: { discard: '1z' },
             },
             {
               say: {
                 en: 'Everyone has had a turn. Now throw {3z}.',
-                de: 'Alle waren dran. Wirf jetzt {3z} ab.',
+                de: 'Alle Gegner waren an der Reihe. Wirf nun {3z} ab.',
               },
               move: { discard: '3z' },
             },
             {
               say: {
                 en: '{789s} is finished. Throw {6z}, then only one tile is missing.',
-                de: '{789s} ist fertig. Wirf {6z} ab, dann fehlt nur noch ein Stein.',
+                de: '{789s} ist vollständig. Wirf {6z} ab, dann fehlt dir nur noch ein Stein.',
               },
               move: { discard: '6z' },
             },
             {
               say: {
                 en: 'You drew {6s}. That’s Tsumo!',
-                de: 'Du hast {6s} gezogen. Das ist Tsumo!',
+                de: 'Du hast {6s} gezogen, und deine Hand ist vollständig. Drücke Tsumo!',
               },
               move: { press: 'tsumo' },
             },
@@ -81,28 +81,28 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'If you draw the last tile yourself, it’s called [[tsumo]]. If someone else discards it and you take it, it’s [[ron]].',
-            de: 'Ziehst du den letzten Stein selbst, heißt das [[tsumo]]. Wirft ihn jemand anderes ab und du nimmst ihn, heißt es [[ron]].',
+            de: 'Ziehst du den letzten Stein selbst, gewinnst du mit [[tsumo]]. Ist es der Abwurf eines Gegners, gewinnst du mit [[ron]].',
           },
         },
         {
           type: 'table',
           text: {
             en: 'Your hand needs {5s} or {8s}. Wait for someone to throw one.',
-            de: 'Deine Hand braucht {5s} oder {8s}. Warte, bis jemand eine abwirft.',
+            de: 'Deiner Hand fehlt {5s} oder {8s}. Warte, bis jemand einen dieser Steine abwirft.',
           },
           script: { hands: ['234567m34588p67s'], draws: '1z9m8s', dora: '2z', ura: '2z' },
           moves: [
             {
               say: {
                 en: '{1z} doesn’t help you. Discard it and see what the others throw.',
-                de: '{1z} hilft dir nicht. Wirf ihn ab und schau, was die anderen abwerfen.',
+                de: '{1z} nützt dir nichts. Wirf ihn ab und achte darauf, was die anderen abwerfen.',
               },
               move: { discard: '1z' },
             },
             {
               say: {
                 en: 'There is {8s}! Press Ron.',
-                de: 'Da ist {8s}! Drücke Ron.',
+                de: '{8s} wurde abgeworfen! Drücke Ron.',
               },
               move: { press: 'ron' },
             },
@@ -118,28 +118,52 @@ export const stageD: Stage = {
                 de: 'Nur wer den Stein abgeworfen hat',
               },
             },
-            { label: { en: 'All three together', de: 'Alle drei zusammen' } },
-            { label: { en: 'The dealer', de: 'Der Geber' } },
+            {
+              label: { en: 'All three together', de: 'Alle drei zusammen' },
+              whyNot: {
+                en: 'All three only pay if you win by Tsumo.',
+                de: 'Alle drei zahlen nur, wenn du mit Tsumo gewinnst.',
+              },
+            },
+            {
+              label: { en: 'The dealer', de: 'Der Geber' },
+              whyNot: {
+                en: 'The dealer only pays if they were the one who threw the tile.',
+                de: 'Der Geber zahlt nur, wenn er den Stein selbst abgeworfen hat.',
+              },
+            },
           ],
           why: {
-            en: 'With Ron, one player pays everything. With Tsumo, everyone else shares it.',
-            de: 'Bei Ron zahlt einer alles. Bei Tsumo teilen es sich alle anderen.',
+            en: 'Whoever threw the winning tile pays for everything.',
+            de: 'Wer den Gewinnstein abgeworfen hat, zahlt den gesamten Betrag allein.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'Your hand is closed, but you have no Riichi and no other yaku. How can you win?',
-            de: 'Deine Hand ist geschlossen, aber du hast kein Riichi und keinen anderen Yaku. Wie kannst du gewinnen?',
+            de: 'Deine Hand ist geschlossen, enthält aber keinen Yaku, und Riichi hast du nicht angesagt. Wie kannst du gewinnen?',
           },
           options: [
             { label: { en: 'Only by Tsumo', de: 'Nur mit Tsumo' } },
-            { label: { en: 'Only by Ron', de: 'Nur mit Ron' } },
-            { label: { en: 'Both ways', de: 'Mit beidem' } },
+            {
+              label: { en: 'Only by Ron', de: 'Nur mit Ron' },
+              whyNot: {
+                en: 'Ron doesn’t give you a yaku, so you couldn’t take the tile.',
+                de: 'Ron bringt dir keinen Yaku, daher dürftest du den Stein nicht nehmen.',
+              },
+            },
+            {
+              label: { en: 'Both ways', de: 'Mit beidem' },
+              whyNot: {
+                en: 'Tsumo works, but Ron doesn’t. There you’d still have no yaku.',
+                de: 'Mit Tsumo ja, mit Ron nicht. Bei Ron hättest du weiterhin keinen Yaku.',
+              },
+            },
           ],
           why: {
-            en: 'If you draw the tile yourself, you get the yaku [[menzen-tsumo]]. Ron doesn’t give you one.',
-            de: 'Ziehst du den Stein selbst, bekommst du den Yaku [[menzen-tsumo]]. Bei Ron bekommst du keinen.',
+            en: 'If you draw the last tile yourself, you get the yaku [[menzen-tsumo]].',
+            de: 'Ziehst du den letzten Stein selbst, erhältst du den Yaku [[menzen-tsumo]].',
           },
         },
       ],
@@ -153,14 +177,14 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'If a tile you’re waiting for is among your own discards, you’re [[furiten]]. Then you can’t win by Ron.',
-            de: 'Liegt ein Stein, auf den du wartest, in deinen eigenen Abwürfen, bist du [[furiten]]. Dann kannst du nicht mit Ron gewinnen.',
+            de: 'Hast du einen deiner Wartesteine selbst abgeworfen, bist du [[furiten]]. Mit Ron kannst du dann nicht gewinnen.',
           },
         },
         {
           type: 'table',
           text: {
             en: 'In this hand you’ll see how that happens.',
-            de: 'In dieser Hand siehst du, wie das passiert.',
+            de: 'Diese Hand zeigt dir, wie es dazu kommt.',
           },
           script: {
             hands: ['234567m3458p68s1z'],
@@ -172,21 +196,21 @@ export const stageD: Stage = {
             {
               say: {
                 en: 'You have your pair now, so throw {8s}.',
-                de: 'Dein Paar hast du jetzt, also wirf {8s} ab.',
+                de: 'Dein Paar ist nun vollständig. Wirf {8s} ab.',
               },
               move: { discard: '8s' },
             },
             {
               say: {
                 en: 'Throw {1z}. Then you’re waiting for {5s} and {8s}, but you already threw {8s} yourself.',
-                de: 'Wirf {1z} ab. Dann wartest du auf {5s} und {8s}, aber {8s} hast du selbst schon abgeworfen.',
+                de: 'Wirf {1z} ab. Nun wartest du auf {5s} und {8s}, hast {8s} aber selbst schon abgeworfen.',
               },
               move: { discard: '1z' },
             },
             {
               say: {
                 en: 'Right threw {5s}, but you’re Furiten, so you couldn’t Ron. Tsumo still works, so take it.',
-                de: 'Rechts hat {5s} abgeworfen, aber du bist Furiten und konntest kein Ron machen. Tsumo geht trotzdem, also nimm es.',
+                de: 'Der Gegner rechts hat {5s} abgeworfen, aber wegen Furiten war kein Ron möglich. Nun hast du selbst den passenden Stein gezogen: Drücke Tsumo.',
               },
               move: { press: 'tsumo' },
             },
@@ -196,14 +220,14 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'If you skip a winning tile, you’re Furiten until your next discard. After Riichi it lasts until the end of the hand.',
-            de: 'Lässt du einen Siegstein liegen, bist du bis zu deinem nächsten Abwurf Furiten. Nach Riichi bleibt das bis zum Ende der Hand so.',
+            de: 'Verzichtest du auf einen Gewinnstein, bist du bis zu deinem nächsten Abwurf Furiten. Nach Riichi gilt das bis zum Ende der Hand.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'You’re waiting for {3m} and {6m}, but you already threw {6m}. Can you Ron if someone throws {3m}?',
-            de: 'Du wartest auf {3m} und {6m}, hast {6m} aber schon abgeworfen. Kannst du Ron machen, wenn jemand {3m} abwirft?',
+            de: 'Du wartest auf {3m} und {6m}, hast {6m} aber schon abgeworfen. Darfst du Ron rufen, wenn jemand {3m} abwirft?',
           },
           options: [
             {
@@ -212,14 +236,24 @@ export const stageD: Stage = {
                 de: 'Nein, beide sind gesperrt',
               },
             },
-            { label: { en: 'Yes, only {6m} is blocked', de: 'Ja, nur {6m} ist gesperrt' } },
+            {
+              label: { en: 'Yes, only {6m} is blocked', de: 'Ja, nur {6m} ist gesperrt' },
+              whyNot: {
+                en: 'Furiten blocks your whole wait, not only the tile you threw.',
+                de: 'Furiten sperrt alle deine Wartesteine, nicht nur den abgeworfenen.',
+              },
+            },
             {
               label: { en: 'Yes, if the hand is closed', de: 'Ja, wenn die Hand geschlossen ist' },
+              whyNot: {
+                en: 'Furiten works the same way for closed and open hands.',
+                de: 'Furiten gilt für geschlossene und offene Hände gleichermaßen.',
+              },
             },
           ],
           why: {
-            en: 'If you threw one of the tiles you’re waiting for, you can’t Ron any of them.',
-            de: 'Hast du einen deiner Wartesteine selbst abgeworfen, geht Ron auf keinen davon.',
+            en: 'You threw one of the tiles you’re waiting for, so you can’t Ron any of them. Tsumo still works.',
+            de: 'Du hast einen deiner Wartesteine abgeworfen, daher ist Ron mit keinem von ihnen erlaubt. Tsumo bleibt möglich.',
           },
         },
       ],
@@ -233,21 +267,21 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'Declaring Riichi costs you a 1,000 point stick. Whoever wins next gets all the sticks on the table.',
-            de: 'Riichi kostet dich einen Stab, der 1.000 Punkte wert ist. Wer als Nächstes gewinnt, bekommt alle Stäbe auf dem Tisch.',
+            de: 'Für die Ansage von Riichi legst du einen Stab im Wert von 1.000 Punkten auf den Tisch. Wer als Nächstes gewinnt, erhält alle Stäbe.',
           },
         },
         {
           type: 'say',
           text: {
             en: 'If you win within one turn after Riichi, you also get [[ippatsu]]. That’s one more han.',
-            de: 'Gewinnst du innerhalb einer Runde nach Riichi, bekommst du noch [[ippatsu]] dazu. Das ist ein Han mehr.',
+            de: 'Gewinnst du spätestens in deinem nächsten Zug nach Riichi, erhältst du zusätzlich [[ippatsu]]. Das bringt 1 weiteres Han.',
           },
         },
         {
           type: 'table',
           text: {
             en: 'Now declare Riichi against the others.',
-            de: 'Erkläre jetzt Riichi gegen die anderen.',
+            de: 'Sage nun am Tisch Riichi an.',
           },
           script: {
             hands: ['123567m34599p6s2z'],
@@ -259,21 +293,21 @@ export const stageD: Stage = {
             {
               say: {
                 en: 'Nothing useful yet. Throw {1z}.',
-                de: 'Noch nichts dabei. Wirf {1z} ab.',
+                de: 'Bisher war kein nützlicher Stein dabei. Wirf {1z} ab.',
               },
               move: { discard: '1z' },
             },
             {
               say: {
                 en: 'With {7s} only one tile is missing. Press Riichi, then throw {2z}.',
-                de: 'Mit {7s} fehlt nur noch ein Stein. Drücke Riichi und wirf dann {2z} ab.',
+                de: 'Dank {7s} fehlt dir nur noch ein Stein. Drücke Riichi und wirf dann {2z} ab.',
               },
               move: { discard: '2z', riichi: true },
             },
             {
               say: {
                 en: 'There’s {8s}, and it only took one turn. Ron!',
-                de: 'Da ist {8s}, und das gleich in der ersten Runde. Ron!',
+                de: '{8s} kommt schon vor deinem nächsten Zug. Drücke Ron!',
               },
               move: { press: 'ron' },
             },
@@ -283,7 +317,7 @@ export const stageD: Stage = {
           type: 'table',
           text: {
             en: 'Riichi can also go wrong. This hand shows you how.',
-            de: 'Riichi kann auch schiefgehen. In dieser Hand siehst du, wie.',
+            de: 'Riichi birgt auch ein Risiko. Diese Hand zeigt dir, welches.',
           },
           script: {
             hands: ['66m123789p7s111z3z', '234678m56p22345s'],
@@ -300,30 +334,42 @@ export const stageD: Stage = {
             {
               say: {
                 en: 'Only one tile is missing. Press Riichi and throw {3z}.',
-                de: 'Es fehlt nur noch ein Stein. Drücke Riichi und wirf {3z} ab.',
+                de: 'Dir fehlt nur noch ein Stein. Drücke Riichi und wirf {3z} ab.',
               },
               move: { discard: '3z', riichi: true },
             },
           ],
           ending: {
             en: 'Right declared Riichi too. You drew {4p} and had to throw it, and Right won with it.',
-            de: 'Rechts hat auch Riichi erklärt. Du hast {4p} gezogen und musstest den Stein abwerfen, und Rechts hat damit gewonnen.',
+            de: 'Auch der Gegner rechts hat Riichi angesagt. Du musstest den gezogenen {4p} abwerfen, und er hat damit gewonnen.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'After Riichi you draw a tile that looks dangerous and doesn’t help you. What now?',
-            de: 'Nach Riichi ziehst du einen Stein, der gefährlich aussieht und dir nichts bringt. Was nun?',
+            de: 'Du hast Riichi angesagt und ziehst einen Stein, der gefährlich wirkt und dir nichts nützt. Was gilt jetzt?',
           },
           options: [
             { label: { en: 'You have to discard it', de: 'Du musst ihn abwerfen' } },
-            { label: { en: 'You can keep it', de: 'Du darfst ihn behalten' } },
-            { label: { en: 'You can take Riichi back', de: 'Du darfst Riichi zurücknehmen' } },
+            {
+              label: { en: 'You can keep it', de: 'Du darfst ihn behalten' },
+              whyNot: {
+                en: 'To keep it, you’d have to change your hand. That isn’t allowed after Riichi.',
+                de: 'Dafür müsstest du deine Hand ändern, und das ist nach Riichi nicht erlaubt.',
+              },
+            },
+            {
+              label: { en: 'You can take Riichi back', de: 'Du darfst Riichi zurücknehmen' },
+              whyNot: {
+                en: 'Riichi can’t be taken back. It lasts until the end of the hand.',
+                de: 'Riichi lässt sich nicht zurücknehmen. Es gilt bis zum Ende der Hand.',
+              },
+            },
           ],
           why: {
-            en: 'After Riichi you can’t choose what you discard any more.',
-            de: 'Nach Riichi kannst du dir nicht mehr aussuchen, was du abwirfst.',
+            en: 'After Riichi you discard every tile you draw, unless it wins.',
+            de: 'Nach Riichi wirfst du jeden gezogenen Stein ab, mit dem du nicht gewinnst.',
           },
         },
       ],
@@ -337,7 +383,7 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'The open tile next to the table is the [[dora|dora indicator]]. Dora is always the tile after it, so {7p} means {8p}.',
-            de: 'Der offene Stein neben dem Tisch ist der [[dora|Dora-Anzeiger]]. Dora ist immer der Stein danach, bei {7p} also {8p}.',
+            de: 'Der aufgedeckte Stein neben dem Tisch ist der [[dora|Dora-Anzeiger]]. Dora ist immer der darauffolgende Stein, bei {7p} also {8p}.',
           },
           tiles: ['7p|8p'],
         },
@@ -345,7 +391,7 @@ export const stageD: Stage = {
           type: 'say',
           text: {
             en: 'Every dora in your hand is worth 1 han. Red fives always count as dora too.',
-            de: 'Jede Dora in deiner Hand bringt 1 Han. Rote Fünfer zählen immer auch als Dora.',
+            de: 'Jede Dora in deiner Hand bringt 1 Han. Rote Fünfen zählen immer als Dora.',
           },
           tiles: ['0m|0p|0s'],
         },
@@ -355,17 +401,33 @@ export const stageD: Stage = {
             en: 'The indicator is {9m}. Which tile is dora?',
             de: 'Der Anzeiger ist {9m}. Welcher Stein ist Dora?',
           },
-          options: [{ tiles: '1m' }, { tiles: '9m' }, { tiles: '8m' }],
+          options: [
+            { tiles: '1m' },
+            {
+              tiles: '9m',
+              whyNot: {
+                en: '{9m} is the indicator itself, and that one only points to the dora.',
+                de: '{9m} ist der Anzeiger selbst. Er weist nur auf die Dora hin.',
+              },
+            },
+            {
+              tiles: '8m',
+              whyNot: {
+                en: '{8m} comes before the indicator, but dora is the tile after it.',
+                de: '{8m} kommt vor dem Anzeiger, Dora ist aber der Stein danach.',
+              },
+            },
+          ],
           why: {
             en: 'After 9 it starts again at 1. Winds go {1234z} and dragons go {567z}.',
-            de: 'Nach der 9 geht es wieder mit der 1 los. Bei den Winden geht es {1234z}, bei den Drachen {567z}.',
+            de: 'Auf die 9 folgt wieder die 1. Bei den Winden gilt die Reihenfolge {1234z}, bei den Drachen {567z}.',
           },
         },
         {
           type: 'table',
           text: {
-            en: 'If you win with Riichi, a second, hidden indicator is turned over too. The dora you get from it is called [[uradora]].',
-            de: 'Gewinnst du mit Riichi, wird noch ein zweiter, verdeckter Anzeiger umgedreht. Die Dora davon heißt [[uradora]].',
+            en: 'If you win with Riichi, a second, hidden indicator is turned over. The dora from that one is called [[uradora]].',
+            de: 'Gewinnst du mit Riichi, wird ein zweiter, verdeckter Anzeiger aufgedeckt. Die Dora, auf die er weist, heißt [[uradora]].',
           },
           script: {
             hands: ['123567m34099p6s2z'],
@@ -377,7 +439,7 @@ export const stageD: Stage = {
             {
               say: {
                 en: 'The indicator is {8p}, so your pair {99p} is worth 2 han. Throw {1z}.',
-                de: 'Der Anzeiger ist {8p}, also bringt dein Paar {99p} 2 Han. Wirf {1z} ab.',
+                de: 'Der Anzeiger ist {8p}, dein Paar {99p} bringt also 2 Han. Wirf {1z} ab.',
               },
               move: { discard: '1z' },
             },
@@ -390,8 +452,8 @@ export const stageD: Stage = {
             },
             {
               say: {
-                en: 'Tsumo! Now count your dora.',
-                de: 'Tsumo! Zähl jetzt deine Dora.',
+                en: 'Press Tsumo, then count your dora.',
+                de: 'Drücke Tsumo und zähle dann deine Dora.',
               },
               move: { press: 'tsumo' },
             },
@@ -405,8 +467,20 @@ export const stageD: Stage = {
           },
           options: [
             { label: { en: 'No', de: 'Nein' } },
-            { label: { en: 'Yes, 3 han are enough', de: 'Ja, 3 Han reichen' } },
-            { label: { en: 'Only by Ron', de: 'Nur mit Ron' } },
+            {
+              label: { en: 'Yes, 3 han are enough', de: 'Ja, 3 Han genügen' },
+              whyNot: {
+                en: 'The han only count once you have a yaku.',
+                de: 'Die Han zählen erst, wenn du einen Yaku hast.',
+              },
+            },
+            {
+              label: { en: 'Only by Ron', de: 'Nur mit Ron' },
+              whyNot: {
+                en: 'Ron needs a yaku too, just like any other win.',
+                de: 'Auch für Ron brauchst du einen Yaku, wie für jeden Sieg.',
+              },
+            },
           ],
           why: {
             en: 'Dora give you han, but they don’t count as a yaku.',

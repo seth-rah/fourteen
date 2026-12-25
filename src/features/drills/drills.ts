@@ -35,7 +35,7 @@ export const drills: Drill[] = [
     title: { en: 'Reading without marks', de: 'Lesen ohne Eckzeichen' },
     hint: {
       en: 'Choose the tiles you want to practise.',
-      de: 'Wähle die Steine, die du üben willst.',
+      de: 'Wähle die Steine, die du üben möchtest.',
     },
     cards: 10,
     hasTileChoice: true,
@@ -46,7 +46,7 @@ export const drills: Drill[] = [
     title: { en: 'Finding blocks', de: 'Blöcke finden' },
     hint: {
       en: 'Sort a hand into 5 blocks, then finish the ones that are unfinished.',
-      de: 'Sortiere eine Hand in 5 Blöcke und mach fertig, was unfertig ist.',
+      de: 'Sortiere eine Hand in 5 Blöcke und vervollständige, was unfertig ist.',
     },
     cards: 5,
     makeCard: makeBlockCard,
@@ -54,14 +54,14 @@ export const drills: Drill[] = [
   {
     id: 'hands',
     title: { en: 'Forming winning hands', de: 'Gewinnhände bauen' },
-    hint: { en: 'Which tile completes the hand?', de: 'Welcher Stein macht die Hand fertig?' },
+    hint: { en: 'Which tile completes the hand?', de: 'Welcher Stein vollendet die Hand?' },
     cards: 10,
     makeCard: makeCompletionCard,
   },
   {
     id: 'shanten',
     title: { en: 'Counting shanten', de: 'Shanten zählen' },
-    hint: { en: 'How far away is the hand?', de: 'Wie weit ist die Hand noch weg?' },
+    hint: { en: 'How far away is the hand?', de: 'Wie viele Steine fehlen der Hand noch?' },
     cards: 10,
     makeCard: makeDistanceCard,
   },
@@ -74,7 +74,7 @@ export const drills: Drill[] = [
     },
     note: {
       en: 'This drill only looks at how fast you get to [[tenpai]]. In a real game you might throw something else, for example to get a better wait, more points or a safer discard.',
-      de: 'Hier geht es nur darum, wie schnell du [[tenpai]] erreichst. Im echten Spiel wirfst du vielleicht etwas anderes ab, zum Beispiel für bessere Wartesteine, mehr Punkte oder einen sichereren Abwurf.',
+      de: 'Hier zählt nur, wie schnell du [[tenpai]] erreichst. In einer echten Partie können bessere Wartesteine, mehr Punkte oder ein sicherer Abwurf wichtiger sein.',
     },
     cards: 10,
     makeCard: makeDiscardCard,
@@ -89,14 +89,14 @@ export const drills: Drill[] = [
   {
     id: 'han',
     title: { en: 'Counting han', de: 'Han zählen' },
-    hint: { en: 'Add up yaku and dora.', de: 'Yaku und Dora zusammenzählen.' },
+    hint: { en: 'Add up yaku and dora.', de: 'Zähle Yaku und Dora zusammen.' },
     cards: 10,
     makeCard: makeHanCard,
   },
   {
     id: 'fu',
     title: { en: 'Counting fu', de: 'Fu zählen' },
-    hint: { en: 'Add them up, then round up.', de: 'Zusammenzählen, dann aufrunden.' },
+    hint: { en: 'Add them up, then round up.', de: 'Zähle sie zusammen und runde auf.' },
     cards: 10,
     makeCard: makeFuCard,
   },
@@ -105,7 +105,7 @@ export const drills: Drill[] = [
     title: { en: 'Counting points', de: 'Punkte zählen' },
     hint: {
       en: 'Count han and fu yourself, then find the points.',
-      de: 'Zähl Han und Fu selbst und finde dann die Punkte.',
+      de: 'Zähle Han und Fu und bestimme daraus die Punkte.',
     },
     cards: 10,
     makeCard: makeScoreCard,

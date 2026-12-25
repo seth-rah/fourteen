@@ -40,7 +40,7 @@ export function usefulTypes(concealed: TileCode[], players: PlayerCount): TileTy
   );
 }
 
-const isWaitingForATile = (concealed: TileCode[]): boolean => concealed.length % 3 === 1;
+export const isWaitingForATile = (concealed: TileCode[]): boolean => concealed.length % 3 === 1;
 
 /** Tile types that complete the hand. Empty when the hand is not tenpai. */
 export const waits = (concealed: TileCode[], players: PlayerCount): TileType[] =>

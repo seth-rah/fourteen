@@ -5,14 +5,22 @@
   import TermPopover from './TermPopover.svelte';
   import Tile from './Tile.svelte';
 
-  let { text }: { text: Text } = $props();
+  interface Props {
+    text: Text;
+    /** Adds the English name of every yaku, for readers who do not know the names yet. */
+    namesYakuInFull?: boolean;
+  }
+
+  let { text, namesYakuInFull = false }: Props = $props();
 </script>
 
 {#each parseRichText(t(text)) as segment, index (index)}
-  {#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'term'}<TermPopover
-      id={segment.id}
-      label={segment.label}
-    />{:else}<span class="unbroken">
+  {#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'term'}<span
+      class="unbroken"
+    >
+      <TermPopover id={segment.id} label={segment.label} {namesYakuInFull} />{segment.punctuation ??
+        ''}
+    </span>{:else}<span class="unbroken">
       <span class="tiles">
         {#each segment.tiles as tile, position (position)}<Tile {tile} />{/each}
       </span>{segment.punctuation ?? ''}

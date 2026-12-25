@@ -1,3 +1,4 @@
+import { fullName } from '../../content/terms';
 import type { Stage } from '../types';
 
 export const stageE: Stage = {
@@ -5,7 +6,7 @@ export const stageE: Stage = {
   title: { en: 'Taking tiles from others', de: 'Steine von anderen nehmen' },
   goal: {
     en: 'Learn how Pon, Chi and Kan work, and when they hurt you.',
-    de: 'Lerne, wie Pon, Chi und Kan gehen und wann sie dir schaden.',
+    de: 'Lerne, wie Pon, Chi und Kan funktionieren und wann sie dir schaden.',
   },
   lessons: [
     {
@@ -17,14 +18,14 @@ export const stageE: Stage = {
           type: 'say',
           text: {
             en: 'If you have two of the same tile and anyone discards the third, you can take it. That’s called [[pon]].',
-            de: 'Hast du zwei gleiche Steine und irgendwer wirft den dritten ab, darfst du ihn nehmen. Das heißt [[pon]].',
+            de: 'Hast du zwei gleiche Steine und wirft jemand den dritten ab, darfst du ihn nehmen. Dieser Ruf heißt [[pon]].',
           },
         },
         {
           type: 'table',
           text: {
-            en: 'You have two Green Dragons. With a third one you get Yakuhai.',
-            de: 'Du hast zwei grüne Drachen. Mit einem dritten bekommst du Yakuhai.',
+            en: 'You have two Green Dragons. A third one gives you the yaku [[yakuhai]].',
+            de: 'Du hast zwei grüne Drachen. Ein dritter bringt dir den Yaku [[yakuhai]].',
           },
           script: {
             hands: ['234678m45p19s366z'],
@@ -40,21 +41,21 @@ export const stageE: Stage = {
             {
               say: {
                 en: 'There’s your {6z}. Press Pon.',
-                de: 'Da ist dein {6z}. Drücke Pon.',
+                de: 'Der dritte {6z} wurde abgeworfen. Drücke Pon.',
               },
               move: { press: 'pon' },
             },
             {
               say: {
                 en: 'Your triplet now lies open on the table. You took a tile, so now discard {3z}.',
-                de: 'Dein Drilling liegt jetzt offen auf dem Tisch. Du hast einen Stein genommen, also wirf jetzt {3z} ab.',
+                de: 'Der Drilling liegt nun offen auf dem Tisch. Weil du einen Stein genommen hast, musst du auch einen abwerfen: {3z}.',
               },
               move: { discard: '3z' },
             },
             {
               say: {
                 en: '{6p} finishes your hand. Ron!',
-                de: '{6p} macht deine Hand fertig. Ron!',
+                de: '{6p} vollendet deine Hand. Drücke Ron!',
               },
               move: { press: 'ron' },
             },
@@ -62,15 +63,30 @@ export const stageE: Stage = {
         },
         {
           type: 'pick',
-          text: { en: 'Whose discard can you Pon?', de: 'Wessen Abwurf darfst du mit Pon nehmen?' },
+          text: {
+            en: 'Whose discard can you Pon?',
+            de: 'Von wem darfst du mit Pon einen Abwurf nehmen?',
+          },
           options: [
-            { label: { en: 'Anyone’s', de: 'Den von allen' } },
-            { label: { en: 'Only the left player’s', de: 'Nur den von links' } },
-            { label: { en: 'Only the dealer’s', de: 'Nur den vom Geber' } },
+            { label: { en: 'Anyone’s', de: 'Von allen' } },
+            {
+              label: { en: 'Only the left player’s', de: 'Nur von links' },
+              whyNot: {
+                en: 'That rule is for Chi. Pon works from anyone.',
+                de: 'Diese Einschränkung gilt für Chi. Pon ist bei allen erlaubt.',
+              },
+            },
+            {
+              label: { en: 'Only the dealer’s', de: 'Nur vom Geber' },
+              whyNot: {
+                en: 'For Pon it doesn’t matter who the dealer is.',
+                de: 'Wer Geber ist, spielt für Pon keine Rolle.',
+              },
+            },
           ],
           why: {
-            en: 'After a Pon, play goes on from you. The players in between lose their turn.',
-            de: 'Nach einem Pon geht es bei dir weiter. Wer dazwischen dran gewesen wäre, verliert den Zug.',
+            en: 'You can Pon any player’s discard. After that, play goes on from you, and the players in between lose their turn.',
+            de: 'Pon ist bei jedem Abwurf erlaubt. Danach bist du an der Reihe, und wer dazwischen gekommen wäre, wird übersprungen.',
           },
         },
       ],
@@ -84,14 +100,14 @@ export const stageE: Stage = {
           type: 'say',
           text: {
             en: 'With [[chi]] you take a tile to finish a sequence. You can only take it from the player on your left.',
-            de: 'Mit [[chi]] nimmst du einen Stein, der dir für eine Sequenz fehlt. Das geht nur bei der Person links von dir.',
+            de: 'Mit [[chi]] nimmst du einen Stein, der dir zu einer Sequenz fehlt. Erlaubt ist das nur beim Abwurf der Person links von dir.',
           },
         },
         {
           type: 'table',
           text: {
-            en: 'This hand can become Tanyao. That works with an open hand too.',
-            de: 'Aus dieser Hand kann Tanyao werden. Das geht auch mit offener Hand.',
+            en: 'This hand can become [[tanyao]]. That one counts with an open hand too.',
+            de: 'Aus dieser Hand kann [[tanyao]] werden. Dieser Yaku zählt auch mit offener Hand.',
           },
           script: {
             hands: ['34678m456p4558s1z'],
@@ -107,21 +123,21 @@ export const stageE: Stage = {
             {
               say: {
                 en: 'Left threw {2m}. Press Chi for {234m}.',
-                de: 'Links hat {2m} abgeworfen. Drücke Chi für {234m}.',
+                de: 'Der Gegner links hat {2m} abgeworfen. Drücke Chi, um {234m} zu bilden.',
               },
               move: { press: 'chi' },
             },
             {
               say: {
                 en: 'Throw {8s}. Then you’re waiting for {2s} and {5s}.',
-                de: 'Wirf {8s} ab. Dann wartest du auf {2s} und {5s}.',
+                de: 'Wirf {8s} ab. Danach wartest du auf {2s} und {5s}.',
               },
               move: { discard: '8s' },
             },
             {
               say: {
                 en: 'You can Ron from anyone, so take {2s}!',
-                de: 'Ron geht bei allen, also nimm {2s}!',
+                de: 'Ron ist bei jedem Abwurf erlaubt, nicht nur bei dem von links. Drücke Ron!',
               },
               move: { press: 'ron' },
             },
@@ -131,7 +147,7 @@ export const stageE: Stage = {
           type: 'pick',
           text: {
             en: 'The player across throws {5p}, and you have {46p}. What can you do?',
-            de: 'Gegenüber wird {5p} abgeworfen, und du hast {46p}. Was kannst du tun?',
+            de: 'Die Person gegenüber wirft {5p} ab, und du hast {46p}. Was darfst du tun?',
           },
           options: [
             {
@@ -140,28 +156,52 @@ export const stageE: Stage = {
                 de: 'Nichts, der Stein kommt nicht von links',
               },
             },
-            { label: { en: 'Chi', de: 'Chi' } },
-            { label: { en: 'Pon', de: 'Pon' } },
+            {
+              label: { en: 'Chi', de: 'Chi' },
+              whyNot: {
+                en: 'Chi only works with tiles from the player on your left.',
+                de: 'Chi ist nur beim Abwurf der Person links von dir erlaubt.',
+              },
+            },
+            {
+              label: { en: 'Pon', de: 'Pon' },
+              whyNot: {
+                en: 'For Pon you’d need two {5p} in your hand, and you have none.',
+                de: 'Für Pon bräuchtest du zwei {5p} auf der Hand, du hast aber keinen.',
+              },
+            },
           ],
           why: {
-            en: 'Chi only works from the left. If the tile finishes your hand, you can take it from anyone with Ron.',
-            de: 'Chi geht nur von links. Macht der Stein deine Hand fertig, darfst du ihn mit Ron von allen nehmen.',
+            en: '{46p} could only take it with Chi, and that only works from the left.',
+            de: '{46p} ließe sich nur mit Chi ergänzen, und das ist nur von links erlaubt.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'You want to Chi a tile and someone else wants to Pon it. Which call wins?',
-            de: 'Du willst mit einem Stein Chi machen und jemand anderes Pon. Was geht vor?',
+            de: 'Du möchtest einen Abwurf mit Chi nehmen, jemand anderes denselben Stein mit Pon. Welcher Ruf hat Vorrang?',
           },
           options: [
             { label: { en: 'Pon', de: 'Pon' } },
-            { label: { en: 'Chi', de: 'Chi' } },
-            { label: { en: 'Whatever is called first', de: 'Was zuerst gerufen wird' } },
+            {
+              label: { en: 'Chi', de: 'Chi' },
+              whyNot: {
+                en: 'Chi comes last. Every other call beats it.',
+                de: 'Chi hat den niedrigsten Rang. Jeder andere Ruf geht vor.',
+              },
+            },
+            {
+              label: { en: 'Whatever is called first', de: 'Was zuerst gerufen wird' },
+              whyNot: {
+                en: 'Speed doesn’t matter here. The kind of call decides.',
+                de: 'Die Geschwindigkeit ist egal. Es entscheidet die Art des Rufs.',
+              },
+            },
           ],
           why: {
             en: 'Ron goes first, then Pon and Kan, and Chi comes last.',
-            de: 'Ron geht vor, dann kommen Pon und Kan, und zuletzt Chi.',
+            de: 'Ron hat den höchsten Rang, danach kommen Pon und Kan, zuletzt Chi.',
           },
         },
       ],
@@ -175,14 +215,14 @@ export const stageE: Stage = {
           type: 'say',
           text: {
             en: 'Pon and Chi make you faster, but they open your hand. With an [[open-hand|open hand]] you can’t declare Riichi.',
-            de: 'Mit Pon und Chi bist du schneller, aber deine Hand ist dann offen. Mit einer [[open-hand|offenen Hand]] kannst du kein Riichi erklären.',
+            de: 'Mit Pon und Chi kommst du schneller voran, aber sie öffnen deine Hand. Mit einer [[open-hand|offenen Hand]] kannst du kein Riichi ansagen.',
           },
         },
         {
           type: 'compare',
           text: {
             en: 'These are the same 14 tiles, once closed and once with one Chi.',
-            de: 'Das sind dieselben 14 Steine, einmal geschlossen und einmal mit einem Chi.',
+            de: 'Zweimal dieselben 14 Steine: einmal geschlossen, einmal mit einem Chi.',
           },
           rest: '234m23467p55s',
           called: '234s',
@@ -191,8 +231,8 @@ export const stageE: Stage = {
         {
           type: 'compare',
           text: {
-            en: 'Because of that one Chi, this hand can’t win.',
-            de: 'Weil du einmal Chi gemacht hast, kann diese Hand nicht gewinnen.',
+            en: 'Because of that one Chi, this hand has no yaku and can’t win.',
+            de: 'Wegen des einen Chi enthält diese Hand keinen Yaku und kann nicht gewinnen.',
           },
           rest: '123m23456p99s',
           called: '678s',
@@ -205,13 +245,25 @@ export const stageE: Stage = {
             de: 'Welcher dieser Yaku zählt auch mit offener Hand?',
           },
           options: [
-            { label: { en: 'Tanyao', de: 'Tanyao' } },
-            { label: { en: 'Riichi', de: 'Riichi' } },
-            { label: { en: 'Pinfu', de: 'Pinfu' } },
+            { label: fullName('tanyao') },
+            {
+              label: fullName('riichi'),
+              whyNot: {
+                en: 'You can only declare Riichi with a closed hand.',
+                de: 'Riichi darfst du nur mit geschlossener Hand ansagen.',
+              },
+            },
+            {
+              label: fullName('pinfu'),
+              whyNot: {
+                en: 'Pinfu needs a closed hand. A single Chi is enough to lose it.',
+                de: 'Pinfu verlangt eine geschlossene Hand. Schon ein einziges Chi schließt ihn aus.',
+              },
+            },
           ],
           why: {
-            en: 'With an open hand you’ll mostly win with Yakuhai or Tanyao.',
-            de: 'Mit offener Hand gewinnst du meistens mit Yakuhai oder Tanyao.',
+            en: '[[tanyao]] only looks at your tiles. With an open hand you’ll mostly win with that one or with [[yakuhai]].',
+            de: 'Für [[tanyao]] zählen nur die Steine. Mit offener Hand gewinnst du meist damit oder mit [[yakuhai]].',
           },
         },
       ],
@@ -225,14 +277,14 @@ export const stageE: Stage = {
           type: 'say',
           text: {
             en: 'Many beginners call first and think about a yaku afterwards. By then it’s often too late.',
-            de: 'Viele Anfänger rufen zuerst und denken erst danach an einen Yaku. Dann ist es oft zu spät.',
+            de: 'Beim Rufen übersehen Anfänger oft, dass ihnen ein Yaku fehlt. Nachträglich ist das kaum noch zu ändern.',
           },
         },
         {
           type: 'table',
           text: {
             en: 'Try it yourself and see what happens.',
-            de: 'Probier es selbst aus und schau, was passiert.',
+            de: 'Diese Hand zeigt dir, was dann passiert.',
           },
           script: {
             hands: ['12m45789p67899s1z'],
@@ -247,45 +299,57 @@ export const stageE: Stage = {
             },
             {
               say: {
-                en: '{3m} fits. Press Chi.',
-                de: '{3m} passt. Drücke Chi.',
+                en: '{3m} finishes {12m}. Press Chi.',
+                de: '{3m} ergänzt {12m} zu einer Sequenz. Drücke Chi.',
               },
               move: { press: 'chi' },
             },
             {
               say: {
                 en: 'Throw {1z}. Now you’re waiting for {3p} and {6p}.',
-                de: 'Wirf {1z} ab. Jetzt wartest du auf {3p} und {6p}.',
+                de: 'Wirf {1z} ab. Nun wartest du auf {3p} und {6p}.',
               },
               move: { discard: '1z' },
             },
             {
               say: {
-                en: '{6p} finishes your hand, but there’s no Tsumo button. You have no yaku, so you can only throw it away.',
-                de: '{6p} macht deine Hand fertig, aber es gibt keinen Tsumo-Knopf. Du hast keinen Yaku, also kannst du den Stein nur abwerfen.',
+                en: '{6p} finishes your hand, but without a yaku there’s no Tsumo button. All you can do is throw it.',
+                de: '{6p} vollendet deine Hand, aber ohne Yaku erscheint kein Tsumo-Knopf. Du musst den Stein abwerfen.',
               },
               move: { discard: '6p' },
             },
           ],
           ending: {
             en: 'Across threw {3p} too, and you couldn’t Ron. With a closed hand and Riichi you would have won.',
-            de: 'Gegenüber wurde auch {3p} abgeworfen, und du konntest kein Ron machen. Mit geschlossener Hand und Riichi hättest du gewonnen.',
+            de: 'Auch der Gegner gegenüber hat {3p} abgeworfen, doch Ron war nicht möglich. Mit geschlossener Hand und Riichi hättest du gewonnen.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'What should you know before your first call?',
-            de: 'Was solltest du vor deinem ersten Ruf wissen?',
+            de: 'Was solltest du wissen, bevor du zum ersten Mal rufst?',
           },
           options: [
-            { label: { en: 'Which yaku I’ll have', de: 'Welchen Yaku ich haben werde' } },
-            { label: { en: 'How many tiles are left', de: 'Wie viele Steine noch da sind' } },
-            { label: { en: 'Who the dealer is', de: 'Wer Geber ist' } },
+            { label: { en: 'Which yaku I’ll have', de: 'Welchen Yaku du anstrebst' } },
+            {
+              label: { en: 'How many tiles are left', de: 'Wie viele Steine noch übrig sind' },
+              whyNot: {
+                en: 'That’s useful, but it doesn’t help if your hand can’t win.',
+                de: 'Das ist nützlich, hilft aber nicht, wenn deine Hand nicht gewinnen kann.',
+              },
+            },
+            {
+              label: { en: 'Who the dealer is', de: 'Wer Geber ist' },
+              whyNot: {
+                en: 'The dealer only changes the points. Your hand still needs a yaku.',
+                de: 'Der Geber beeinflusst nur die Punkte. Einen Yaku brauchst du trotzdem.',
+              },
+            },
           ],
           why: {
-            en: 'If you don’t know yet, press Skip.',
-            de: 'Wenn du es noch nicht weißt, drücke Passen.',
+            en: 'Without a yaku, an open hand can’t win. If you don’t know yet, press Skip.',
+            de: 'Ohne Yaku kann eine offene Hand nicht gewinnen. Bist du dir noch nicht sicher, drücke Passen.',
           },
         },
       ],
@@ -299,15 +363,16 @@ export const stageE: Stage = {
           type: 'say',
           text: {
             en: 'With four of the same tile you can declare a [[kan]]. It counts as one block, so you draw an extra tile.',
-            de: 'Mit vier gleichen Steinen kannst du ein [[kan]] erklären. Es zählt als ein Block, deshalb ziehst du noch einen Stein.',
+            de: 'Hast du vier gleiche Steine, kannst du [[kan]] ansagen. Sie zählen als ein Block, deshalb ziehst du einen Ersatzstein.',
           },
           tiles: ['5555z'],
+          showsNoBlocks: true,
         },
         {
           type: 'table',
           text: {
             en: 'Draw the fourth White Dragon and declare Kan.',
-            de: 'Zieh den vierten weißen Drachen und erkläre Kan.',
+            de: 'Ziehe den vierten weißen Drachen und sage Kan an.',
           },
           script: {
             hands: ['2349m349p678s555z'],
@@ -324,39 +389,54 @@ export const stageE: Stage = {
             {
               say: {
                 en: 'You drew an extra tile, and now there’s a second dora indicator. Throw {9m}.',
-                de: 'Du hast noch einen Stein gezogen, und jetzt gibt es einen zweiten Dora-Anzeiger. Wirf {9m} ab.',
+                de: 'Du hast einen Ersatzstein gezogen, und ein zweiter Dora-Anzeiger wurde aufgedeckt. Wirf {9m} ab.',
               },
               move: { discard: '9m' },
             },
-            { say: { en: 'There’s {5p}. Ron!', de: 'Da ist {5p}. Ron!' }, move: { press: 'ron' } },
+            {
+              say: { en: 'There’s {5p}. Ron!', de: '{5p} wurde abgeworfen. Drücke Ron!' },
+              move: { press: 'ron' },
+            },
           ],
         },
         {
           type: 'say',
           text: {
             en: 'If you drew all four tiles yourself, your hand stays closed. If one came from someone else, it’s open.',
-            de: 'Hast du alle vier Steine selbst gezogen, bleibt deine Hand geschlossen. Kommt einer von jemand anderem, ist sie offen.',
+            de: 'Hast du alle vier Steine selbst gezogen, bleibt deine Hand geschlossen. Stammt einer von einem Gegner, ist sie offen.',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'Someone else declared Riichi, and you still need a lot of tiles. Should you declare Kan?',
-            de: 'Jemand anderes hat Riichi erklärt, und dir fehlen noch viele Steine. Solltest du Kan erklären?',
+            de: 'Ein Gegner hat Riichi angesagt, und deine Hand ist noch weit vom Sieg entfernt. Solltest du Kan ansagen?',
           },
           options: [
             {
               label: {
                 en: 'No, it can give them more dora',
-                de: 'Nein, das kann der anderen Person mehr Dora bringen',
+                de: 'Nein, der Gegner kann dadurch mehr Dora bekommen',
               },
             },
-            { label: { en: 'Yes, always', de: 'Ja, immer' } },
-            { label: { en: 'It isn’t allowed', de: 'Das ist nicht erlaubt' } },
+            {
+              label: { en: 'Yes, always', de: 'Ja, immer' },
+              whyNot: {
+                en: 'A Kan brings a new dora for everyone, and right now that mostly helps the player in Riichi.',
+                de: 'Ein Kan bringt neue Dora für alle, und das hilft gerade vor allem dem Gegner mit Riichi.',
+              },
+            },
+            {
+              label: { en: 'It isn’t allowed', de: 'Das ist nicht erlaubt' },
+              whyNot: {
+                en: 'It is allowed. It’s just risky right now.',
+                de: 'Erlaubt ist es. In dieser Lage ist es aber riskant.',
+              },
+            },
           ],
           why: {
-            en: 'The new dora counts for everyone. With Riichi they even get a second, hidden one.',
-            de: 'Die neue Dora zählt für alle. Mit Riichi kommt sogar noch eine verdeckte dazu.',
+            en: 'The new dora counts for everyone. A winner with Riichi even gets another hidden indicator.',
+            de: 'Die neue Dora gilt für alle. Wer mit Riichi gewinnt, deckt sogar noch einen weiteren, verdeckten Anzeiger auf.',
           },
         },
       ],
@@ -369,20 +449,36 @@ export const stageE: Stage = {
         {
           type: 'say',
           text: {
-            en: 'Right after a call, you can’t throw a tile that would have fit the same block. You’d only be [[kuikae|swapping tiles]].',
-            de: 'Direkt nach einem Pon oder Chi darfst du keinen Stein abwerfen, der in denselben Block gepasst hätte. Das wäre nur ein [[kuikae|Tausch]].',
+            en: 'Right after a call, you can’t throw a tile that would have finished the same block. That’s just swapping tiles, or [[kuikae]].',
+            de: 'Direkt nach Pon oder Chi darfst du keinen Stein abwerfen, der denselben Block vervollständigt hätte. Ein solcher Tausch heißt [[kuikae]].',
           },
         },
         {
           type: 'pick',
           text: {
             en: 'You have {23m} and call Chi on {4m}. Which tile can’t you throw now?',
-            de: 'Du hast {23m} und machst Chi mit {4m}. Welchen Stein darfst du jetzt nicht abwerfen?',
+            de: 'Du nimmst {4m} mit Chi zu {23m}. Welchen Stein darfst du jetzt nicht abwerfen?',
           },
-          options: [{ tiles: '1m' }, { tiles: '9m' }, { tiles: '6m' }],
+          options: [
+            { tiles: '1m' },
+            {
+              tiles: '9m',
+              whyNot: {
+                en: '{9m} has nothing to do with {23m}, so you can throw it.',
+                de: '{9m} hat mit {23m} nichts zu tun, du darfst ihn also abwerfen.',
+              },
+            },
+            {
+              tiles: '6m',
+              whyNot: {
+                en: '{6m} doesn’t finish {23m}, so you can throw it.',
+                de: '{6m} vervollständigt {23m} nicht, du darfst ihn also abwerfen.',
+              },
+            },
+          ],
           why: {
-            en: '{1m} would have gone with {23m} too, so you’d only be swapping. You can’t throw another {4m} either.',
-            de: '{1m} hätte auch zu {23m} gepasst, das wäre also nur ein Tausch. Eine weitere {4m} darfst du auch nicht abwerfen.',
+            en: '{1m} would have finished {23m} too, so you’d only be swapping. You can’t throw another {4m} either.',
+            de: '{1m} hätte {23m} ebenfalls vervollständigt, das wäre ein bloßer Tausch. Auch einen weiteren {4m} darfst du nicht abwerfen.',
           },
         },
       ],
