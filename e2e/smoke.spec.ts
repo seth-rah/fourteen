@@ -114,11 +114,15 @@ test('an East game can be played to the end', async ({ page }) => {
     .getByRole('list', { name: ui.yourHand.en })
     .locator('button:not([aria-disabled="true"])');
 
+  /** The table moves on by itself, so a button may be gone before it is reached. */
+  const unlessGone = (action: Promise<void>) => action.catch(() => undefined);
+  const timeout = 2_000;
+
   while (!(await result.isVisible())) {
     await page.clock.runFor(10_000);
-    if (await nextHand.isVisible()) await nextHand.click();
-    else if (await skip.isVisible()) await skip.click();
-    else if ((await ownTiles.count()) > 0) await ownTiles.last().dblclick();
+    if (await nextHand.isVisible()) await unlessGone(nextHand.click({ timeout }));
+    else if (await skip.isVisible()) await unlessGone(skip.click({ timeout }));
+    else if ((await ownTiles.count()) > 0) await unlessGone(ownTiles.last().dblclick({ timeout }));
   }
   await expect(page.getByRole('row')).not.toHaveCount(0);
   await button(page, ui.returnToMenu.en).click();
