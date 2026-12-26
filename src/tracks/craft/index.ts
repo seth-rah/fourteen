@@ -518,8 +518,8 @@ export const craftTrack: Track = {
               setup: {
                 size: 14,
                 draws: 'no-winds',
-                hand: '123m456p79s34s55z9p',
-                firstDraws: '8s',
+                hand: '1239m46p79s34s55z9p',
+                firstDraws: '1p5p8s',
                 goal: 'riichi',
               },
               explainWin: true,

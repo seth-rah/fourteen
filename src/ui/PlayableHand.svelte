@@ -1,11 +1,24 @@
+<script module lang="ts">
+  import type { Tile as TileData } from '../engine/tiles';
+
+  /** Tiles of the hand that are shown together, with a name below. */
+  export interface HandPart {
+    kind: 'finished' | 'unfinished' | 'loose';
+    label: string;
+    tiles: TileData[];
+  }
+</script>
+
 <script lang="ts">
-  import { codeOf, type Tile as TileData } from '../engine/tiles';
+  import { codeOf } from '../engine/tiles';
   import Tile from './Tile.svelte';
   import { useTileSkin } from './tileSkin';
 
   interface Props {
     label: string;
     tiles: TileData[];
+    /** Sorts the hand into these parts, which hold all of its tiles. */
+    parts?: HandPart[];
     /** Shown apart from the rest. */
     drawnId?: number | null;
     selectedId?: number | null;
@@ -22,6 +35,7 @@
   let {
     label,
     tiles,
+    parts,
     drawnId = null,
     selectedId = $bindable(null),
     allowed = () => true,
@@ -59,21 +73,37 @@
   };
 </script>
 
-<ul aria-label={label} tabindex="-1" bind:this={list}>
-  {#each ordered as tile (tile.id)}
-    <li class:drawn={tile.id === drawnId}>
-      <button
-        type="button"
-        aria-label={nameOf(codeOf(tile))}
-        title={isDora(tile) ? 'Dora' : undefined}
-        aria-pressed={selectedId === tile.id}
-        aria-disabled={disabled || !allowed(tile.id)}
-        onclick={() => press(tile.id)}
-      >
-        <Tile tile={codeOf(tile)} state={stateOf(tile.id)} isDora={isDora(tile)} />
-      </button>
-    </li>
-  {/each}
+{#snippet handTile(tile: TileData)}
+  <button
+    type="button"
+    aria-label={nameOf(codeOf(tile))}
+    title={isDora(tile) ? 'Dora' : undefined}
+    aria-pressed={selectedId === tile.id}
+    aria-disabled={disabled || !allowed(tile.id)}
+    onclick={() => press(tile.id)}
+  >
+    <Tile tile={codeOf(tile)} state={stateOf(tile.id)} isDora={isDora(tile)} />
+  </button>
+{/snippet}
+
+<ul class:sorted={parts} aria-label={label} tabindex="-1" bind:this={list}>
+  {#if parts}
+    {#each parts as part, index (index)}
+      <li class="part {part.kind}">
+        <ul class="tiles" aria-label={part.label}>
+          {#each part.tiles as tile (tile.id)}<li>{@render handTile(tile)}</li>{/each}
+        </ul>
+        <span class="name" aria-hidden="true">
+          {#if part.kind === 'finished'}✓{/if}
+          {part.label}
+        </span>
+      </li>
+    {/each}
+  {:else}
+    {#each ordered as tile (tile.id)}
+      <li class:drawn={tile.id === drawnId}>{@render handTile(tile)}</li>
+    {/each}
+  {/if}
   {#if awaitsDraw}<li class="drawn gap"></li>{/if}
 </ul>
 
@@ -91,6 +121,39 @@
 
   li {
     display: flex;
+  }
+
+  .sorted {
+    gap: 0.6rem 0.5rem;
+    align-items: flex-start;
+  }
+
+  .part {
+    flex-direction: column;
+    gap: 0.2rem;
+    align-items: center;
+    padding: 0.3rem;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+  }
+
+  .finished {
+    border-color: var(--accent);
+  }
+
+  .unfinished {
+    border-color: var(--muted);
+    border-style: dashed;
+  }
+
+  .tiles {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .name {
+    font-size: 0.8rem;
+    line-height: 1.2;
   }
 
   .drawn {

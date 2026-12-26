@@ -3,8 +3,9 @@ import { fill } from '../content/fill';
 import type { Text } from '../content/types';
 import type { Action } from '../engine/state';
 import {
-  arrangementOf,
   bestArrangement,
+  blocksAround,
+  blocksWanted,
   finishingTypes,
   unfinishedBlocks,
   type Arrangement,
@@ -96,26 +97,6 @@ const join = (...sentences: Text[]): Text => ({
   en: sentences.map(({ en }) => en).join(' '),
   de: sentences.map(({ de }) => de).join(' '),
 });
-
-const blocksWanted = (handSize: number): number => Math.ceil(handSize / 3);
-
-/** How the hand splits up around a discard, and whether that tile is loose or part of a spare block. */
-interface DiscardBlocks {
-  arrangement: Arrangement;
-  spare: TileCode[] | null;
-}
-
-/** Shows the hand so that the discard is what the split itself suggests giving away. */
-function blocksAround(hand: TileCode[], discard: TileCode): DiscardBlocks {
-  const holdsDiscard = (codes: TileCode[]) =>
-    codes.some((code) => typeOf(code) === typeOf(discard));
-  const best = bestArrangement(hand);
-  if (holdsDiscard(best.loose)) return { arrangement: best, spare: null };
-  const spare = unfinishedBlocks(best.blocks).find(holdsDiscard);
-  if (spare && best.blocks.length > blocksWanted(hand.length)) return { arrangement: best, spare };
-  const { blocks, loose } = bestArrangement(hand.toSpliced(hand.indexOf(discard), 1));
-  return { arrangement: arrangementOf(blocks, [...loose, discard]), spare: null };
-}
 
 const copiesLeft = (view: PlayerView, types: TileType[]): number => {
   const unseen = unseenTiles(view);

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { bestDiscard, discardSolo, isSoloWon, setbackOf, startSolo, type SoloSetup } from './solo';
+import { splitIntoBlocks } from './shape';
 import { codeOf } from './tiles';
 
 const idOf = (state: ReturnType<typeof startSolo>, code: string): number =>
@@ -33,4 +34,12 @@ it('warns before a discard that breaks a finished block', () => {
   expect(setbackOf(state, idOf(state, '2p'))).toBe('breaks-block');
   expect(setbackOf(state, idOf(state, '7p'))).toBe('step-back');
   expect(setbackOf(state, idOf(state, '1z'))).toBeNull();
+});
+
+it('leads to four groups and a pair, never to seven pairs', () => {
+  for (let seed = 0; seed < 200; seed++) {
+    let state = startSolo({ size: 14, draws: 'all', seed });
+    while (!isSoloWon(state)) state = discardSolo(state, bestDiscard(state).id);
+    expect(splitIntoBlocks(state.hand.map(codeOf))).not.toBeNull();
+  }
 });

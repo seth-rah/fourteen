@@ -15,13 +15,18 @@ const COPIES = 4;
 const COMPLETE = -1;
 const GROUP_SIZE = 3;
 
+/** Like `shanten`, but only for hands of groups and a pair. */
+export function groupShanten(concealed: TileCode[]): number {
+  // Without an explicit group count the library keeps every hand it has ever seen in memory.
+  const groups = Math.floor(concealed.length / GROUP_SIZE);
+  return cal.calShantenMenzu(tilesToHand(concealed.map(typeOf)), groups);
+}
+
 /** Tiles still needed to reach tenpai: 0 is tenpai, -1 is a complete hand. */
 export function shanten(concealed: TileCode[]): number {
   const hand = tilesToHand(concealed.map(typeOf));
-  // Without an explicit group count the library keeps every hand it has ever seen in memory.
-  const groups = Math.floor(concealed.length / GROUP_SIZE);
   return Math.min(
-    cal.calShantenMenzu(hand, groups),
+    groupShanten(concealed),
     cal.calShantenKokushi(hand),
     cal.calShantenChiitoi(hand),
   );
@@ -33,10 +38,14 @@ const countOf = (codes: TileCode[], type: TileType): number =>
   codes.filter((code) => typeOf(code) === type).length;
 
 /** Tile types that bring a hand of 3n+1 tiles one step closer to winning. */
-export function usefulTypes(concealed: TileCode[], players: PlayerCount): TileType[] {
-  const current = shanten(concealed);
+export function usefulTypes(
+  concealed: TileCode[],
+  players: PlayerCount,
+  distance = shanten,
+): TileType[] {
+  const current = distance(concealed);
   return typesInPlay(players).filter(
-    (type) => countOf(concealed, type) < COPIES && shanten([...concealed, type]) < current,
+    (type) => countOf(concealed, type) < COPIES && distance([...concealed, type]) < current,
   );
 }
 

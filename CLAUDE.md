@@ -37,6 +37,9 @@ Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.
 `src/tracks/lessons.test.ts` proves that every scripted hand can be finished by following its instructions.
 
 `src/engine/arrangement.ts` splits a hand into blocks and judges a split; hints, drills and lessons share it.
+Practice hands (`solo` screens, `src/engine/solo.ts`) lead to groups and a pair, never to a special hand such as Chiitoitsu.
+`src/engine/soloBlocks.ts` sorts them for the button that shows finished blocks. One pair counts as finished, every
+further pair is unfinished until it is a triplet.
 `src/ui/BlockExercise.svelte` is the sorting exercise of both lessons and drills.
 
 Every tile is `--hand-tile` wide by default. Called tiles, dora indicators, compared hands and tiles in hints and notices

@@ -194,3 +194,23 @@ export function bestArrangement(codes: TileCode[], fixed: TileCode[][] = []): Ar
   split(sorted(free), fixed, []);
   return best!;
 }
+
+export const blocksWanted = (handSize: number): number => Math.ceil(handSize / GROUP_SIZE);
+
+/** How the hand splits up around a discard, and whether that tile is loose or part of a spare block. */
+export interface DiscardBlocks {
+  arrangement: Arrangement;
+  spare: TileCode[] | null;
+}
+
+/** Shows the hand so that the discard is what the split itself suggests giving away. */
+export function blocksAround(hand: TileCode[], discard: TileCode): DiscardBlocks {
+  const holdsDiscard = (codes: TileCode[]) =>
+    codes.some((code) => typeOf(code) === typeOf(discard));
+  const best = bestArrangement(hand);
+  if (holdsDiscard(best.loose)) return { arrangement: best, spare: null };
+  const spare = unfinishedBlocks(best.blocks).find(holdsDiscard);
+  if (spare && best.blocks.length > blocksWanted(hand.length)) return { arrangement: best, spare };
+  const { blocks, loose } = bestArrangement(hand.toSpliced(hand.indexOf(discard), 1));
+  return { arrangement: arrangementOf(blocks, [...loose, discard]), spare: null };
+}

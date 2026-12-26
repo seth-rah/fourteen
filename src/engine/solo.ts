@@ -1,6 +1,6 @@
 import { createRng, shuffle } from './rng';
 import { scoreWin, type WinInput, type WinResult } from './score';
-import { blockShape, isComplete, shanten, usefulTypes } from './shape';
+import { blockShape, groupShanten, isComplete, usefulTypes } from './shape';
 import {
   codeOf,
   compareTiles,
@@ -14,7 +14,7 @@ import {
   type TileType,
 } from './tiles';
 
-/** One player alone: draw, discard, repeat. No opponents and no calls. */
+/** One player alone: draw, discard, repeat. No opponents, no calls, and help only towards groups and a pair. */
 export interface SoloSetup {
   /** Tiles in the finished hand. */
   size: 5 | 8 | 11 | 14;
@@ -57,10 +57,12 @@ const DRAWABLE: Record<NonNullable<SoloSetup['draws']>, (type: TileType) => bool
 
 /** Three blocks of one suit can still be told apart by eye; more become a puzzle. */
 const LARGEST_SUIT = 8;
+/** A helpful tile comes from a small suit if it can, and may go over the limit by one if it must. */
+const LARGEST_HELPED_SUITS = [6, LARGEST_SUIT, 9];
 
-const hasRoomFor = (hand: Tile[], { type }: Tile): boolean =>
+const hasRoomFor = (hand: Tile[], { type }: Tile, largest = LARGEST_SUIT): boolean =>
   suitOf(type) === 'z' ||
-  hand.filter((tile) => suitOf(tile.type) === suitOf(type)).length < LARGEST_SUIT;
+  hand.filter((tile) => suitOf(tile.type) === suitOf(type)).length < largest;
 
 const codes = (tiles: Tile[]): TileCode[] => tiles.map(codeOf);
 
@@ -73,12 +75,19 @@ const takeType = (wall: Tile[], type: TileType): Tile | undefined =>
   takeFirst(wall, (tile) => tile.type === type);
 
 /** A tile that keeps every suit readable, or any other if there is none. */
-const takeReadable = (
-  wall: Tile[],
-  hand: Tile[],
-  fits: (tile: Tile) => boolean = () => true,
-): Tile | undefined =>
-  takeFirst(wall, (tile) => fits(tile) && hasRoomFor(hand, tile)) ?? takeFirst(wall, fits);
+const takeReadable = (wall: Tile[], hand: Tile[]): Tile | undefined =>
+  takeFirst(wall, (tile) => hasRoomFor(hand, tile)) ?? wall.shift();
+
+function takeHelpful(wall: Tile[], hand: Tile[]): Tile | undefined {
+  const helpful = usefulTypes(codes(hand), 4, groupShanten);
+  for (const largest of LARGEST_HELPED_SUITS) {
+    const isWelcome = (tile: Tile) =>
+      helpful.includes(tile.type) && hasRoomFor(hand, tile, largest);
+    const tile = takeFirst(wall, isWelcome);
+    if (tile) return tile;
+  }
+  return undefined;
+}
 
 function deal(setup: SoloSetup, seed: number): SoloState {
   const plainTiles = tileSet(4).map((tile) => ({ ...tile, red: false }));
@@ -113,12 +122,8 @@ function nextTile(state: SoloState, wall: Tile[]): Tile {
   const planned = state.scripted[state.draws];
   const scripted = planned && takeType(wall, typeOf(planned));
   if (scripted) return scripted;
-  if (state.draws % 2 === 1) {
-    const helpful = usefulTypes(codes(state.hand), 4);
-    const useful = takeReadable(wall, state.hand, ({ type }) => helpful.includes(type));
-    if (useful) return useful;
-  }
-  return takeReadable(wall, state.hand)!;
+  const helpful = state.draws % 2 === 1 ? takeHelpful(wall, state.hand) : undefined;
+  return helpful ?? takeReadable(wall, state.hand)!;
 }
 
 /** An empty wall is filled again with the discards, except the last one, which is still on show. */
@@ -140,7 +145,8 @@ function draw(before: SoloState): SoloState {
   };
 }
 
-const without = (tiles: Tile[], id: number): Tile[] => tiles.filter((tile) => tile.id !== id);
+export const without = (tiles: Tile[], id: number): Tile[] =>
+  tiles.filter((tile) => tile.id !== id);
 
 export function discardSolo(state: SoloState, tileId: number, { riichi = false } = {}): SoloState {
   const tile = state.hand.find(({ id }) => id === tileId);
@@ -156,12 +162,10 @@ export function discardSolo(state: SoloState, tileId: number, { riichi = false }
 
 export const isFinished = (state: SoloState): boolean => isComplete(codes(state.hand));
 
-export const tilesAway = (state: SoloState): number => Math.max(0, shanten(codes(state.hand)));
-
 export const canDeclareRiichi = (state: SoloState, tileId: number): boolean =>
   (state.setup.riichiAllowed === true || state.setup.goal === 'riichi') &&
   !state.riichi &&
-  shanten(codes(without(state.hand, tileId))) === 0;
+  groupShanten(codes(without(state.hand, tileId))) === 0;
 
 export function soloResult(state: SoloState): WinResult | null {
   const drawn = state.hand.find(({ id }) => id === state.drawnId)!;
@@ -196,11 +200,11 @@ export function isSoloWon(state: SoloState): boolean {
 }
 
 const distanceAfter = (state: SoloState, tileId: number): number =>
-  shanten(codes(without(state.hand, tileId)));
+  groupShanten(codes(without(state.hand, tileId)));
 
 const usefulCountAfter = (state: SoloState, tileId: number): number => {
   const rest = without(state.hand, tileId);
-  const helpful = usefulTypes(codes(rest), 4);
+  const helpful = usefulTypes(codes(rest), 4, groupShanten);
   return helpful.reduce(
     (sum, type) => sum + 4 - rest.filter((tile) => tile.type === type).length,
     0,
@@ -213,7 +217,7 @@ const blocksGoal = ({ setup }: SoloState, { type }: Tile): boolean =>
 const VALUE_TYPES: TileType[] = ['1z', '2z', '5z', '6z', '7z'];
 
 /** A pair or triplet that carries the yaku the lesson asks for. */
-const carriesGoal = ({ setup, hand }: SoloState, { type }: Tile): boolean =>
+export const carriesGoal = ({ setup, hand }: SoloState, { type }: Tile): boolean =>
   setup.goal === 'yakuhai' &&
   VALUE_TYPES.includes(type) &&
   hand.filter((tile) => tile.type === type).length >= 2;
@@ -232,6 +236,10 @@ export function bestDiscard(state: SoloState): Tile {
       usefulCountAfter(state, tile.id) > usefulCountAfter(state, best.id) ? tile : best,
     );
 }
+
+/** Tiles still needed to be one tile short of the win, after a sensible discard. */
+export const tilesAway = (state: SoloState): number =>
+  Math.max(0, distanceAfter(state, bestDiscard(state).id));
 
 export type Setback = 'forgets-riichi' | 'loses-yaku' | 'breaks-block' | 'step-back';
 

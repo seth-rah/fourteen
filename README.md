@@ -41,6 +41,7 @@ If the search finds nothing:
 | Scoring pages                             | `src/content/scoringPages.ts`                          |
 | Steps of a win                            | `src/content/winCaptions.ts`                           |
 | Hints and coach                           | `src/content/coach.ts`                                 |
+| Blocks and goal of a practice hand        | `src/content/handBlocks.ts`                            |
 | How to recognise a tile                   | `src/content/readingHooks.ts`                          |
 | What to learn after a hand                | `src/content/mishaps.ts`                               |
 | Notice that this is a learning tool       | `src/content/learningNotice.ts`                        |

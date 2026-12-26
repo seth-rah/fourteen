@@ -269,7 +269,7 @@ export const ui = {
   },
   breaksBlock: {
     en: 'This tile is part of a finished block.',
-    de: 'Dieser Stein gehört zu einem vollständigen Block.',
+    de: 'Dieser Stein gehört zu einem fertigen Block.',
   },
   losesYaku: {
     en: 'You need this tile for your yaku.',

@@ -3,13 +3,14 @@ import { parseRichText, type Segment } from '../content/richText';
 import { fullName, isYaku, leadingName, terms, type TermId } from '../content/terms';
 import type { Text } from '../content/types';
 import { bestArrangement, isFinishable, shapeKind } from '../engine/arrangement';
-import { blockShape, splitIntoBlocks } from '../engine/shape';
+import { blockShape, groupShanten, shanten, splitIntoBlocks } from '../engine/shape';
 import {
   bestDiscard,
   canDeclareRiichi,
   discardSolo,
   isSoloWon,
   startSolo,
+  tilesAway,
   type SoloState,
 } from '../engine/solo';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
@@ -180,6 +181,17 @@ it.each(tracks)('$id has a hand that is only won after declaring Riichi', (track
     state = discardSolo(state, bestDiscard(state).id);
     expect(isSoloWon(state)).toBe(false);
   }
+});
+
+it.each(soloScreens)('$name leaves the player something to build', ({ screen }) => {
+  for (let seed = 0; seed < 200; seed++) {
+    expect(tilesAway(startSolo({ ...screen.setup, seed }))).toBeGreaterThan(0);
+  }
+});
+
+it.each(soloScreens)('$name is about groups and a pair, not about a special hand', ({ screen }) => {
+  const hand = parseTiles(screen.setup.hand ?? '');
+  expect(shanten(hand)).toBe(groupShanten(hand));
 });
 
 it.each(soloScreens)('$name is always won with sensible discards', ({ screen }) => {
