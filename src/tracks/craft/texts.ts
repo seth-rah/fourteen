@@ -38,7 +38,10 @@ export const craftTexts = {
     de: 'Du hast Nahrung, ein Bett und eine Spitzhacke. Dafür hast du genau 14 Gegenstände gebraucht.',
   },
   sleep: { en: 'Go to sleep', de: 'Schlafen gehen' },
-  revealTitle: { en: 'That was mahjong.', de: 'Das war Mahjong.' },
+  revealTitle: {
+    en: 'GET PRANKED LOSER, YOU JUST PLAYED MAHJONG',
+    de: 'REINGELEGT, DU LOSER! DU HAST GERADE MAHJONG GESPIELT',
+  },
   group: { en: 'group', de: 'Gruppe' },
   pair: { en: 'pair', de: 'Paar' },
   skip: { en: 'Skip', de: 'Überspringen' },
