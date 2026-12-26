@@ -214,7 +214,7 @@
       {t(ui.back)}
     </button>
     <button class="button" type="button" onclick={replay}>{t(ui.replay)}</button>
-    <button class="button primary" type="button" disabled={showsTotal} onclick={() => position++}>
+    <button class="button" type="button" disabled={showsTotal} onclick={() => position++}>
       {t(ui.next)}
     </button>
   </div>
@@ -439,7 +439,8 @@
 
   .controls {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 10rem) auto minmax(0, 10rem);
+    justify-content: center;
     gap: 0.5rem;
   }
 

@@ -99,7 +99,7 @@
     inset: 0;
     z-index: 4;
     display: grid;
-    align-content: center;
+    align-content: safe center;
     justify-items: center;
     gap: 0.4rem;
     padding: 0.5rem 1rem;
@@ -116,6 +116,9 @@
   }
 
   h2 {
+    display: grid;
+    align-items: center;
+    min-height: 2.75rem;
     font-size: 1.2rem;
   }
 
@@ -228,5 +231,18 @@
     position: absolute;
     top: 0.5rem;
     right: max(0.5rem, env(safe-area-inset-right));
+  }
+
+  @container (max-height: 30rem) {
+    .show {
+      --tile-scale: 0.85;
+      gap: 0.2rem;
+    }
+
+    .count {
+      gap: 0.3rem;
+      font-size: 0.9rem;
+      line-height: 1.3;
+    }
   }
 </style>

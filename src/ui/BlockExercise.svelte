@@ -547,9 +547,11 @@
 
   p {
     margin: 0;
+    text-wrap: balance;
   }
 
   .feedback {
+    --tile-scale: 0.8;
     display: grid;
     gap: 0.4rem;
     justify-items: center;
@@ -582,5 +584,6 @@
 
   .task {
     font-weight: 700;
+    text-align: center;
   }
 </style>

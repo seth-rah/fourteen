@@ -10,6 +10,7 @@
   import { forcedAction } from '../../../engine/view';
   import {
     isExpected,
+    isWin,
     LEARNER,
     scriptedRival,
     suggestedDiscard,
@@ -34,7 +35,11 @@
   const phase = $derived(game?.state.phase);
   const move = $derived(game ? screen.moves[game.decisions] : undefined);
   const isWaitingForMove = $derived(game !== null && game.mustAct && !forcedAction(game.view));
-  const isOver = $derived(game !== null && !move && !game.view.players[LEARNER]!.riichi);
+  /** Such a hand is over only after the win, which waits until the others have answered the discard. */
+  const endsWithWin = $derived(isWin(screen.moves.at(-1)!.move));
+  const isOver = $derived(
+    game !== null && !move && !endsWithWin && !game.view.players[LEARNER]!.riichi,
+  );
   const suggestedId = $derived(
     game && move && isWaitingForMove ? suggestedDiscard(move.move, game.view) : null,
   );

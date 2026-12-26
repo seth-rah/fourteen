@@ -42,6 +42,9 @@
     return TABLE_FU.filter((_, row) => Math.abs(row - litRow) <= 1);
   });
 
+  /** The half of a compact table that has nothing to do with the win. */
+  const isAside = (dealer: boolean) => compact && lit !== undefined && lit.dealer !== dealer;
+
   const isLitSide = (by: Line, dealer: boolean) => lit?.by === by && lit.dealer === dealer;
 
   const rangeOf = ({ han, upTo, name }: LimitRow) =>
@@ -58,8 +61,14 @@
   }
 </script>
 
-{#snippet value(by: Line, text: string, isLit: boolean, isMuted = false)}
-  <td class={by} class:lit={isLit} class:muted={isMuted} aria-current={isLit || undefined}>
+{#snippet value(by: Line, text: string, isLit: boolean, isMuted = false, isLeftOut = false)}
+  <td
+    class={by}
+    class:lit={isLit}
+    class:muted={isMuted}
+    class:aside={isLeftOut}
+    aria-current={isLit || undefined}
+  >
     <span class="visually-hidden">{by === 'ron' ? 'Ron' : 'Tsumo'}</span>
     {text}
   </td>
@@ -73,6 +82,7 @@
       cell ? describe(cell.payment) : '–',
       isLitSide(by, dealer) && lit?.han === han && lit.fu === fu,
       Boolean(cell?.limit),
+      isAside(dealer),
     )}
   {/each}
 {/snippet}
@@ -96,12 +106,21 @@
       <caption class="visually-hidden">{t(ui.scoreTable)}</caption>
       <thead>
         <tr>
-          <th scope="colgroup" colspan={TABLE_HAN.length}>{t(ui.dealer)}</th>
+          <th class:aside={isAside(true)} scope="colgroup" colspan={TABLE_HAN.length}>
+            {t(ui.dealer)}
+          </th>
           <th class="middle" rowspan="2">{@render lines()}</th>
-          <th scope="colgroup" colspan={TABLE_HAN.length}>{t(ui.nonDealer)}</th>
+          <th class:aside={isAside(false)} scope="colgroup" colspan={TABLE_HAN.length}>
+            {t(ui.nonDealer)}
+          </th>
         </tr>
         <tr>
-          {#each COLUMNS as { han }, index (index)}<th scope="col">{t(inHan(han))}</th>{/each}
+          {#each COLUMNS as { han, dealer }, index (index)}<th
+              class:aside={isAside(dealer)}
+              scope="col"
+            >
+              {t(inHan(han))}
+            </th>{/each}
         </tr>
       </thead>
       {#each fuRows as fu (fu)}
@@ -196,6 +215,12 @@
   .tsumo {
     border-top: 1px dashed var(--line);
     background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  @container (max-width: 26rem) {
+    .aside {
+      display: none;
+    }
   }
 
   .muted {

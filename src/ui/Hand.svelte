@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { TileCode } from '../engine/tiles';
   import Tile, { type TileState } from './Tile.svelte';
+  import { tilesPerLine } from './tilesPerLine';
 
   interface Props {
     tiles: TileCode[];
@@ -12,7 +13,12 @@
   let { tiles, label, stateOf = () => 'normal', onpick }: Props = $props();
 </script>
 
-<ul class="hand" class:pickable={onpick} aria-label={label}>
+<ul
+  class="hand"
+  class:pickable={onpick}
+  style:--per-line={tilesPerLine(tiles.length)}
+  aria-label={label}
+>
   {#each tiles as tile, index (index)}
     <li>
       {#if onpick}
@@ -43,6 +49,12 @@
   .pickable {
     row-gap: 0.8rem;
     justify-content: center;
+  }
+
+  @media (max-width: 32rem) {
+    .pickable {
+      max-width: calc(var(--per-line) * (var(--hand-tile) + 2px));
+    }
   }
 
   li {

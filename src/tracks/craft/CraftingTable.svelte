@@ -116,14 +116,17 @@
 
 <style>
   .table {
+    /* Leaves room for the arrow and the product next to three slots on the narrowest phones. */
+    --slot: min(4.25rem, calc((100vw - 11.25rem) / 3));
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     justify-items: center;
   }
 
   .bench {
     display: flex;
-    gap: 0.9rem;
+    gap: 0.75rem;
     align-items: center;
   }
 
@@ -135,8 +138,8 @@
 
   .slot {
     position: relative;
-    width: 4.25rem;
-    height: 4.25rem;
+    width: var(--slot);
+    height: var(--slot);
     padding: 0.5rem;
     border: 3px solid;
     border-color: #14201c #3f564f #3f564f #14201c;
@@ -203,5 +206,6 @@
     min-height: 3rem;
     margin: 0;
     text-align: center;
+    text-wrap: balance;
   }
 </style>

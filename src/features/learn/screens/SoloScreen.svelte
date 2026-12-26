@@ -4,7 +4,7 @@
   import { randomSeed } from '../../../app/seed';
   import { fill } from '../../../content/fill';
   import { ui } from '../../../content/ui';
-  import { splitIntoBlocks } from '../../../engine/shape';
+  import { partsOfCompleteHand } from '../../../engine/shape';
   import {
     bestDiscard,
     canDeclareRiichi,
@@ -55,7 +55,7 @@
     if (mustDeclare) return ui.declareRiichiNow;
     return selectedId === null ? ui.tapToSelect : ui.tapAgain;
   });
-  const blocks = $derived(isWon ? splitIntoBlocks(game.hand.map(codeOf)) : null);
+  const blocks = $derived(isWon ? partsOfCompleteHand(game.hand.map(codeOf)) : null);
   const result = $derived(isWon && screen.explainWin ? soloResult(game) : null);
   const drawn = $derived(codeOf(game.hand.find(({ id }) => id === game.drawnId)!));
   const drawnBlock = $derived(blocks?.findIndex((block) => block.includes(drawn)));
@@ -229,6 +229,7 @@
 
   p {
     margin: 0;
+    text-wrap: balance;
   }
 
   .done,
@@ -264,7 +265,9 @@
 
   .block {
     display: flex;
+    flex-wrap: wrap;
     gap: 2px;
+    justify-content: center;
   }
 
   .help {

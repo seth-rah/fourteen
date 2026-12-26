@@ -62,7 +62,7 @@ export const ui = {
   close: { en: 'Close', de: 'Schließen' },
   faceDownTile: { en: 'Face-down tile', de: 'Verdeckter Stein' },
   back: { en: 'Back', de: 'Zurück' },
-  next: { en: 'Next', de: 'Weiter' },
+  next: { en: 'Next', de: 'Vor' },
   replay: { en: 'Replay', de: 'Wiederholen' },
   winBreakdown: { en: 'Why this hand won', de: 'Warum diese Hand gewonnen hat' },
   win: { en: 'Win', de: 'Sieg' },

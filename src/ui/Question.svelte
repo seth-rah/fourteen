@@ -60,7 +60,7 @@
             />{/each}
         </span>
       {:else}
-        {t(option.label)}
+        <span><RichText text={option.label} /></span>
       {/if}
       {#if verdictOf(index) === 'right'}<span class="badge" aria-hidden="true">✓</span>{/if}
       {#if verdictOf(index) === 'wrong'}<span class="badge" aria-hidden="true">✗</span>{/if}
@@ -86,6 +86,7 @@
   }
 
   button {
+    --tile-scale: 0.8;
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -107,6 +108,7 @@
   }
 
   .tiles {
+    --tile-scale: 1;
     display: inline-flex;
     flex-wrap: wrap;
     gap: 2px;

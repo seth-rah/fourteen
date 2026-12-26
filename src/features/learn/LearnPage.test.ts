@@ -209,6 +209,29 @@ it('refuses a wrong move at the table and goes on after the right one', async ()
   expect(screen.getByText(lesson('ron-tsumo').screens[2]!.text.en)).toBeVisible();
 }, 15_000);
 
+it('shows the win before the lesson can go on', async () => {
+  await openApp('#/learn/standard/pon');
+  await press(ui.continue.en);
+  await press(ui.toTheTable.en);
+  const discard = async (code: '9s' | '3z') => {
+    const name = tileName(code).en;
+    const hand = screen.getByRole('list', { name: ui.yourHand.en });
+    for (let tap = 0; tap < 2; tap++) {
+      await userEvent.click(within(hand).getAllByRole('button', { name })[0]!);
+    }
+  };
+  const call = async (name: RegExp) =>
+    userEvent.click(await screen.findByRole('button', { name }, { timeout: 8000 }));
+
+  await discard('9s');
+  await call(/^Pon/);
+  await discard('3z');
+  await call(/^Ron/);
+
+  expect(screen.queryByRole('button', { name: ui.continue.en })).toBeNull();
+  expect(await screen.findByRole('region', { name: ui.win.en })).toBeVisible();
+}, 15_000);
+
 it('reminds the player at the table to press Riichi before the discard', async () => {
   const { screens } = lesson('riichi-table');
   const table = screens.findIndex(({ type }) => type === 'table');

@@ -109,6 +109,7 @@
   }
 
   .tiles {
+    --tile-scale: 0.8;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;

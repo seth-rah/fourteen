@@ -15,12 +15,12 @@
 </script>
 
 {#each parseRichText(t(text)) as segment, index (index)}
-  {#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'term'}<span
-      class="unbroken"
-    >
-      <TermPopover id={segment.id} label={segment.label} {namesYakuInFull} />{segment.punctuation ??
-        ''}
-    </span>{:else}<span class="unbroken">
+  {#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'term'}<TermPopover
+      id={segment.id}
+      label={segment.label}
+      punctuation={segment.punctuation}
+      {namesYakuInFull}
+    />{:else}<span class="unbroken">
       <span class="tiles">
         {#each segment.tiles as tile, position (position)}<Tile {tile} />{/each}
       </span>{segment.punctuation ?? ''}

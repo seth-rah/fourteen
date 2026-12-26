@@ -73,6 +73,7 @@
   }
 
   .themed {
+    position: relative;
     display: grid;
     width: 100%;
     height: 100%;

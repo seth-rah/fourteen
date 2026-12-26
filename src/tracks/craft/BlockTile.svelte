@@ -33,7 +33,7 @@
 
   .block {
     width: 84cqw;
-    height: 9.2cqh;
+    height: 8cqh;
     flex: none;
     border: 1px solid rgb(0 0 0 / 0.55);
     background-size: 160% auto;

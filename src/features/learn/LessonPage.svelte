@@ -154,6 +154,7 @@
     margin: 0;
     font-size: 1.125rem;
     text-align: center;
+    text-wrap: balance;
   }
 
   @media (width >= 30rem) {

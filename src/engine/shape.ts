@@ -90,3 +90,13 @@ export function splitIntoBlocks(codes: TileCode[]): TileCode[][] | null {
   }
   return null;
 }
+
+/** The parts in which to show a complete hand. Seven pairs and Kokushi have no groups. */
+export function partsOfCompleteHand(codes: TileCode[]): TileCode[][] {
+  const sorted = [...codes].sort(compareCodes);
+  const pairs = sorted.flatMap((_, index) =>
+    index % 2 === 0 ? [sorted.slice(index, index + 2)] : [],
+  );
+  const isAllPairs = pairs.every((pair) => blockShape(pair) === 'pair');
+  return splitIntoBlocks(codes) ?? (isAllPairs ? pairs : [sorted]);
+}

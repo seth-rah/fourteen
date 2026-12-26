@@ -6,6 +6,9 @@ import type { Expected, TableScreen } from './types';
 /** Seat of the learner in every scripted hand. */
 export const LEARNER = 0;
 
+export const isWin = (expected: Expected): boolean =>
+  'press' in expected && (expected.press === 'ron' || expected.press === 'tsumo');
+
 /** Whether this action is the one the lesson asks for. */
 export function isExpected(expected: Expected, action: Action, { hand }: PlayerView): boolean {
   const codesOf = (ids: number[]) => hand.filter(({ id }) => ids.includes(id)).map(codeOf);

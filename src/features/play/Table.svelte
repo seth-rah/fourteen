@@ -163,6 +163,7 @@
     </div>
     <div class="notes">
       <AidTag />
+      {@render message?.()}
       <WaitsPanel
         {view}
         {selectedId}
@@ -170,9 +171,7 @@
         isPlain={message !== undefined}
         onselect={(id) => (selectedId = id)}
       />
-      {#if message}
-        {@render message()}
-      {:else}
+      {#if !message}
         {#if selectedType}<CopiesNote {view} type={selectedType} />{/if}
         {#if advice && coach && !isHintOpen}
           <AdviceLine {advice} {view} bind:moreButton onmore={() => openHint(true)} />
@@ -488,7 +487,7 @@
     background: rgb(0 0 0 / 0.22);
   }
 
-  .melds:empty {
+  .melds:not(:has(*)) {
     display: none;
   }
 </style>

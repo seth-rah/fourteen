@@ -71,5 +71,6 @@
   .why {
     min-height: 3rem;
     text-align: center;
+    text-wrap: balance;
   }
 </style>

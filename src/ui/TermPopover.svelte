@@ -10,22 +10,25 @@
   interface Props {
     id: TermId;
     label?: string;
+    /** Stays with the last word of the name. */
+    punctuation?: string;
     namesYakuInFull?: boolean;
   }
 
-  let { id, label, namesYakuInFull = false }: Props = $props();
+  let { id, label, punctuation = '', namesYakuInFull = false }: Props = $props();
 
   const term = $derived(terms[id]);
   const entry = $derived(entryFor(id));
   const name = $derived(namesYakuInFull && isYaku(id) ? fullName(id) : leadingName(term));
+  const words = $derived(label ?? t(name));
   const popoverId = $props.id();
 
   /** Summaries link further terms, so each one is only drawn once it is opened. */
   let isOpen = $state(false);
 </script>
 
-<button type="button" class="term" popovertarget={popoverId}>
-  {label ?? t(name)}
+<button type="button" class="term" popovertarget={popoverId} aria-label={words}>
+  <span class="words">{words}</span>{punctuation}
 </button><span
   id={popoverId}
   popover="auto"
@@ -48,13 +51,18 @@
   .term {
     padding: 0;
     border: 0;
-    border-bottom: 2px dotted var(--accent);
     background: none;
     color: inherit;
     font: inherit;
     font-weight: 600;
+    text-align: inherit;
     white-space: normal;
     cursor: pointer;
+  }
+
+  .words {
+    text-decoration: underline 2px dotted var(--accent);
+    text-underline-offset: 0.25em;
   }
 
   .card {

@@ -74,7 +74,7 @@
   </section>
 {:else if ready}
   <section class="panel" aria-label={t(ui.waitingFor)}>
-    {#if isDeclaringRiichi && selected}
+    {#if isDeclaringRiichi && selected && !isPlain}
       <p class="next">
         <RichText text={fill(ui.riichiThrow, { tile: `{${codeOf(selected)}}` })} />
       </p>

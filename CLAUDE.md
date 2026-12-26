@@ -39,8 +39,8 @@ Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.
 `src/engine/arrangement.ts` splits a hand into blocks and judges a split; hints, drills and lessons share it.
 `src/ui/BlockExercise.svelte` is the sorting exercise of both lessons and drills.
 
-Every tile is `--hand-tile` wide by default. Called tiles, dora indicators and tiles in hints and notices are at 80% through
-`--tile-scale`. Only the board and the dead wall at the table are smaller and can be enlarged; where tiles need more
+Every tile is `--hand-tile` wide by default. Called tiles, dora indicators, compared hands and tiles in hints and notices
+are at 80% through `--tile-scale`, and the display of a win on a phone at 85%. Only the board and the dead wall at the table are smaller and can be enlarged; where tiles need more
 room, rows wrap or the content becomes an overlay.
 
 Drill cards come from seeded makers in `src/features/drills/makers/`. The first option of a question card is

@@ -58,5 +58,6 @@
     max-width: 38rem;
     margin: 0;
     text-align: center;
+    text-wrap: balance;
   }
 </style>
