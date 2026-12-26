@@ -38,8 +38,12 @@ Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.
 
 `src/engine/arrangement.ts` splits a hand into blocks and judges a split; hints, drills and lessons share it.
 Practice hands (`solo` screens, `src/engine/solo.ts`) lead to groups and a pair, never to a special hand such as Chiitoitsu.
-`src/engine/soloBlocks.ts` sorts them for the button that shows finished blocks. One pair counts as finished, every
-further pair is unfinished until it is a triplet.
+`src/engine/soloBlocks.ts` sorts them into blocks. These are on screen from the start, in the craft track only after
+pressing the button. One pair counts as finished, every further pair is unfinished until it is a triplet.
+Blocks that are on screen stay together, unless that would cost a tile or a finished group. Only the hint and a warning regroup them.
+In Tenpai the screen names every winning tile, and shows the other split for tiles that fit no unfinished block (`hiddenWins`).
+`src/ui/glide.svelte.ts` moves everything that has `data-glide` from its old to its new place. Movement started from code
+has to ask `prefersStillness` (`src/app/motion.ts`).
 `src/ui/BlockExercise.svelte` is the sorting exercise of both lessons and drills.
 
 Every tile is `--hand-tile` wide by default. Called tiles, dora indicators, compared hands and tiles in hints and notices

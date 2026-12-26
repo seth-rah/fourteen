@@ -13,12 +13,21 @@ export interface HandBlockTexts {
   looseTiles: Text;
   /** Why only one of several pairs is finished. */
   sparePair: Text;
+  /** More blocks than the hand has room for. */
+  tooMany: Text;
   /** What to build next, for hands that need one or more finished blocks. */
   aim: Record<'single' | GoalKind, Text>;
   /** The right discard leads to tenpai now. */
   ready: Record<GoalKind, Text>;
   /** The same when all groups are finished and nothing but the pair is missing. */
   readyForPair: Text;
+  /** The hand already is in tenpai. */
+  oneWin: Text;
+  manyWins: Text;
+  /** Leads to winning tiles that the blocks on screen do not suggest. */
+  otherSplit: Text;
+  /** After a win with such a tile. */
+  wonByOtherSplit: Text;
 }
 
 /** Mini hands are too small for Riichi. Only `riichi` hands have the button, so there the word is no link. */
@@ -38,6 +47,10 @@ export const tileBlocks: HandBlockTexts = {
   sparePair: {
     en: 'Your hand only needs one pair, so one pair counts as finished. Any other pair still has to grow into a triplet.',
     de: 'Eine Hand braucht nur ein Paar, deshalb zählt ein Paar als fertig. Jedes weitere Paar müsste erst zum Drilling werden.',
+  },
+  tooMany: {
+    en: 'You have {n} blocks, but this hand only has room for {total}. One of the unfinished blocks has to go.',
+    de: 'Du hast {n} Blöcke, in diese Hand passen aber nur {total}. Einen der unfertigen Blöcke musst du wieder auflösen.',
   },
   aim: {
     single: {
@@ -71,6 +84,22 @@ export const tileBlocks: HandBlockTexts = {
       de: 'Dem letzten Block fehlt nur noch ein Stein. Das genügt für [[tenpai]], und in Tenpai darfst du Riichi ansagen.',
     },
   },
+  oneWin: {
+    en: 'You’re in [[tenpai]]. Only {tiles} finishes your hand.',
+    de: 'Du bist in [[tenpai]]. Nur {tiles} vollendet deine Hand.',
+  },
+  manyWins: {
+    en: 'You’re in [[tenpai]]. Any of these tiles finishes your hand: {tiles}',
+    de: 'Du bist in [[tenpai]]. Jeder dieser Steine vollendet deine Hand: {tiles}',
+  },
+  otherSplit: {
+    en: 'Some tiles fit once you split the blocks another way:',
+    de: 'Manche Steine passen erst, wenn du die Blöcke anders aufteilst:',
+  },
+  wonByOtherSplit: {
+    en: '{tile} didn’t fit any unfinished block, but it still finished your hand. Your tiles now split into {blocks}.',
+    de: '{tile} hat in keinen unfertigen Block gepasst, deine Hand aber trotzdem vollendet. Die Steine ergeben jetzt {blocks}.',
+  },
   readyForPair: {
     en: 'Now only your pair is missing. If you keep one loose tile and wait for a second copy of it, you’re in [[tenpai]].',
     de: 'Jetzt fehlt nur noch das Paar. Wenn du einen Einzelstein behältst und auf einen gleichen Stein wartest, bist du in [[tenpai]].',
@@ -96,6 +125,10 @@ export const houseParts: HandBlockTexts = {
   sparePair: {
     en: 'A house only needs one door, so one door counts as finished. Any other door still has to grow into a wall.',
     de: 'Ein Haus braucht nur eine Tür, deshalb zählt eine Tür als fertig. Jede weitere Tür müsste erst zur Mauer werden.',
+  },
+  tooMany: {
+    en: 'You have {n} parts, but this house only has room for {total}. One of the unfinished parts has to go.',
+    de: 'Du hast {n} Teile, in dieses Haus passen aber nur {total}. Eines der unfertigen Teile musst du wieder auflösen.',
   },
   aim: {
     single: {
@@ -128,6 +161,22 @@ export const houseParts: HandBlockTexts = {
       en: 'The last part is only missing one column. That’s enough for [[tenpai]], and that’s when you’re allowed to declare Riichi.',
       de: 'Dem letzten Teil fehlt nur noch eine Säule. Das genügt für [[tenpai]], und in Tenpai darfst du Riichi ansagen.',
     },
+  },
+  oneWin: {
+    en: 'You’re in [[tenpai]]. Only {tiles} finishes your house.',
+    de: 'Du bist in [[tenpai]]. Nur {tiles} vollendet dein Haus.',
+  },
+  manyWins: {
+    en: 'You’re in [[tenpai]]. Any of these columns finishes your house: {tiles}',
+    de: 'Du bist in [[tenpai]]. Jede dieser Säulen vollendet dein Haus: {tiles}',
+  },
+  otherSplit: {
+    en: 'Some columns fit once you split the house another way:',
+    de: 'Manche Säulen passen erst, wenn du das Haus anders aufteilst:',
+  },
+  wonByOtherSplit: {
+    en: '{tile} didn’t fit any unfinished part, but it still finished your house. Your columns now make {blocks}.',
+    de: '{tile} hat in kein unfertiges Teil gepasst, dein Haus aber trotzdem vollendet. Die Säulen ergeben jetzt {blocks}.',
   },
   readyForPair: {
     en: 'Now only the door is missing. If you keep one loose column and wait for a second column just like it, you’re in [[tenpai]].',

@@ -45,6 +45,19 @@ describe('splitting a hand into blocks', () => {
     );
   });
 
+  it('keeps blocks that are known already, but never at the cost of a tile', () => {
+    const rng = createRng(2);
+    for (let index = 0; index < 200; index++) {
+      const hand = shuffle(rng, wall).slice(0, 13);
+      const { blocks } = bestArrangement(hand.slice(0, 12));
+      expect(bestArrangement(hand, [], blocks).missing).toBe(bestArrangement(hand).missing);
+    }
+    const hand = parseTiles('4456p');
+    const splitOf = (known: string) =>
+      bestArrangement(hand, [], [parseTiles(known)]).blocks.map(formatTiles);
+    expect(splitOf('456p')).toContain('456p');
+  });
+
   it('shows what a tempting block costs', () => {
     const hand = parseTiles('23456p777s123m99m');
     expect(bestArrangement(hand)).toMatchObject({ missing: 1, chances: 7 });

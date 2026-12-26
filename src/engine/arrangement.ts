@@ -103,8 +103,11 @@ export const winningSplits = (hand: TileCode[], players: PlayerCount): WinningSp
     return blocks ? [{ tile, blocks }] : [];
   });
 
+const finishedGroups = (blocks: TileCode[][]): number =>
+  blocks.filter(({ length }) => length === GROUP_SIZE).length;
+
 function missingIn(blocks: TileCode[][], handSize: number): number {
-  const finished = blocks.filter(({ length }) => length === GROUP_SIZE).length;
+  const finished = finishedGroups(blocks);
   const hasPair = blocks.some(isPair);
   const started = blocks.length - finished - Number(hasPair);
   const open = Math.floor(handSize / GROUP_SIZE) - finished;
@@ -133,7 +136,7 @@ export function arrangementOf(blocks: TileCode[][], loose: TileCode[]): Arrangem
 }
 
 /** Takes one tile of each type out of the hand, or gives up when one is not there. */
-function takeOut(
+export function takeOut(
   codes: TileCode[],
   types: TileType[],
 ): { taken: TileCode[]; rest: TileCode[] } | null {
@@ -162,20 +165,51 @@ function blocksFrom(type: TileType): TileType[][] {
   return [...same, ...runs.map((steps) => steps.map((step) => at(type, step)))];
 }
 
-/** The split that is closest to a full hand, with the most chances. Keeps the given blocks. */
-export function bestArrangement(codes: TileCode[], fixed: TileCode[][] = []): Arrangement {
+/** Finds each familiar block again among these blocks, as it was or with one more tile. */
+export function findFamiliar(
+  familiar: TileCode[][],
+  blocks: TileCode[][],
+): (TileCode[] | undefined)[] {
+  const unclaimed = [...blocks];
+  const claim = (block: TileCode[], extraTiles: number) => {
+    const index = unclaimed.findIndex(
+      (other) =>
+        other.length === block.length + extraTiles && takeOut(other, block.map(typeOf)) !== null,
+    );
+    return index < 0 ? undefined : unclaimed.splice(index, 1)[0];
+  };
+  const unchanged = familiar.map((block) => claim(block, 0));
+  return familiar.map((block, index) => unchanged[index] ?? claim(block, 1));
+}
+
+const familiarTiles = (familiar: TileCode[][], blocks: TileCode[][]): number =>
+  findFamiliar(familiar, blocks).reduce(
+    (sum, found, index) => sum + (found ? familiar[index]!.length : 0),
+    0,
+  );
+
+/**
+ * The split that is closest to a full hand, with the most chances, which keeps the `fixed` blocks.
+ * For a player who watches the blocks in `shown`, finished groups and these blocks come before chances.
+ */
+export function bestArrangement(
+  codes: TileCode[],
+  fixed: TileCode[][] = [],
+  shown?: TileCode[][],
+): Arrangement {
   const { rest: free } = takeOut(codes, fixed.flat().map(typeOf))!;
   let best: Arrangement | null = null;
+  let bestRating: number[] = [];
 
   function compare(blocks: TileCode[][], loose: TileCode[]): void {
     if (best && missingIn(blocks, codes.length) > best.missing) return;
     const found = arrangementOf(blocks, loose);
-    const isBetter =
-      !best ||
-      found.missing < best.missing ||
-      found.chances > best.chances ||
-      (found.chances === best.chances && found.loose.length < best.loose.length);
-    if (isBetter) best = found;
+    const forTheEye = shown ? [finishedGroups(blocks), familiarTiles(shown, blocks)] : [];
+    const rating = [-found.missing, ...forTheEye, found.chances, -loose.length];
+    const decisive = rating.findIndex((value, index) => value !== bestRating[index]);
+    if (best && (decisive < 0 || rating[decisive]! < bestRating[decisive]!)) return;
+    best = found;
+    bestRating = rating;
   }
 
   function split(rest: TileCode[], blocks: TileCode[][], loose: TileCode[]): void {
@@ -204,13 +238,17 @@ export interface DiscardBlocks {
 }
 
 /** Shows the hand so that the discard is what the split itself suggests giving away. */
-export function blocksAround(hand: TileCode[], discard: TileCode): DiscardBlocks {
+export function blocksAround(
+  hand: TileCode[],
+  discard: TileCode,
+  shown?: TileCode[][],
+): DiscardBlocks {
   const holdsDiscard = (codes: TileCode[]) =>
     codes.some((code) => typeOf(code) === typeOf(discard));
-  const best = bestArrangement(hand);
+  const best = bestArrangement(hand, [], shown);
   if (holdsDiscard(best.loose)) return { arrangement: best, spare: null };
   const spare = unfinishedBlocks(best.blocks).find(holdsDiscard);
   if (spare && best.blocks.length > blocksWanted(hand.length)) return { arrangement: best, spare };
-  const { blocks, loose } = bestArrangement(hand.toSpliced(hand.indexOf(discard), 1));
+  const { blocks, loose } = bestArrangement(hand.toSpliced(hand.indexOf(discard), 1), [], shown);
   return { arrangement: arrangementOf(blocks, [...loose, discard]), spare: null };
 }

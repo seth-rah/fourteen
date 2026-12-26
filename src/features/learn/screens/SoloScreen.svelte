@@ -1,6 +1,6 @@
 <script module lang="ts">
   /** Stays as the player left it from one hand to the next. */
-  let showsBlocks = $state(false);
+  const showsBlocks = $state({ standard: true, craft: false });
 </script>
 
 <script lang="ts">
@@ -24,20 +24,25 @@
     tilesAway,
     type Setback,
   } from '../../../engine/solo';
-  import { soloBlocks } from '../../../engine/soloBlocks';
-  import { codeOf, type Tile, type TileCode } from '../../../engine/tiles';
+  import { hiddenWins, soloBlocks, soloWins, type SoloBlocks } from '../../../engine/soloBlocks';
+  import type { WinningSplit } from '../../../engine/arrangement';
+  import { codeOf, formatTiles, typeOf, type TileCode } from '../../../engine/tiles';
   import type { SoloScreen } from '../../../tracks/types';
   import CaptionedTile from '../../../ui/CaptionedTile.svelte';
-  import Hand from '../../../ui/Hand.svelte';
+  import { glideWhenChanged } from '../../../ui/glide.svelte';
   import PlayableHand, { type HandPart } from '../../../ui/PlayableHand.svelte';
   import RichText from '../../../ui/RichText.svelte';
+  import Tile from '../../../ui/Tile.svelte';
   import { useTileSkin } from '../../../ui/tileSkin';
   import WinBreakdown from '../../../ui/WinBreakdown.svelte';
 
   let { screen, onsolved }: { screen: SoloScreen; onsolved: () => void } = $props();
 
   const LOCKED_DISCARD_DELAY = 700;
-  const DRAW_TIME = 700;
+  const DRAW_TIME = 500;
+  /** After declaring Riichi there is nothing left to do but read what the hand waits for. */
+  const READ_TIME = 3000;
+  const ARRIVE_TIME = 700;
   const LOOK_TIME = 1400;
   const FULL_HAND = 14;
 
@@ -46,11 +51,23 @@
   let hintId = $state<number | null>(null);
   let selectedId = $state<number | null>(null);
   let declares = $state(false);
-  /** The short moment between a discard and the next tile. */
-  let isDrawing = $state(false);
+  /** After a discard, the next tile is on its way, then stands on the right, then is in its place. */
+  let phase = $state<'waiting' | 'arriving' | 'settled'>('arriving');
+  let hasJustDeclared = $state(false);
   let hasSeenWin = $state(false);
+  /** The winning tile, if it fitted none of the unfinished blocks on screen. */
+  let hiddenWin = $state.raw<WinningSplit>();
+  let blocksNow = $state.raw(
+    soloBlocks(
+      untrack(() => game),
+      { withDrawn: false },
+    ),
+  );
+  let solo = $state<HTMLElement>();
 
   const themed = useTileSkin();
+  const track = themed.isThemed ? 'craft' : 'standard';
+  const isSettled = $derived(phase === 'settled');
   const lines = $derived(themed.skin ? { ...ui, ...houseLines } : ui);
   const blockTexts = $derived(themed.skin ? houseParts : tileBlocks);
   const setbackTexts = $derived<Record<Setback, Text>>({
@@ -60,11 +77,12 @@
     'step-back': lines.stepBack,
   });
 
-  const isWon = $derived(isSoloWon(game));
-  const isUnfinishedGoal = $derived(isFinished(game) && !isWon);
+  /** Nothing on screen may tell what the next tile is before it is there. */
+  const isWon = $derived(phase !== 'waiting' && isSoloWon(game));
+  const isUnfinishedGoal = $derived(isSettled && isFinished(game) && !isWon);
   const away = $derived(tilesAway(game));
   const canRiichi = $derived(
-    !isWon && !isDrawing && game.hand.some(({ id }) => canDeclareRiichi(game, id)),
+    !isWon && isSettled && game.hand.some(({ id }) => canDeclareRiichi(game, id)),
   );
   const mustDeclare = $derived(canRiichi && !declares && screen.setup.goal === 'riichi');
   const help = $derived.by(() => {
@@ -77,7 +95,7 @@
   const drawnBlock = $derived(blocks?.findIndex((block) => block.includes(drawn)));
   const story = $derived.by(() => {
     const about = (text: Text, tile: TileCode) => fill(text, { tile: `{${tile}}` });
-    if (isDrawing) return about(lines.soloDrawing, codeOf(game.river.at(-1)!));
+    if (phase === 'waiting') return about(lines.soloDrawing, codeOf(game.river.at(-1)!));
     return about(isWon ? lines.soloWon : lines.soloDrew, drawn);
   });
 
@@ -86,45 +104,59 @@
     return better && fill(ui.betterDiscard, { tile: `{${codeOf(better)}}` });
   });
 
-  const sorted = $derived(showsBlocks && !isWon ? soloBlocks(game, { isDrawing }) : null);
-
   const parts = $derived.by((): HandPart[] | undefined => {
-    if (!sorted) return undefined;
-    const { finished, unfinished, loose } = sorted;
-    const { kinds, looseTile, looseTiles } = blockTexts;
-    const nameOf = (block: Tile[]) => t(kinds[blockShape(block.map(codeOf))!]);
-    return [
-      ...finished.map((tiles) => ({ kind: 'finished' as const, label: nameOf(tiles), tiles })),
-      ...unfinished.map((tiles) => ({
-        kind: 'unfinished' as const,
-        label: t(blockTexts.unfinished),
-        tiles,
-      })),
-      ...(loose.length > 0
-        ? [
-            {
-              kind: 'loose' as const,
-              label: t(loose.length === 1 ? looseTile : looseTiles),
-              tiles: loose,
-            },
-          ]
-        : []),
-    ];
+    if (!showsBlocks[track]) return undefined;
+    const { blocks, loose } = blocksNow;
+    const { kinds, unfinished, looseTile, looseTiles } = blockTexts;
+    const inBlocks = blocks.map(({ id, tiles, isFinished }): HandPart => {
+      const name = isFinished ? kinds[blockShape(tiles.map(codeOf))!] : unfinished;
+      return { id, tiles, kind: isFinished ? 'finished' : 'unfinished', label: t(name) };
+    });
+    if (loose.length === 0) return inBlocks;
+    const label = t(loose.length === 1 ? looseTile : looseTiles);
+    return [...inBlocks, { id: 'loose', tiles: loose, kind: 'loose', label }];
   });
+  const finishedCount = $derived(blocksNow.blocks.filter(({ isFinished }) => isFinished).length);
 
   const goalKind = $derived.by((): GoalKind => {
     const { size, goal, riichiAllowed } = screen.setup;
     if (goal === 'riichi' || riichiAllowed) return 'riichi';
     return size === FULL_HAND ? 'full' : 'mini';
   });
-  /** What to build next, as long as the line above the hand does not already say what happens. */
-  const nextGoal = $derived.by(() => {
-    if (!sorted || game.riichi || isUnfinishedGoal) return null;
-    if (sorted.needsOnlyPair) return blockTexts.readyForPair;
-    if (sorted.isReady) return blockTexts.ready[goalKind];
-    const needed = sorted.total - 1;
+  const goalOf = ({ needsOnlyPair, isReady, total }: SoloBlocks): Text => {
+    if (needsOnlyPair) return blockTexts.readyForPair;
+    if (isReady) return blockTexts.ready[goalKind];
+    const needed = total - 1;
     return fill(blockTexts.aim[needed === 1 ? 'single' : goalKind], { n: needed });
-  });
+  };
+  const aboutBlocks = ({ blocks, total, hasTooMany, hasSparePair }: SoloBlocks): Text | null => {
+    if (hasTooMany) return fill(blockTexts.tooMany, { n: blocks.length, total });
+    return hasSparePair ? blockTexts.sparePair : null;
+  };
+
+  const marker = (codes: TileCode[]) => `{${formatTiles(codes)}}`;
+  /** What finishes a hand that is in tenpai, also where the blocks on screen do not show it. */
+  function aboutWins(wins: WinningSplit[]): Text[] {
+    const tiles = wins.map(({ tile }) => marker([tile])).join(' ');
+    const hidden = hiddenWins(blocksNow, wins).map(({ tile, blocks }) =>
+      fill(ui.winningSplit, { tile: marker([tile]), blocks: blocks.map(marker).join(' ') }),
+    );
+    return [
+      fill(wins.length === 1 ? blockTexts.oneWin : blockTexts.manyWins, { tiles }),
+      ...(hidden.length > 0 ? [blockTexts.otherSplit, ...hidden] : []),
+    ];
+  }
+
+  function describeGoal(): Text[] {
+    const isDrawnUseless = blocksNow.loose.some(({ id }) => id === game.drawnId);
+    const wins = game.riichi || isDrawnUseless ? soloWins(game) : [];
+    if (wins.length > 0) return aboutWins(wins);
+    const remark = aboutBlocks(blocksNow);
+    return [goalOf(blocksNow), ...(remark ? [remark] : [])];
+  }
+  /** Keeps its last text, and with it its room, while a tile is on its way. */
+  let goalLines = $state.raw(untrack(describeGoal));
+  const hidesGoal = $derived(isWon || isUnfinishedGoal || (!isSettled && !game.riichi));
 
   const isAllowed = (id: number) => {
     if (game.riichi) return id === game.drawnId;
@@ -133,18 +165,41 @@
 
   function discard(tileId: number) {
     game = discardSolo(game, tileId, { riichi: declares });
-    isDrawing = true;
+    phase = 'waiting';
+    hasJustDeclared = declares;
+    blocksNow = soloBlocks(game, { withDrawn: false, before: blocksNow });
+    if (game.riichi) goalLines = describeGoal();
     warning = null;
     hintId = null;
     selectedId = null;
     declares = false;
   }
 
+  function settle() {
+    phase = 'settled';
+    if (isWon) {
+      const type = typeOf(drawn);
+      hiddenWin = hiddenWins(blocksNow, soloWins(game)).find(({ tile }) => tile === type);
+    }
+    blocksNow = soloBlocks(game, { before: blocksNow });
+    if (!isWon) goalLines = describeGoal();
+  }
+
+  /** Points at the best discard and shows the blocks that speak for it. */
+  function advise() {
+    if (phase === 'waiting') return;
+    settle();
+    const around = bestDiscard(game);
+    hintId = around.id;
+    blocksNow = soloBlocks(game, { before: blocksNow, around });
+    goalLines = describeGoal();
+  }
+
   function tryDiscard(tileId: number) {
     const setback = declares || game.riichi ? null : setbackOf(game, tileId);
     if (!setback) return discard(tileId);
     warning = { tileId, setback };
-    if (setback !== 'forgets-riichi') hintId = bestDiscard(game).id;
+    if (setback !== 'forgets-riichi') advise();
   }
 
   function declareWith(tileId: number) {
@@ -154,13 +209,18 @@
   }
 
   $effect(() => {
-    if (!isDrawing) return;
-    const timer = setTimeout(() => (isDrawing = false), DRAW_TIME);
+    if (phase === 'settled') return;
+    const landsLater = showsBlocks[track] && (!game.riichi || isSoloWon(game));
+    const drawTime = hasJustDeclared && showsBlocks[track] ? READ_TIME : DRAW_TIME;
+    const timer =
+      phase === 'waiting' && landsLater
+        ? setTimeout(() => (phase = 'arriving'), drawTime)
+        : setTimeout(settle, phase === 'waiting' ? drawTime : ARRIVE_TIME);
     return () => clearTimeout(timer);
   });
 
   $effect(() => {
-    if (!isWon || isDrawing || hasSeenWin) return;
+    if (!isWon || !isSettled || hasSeenWin) return;
     const timer = setTimeout(() => {
       hasSeenWin = true;
       onsolved();
@@ -169,20 +229,38 @@
   });
 
   $effect(() => {
-    if (!game.riichi || isWon || isDrawing) return;
+    if (!game.riichi || isWon || !isSettled) return;
     const timer = setTimeout(() => discard(game.drawnId), LOCKED_DISCARD_DELAY);
     return () => clearTimeout(timer);
   });
+
+  glideWhenChanged(
+    () => solo,
+    () => [blocksNow, phase, parts],
+  );
 </script>
 
 {#snippet whatHappened()}
-  <p class="story" role="status" aria-label={t(ui.soloStory)}><RichText text={story} /></p>
+  <p class="story" role="status" aria-label={t(ui.soloStory)}>
+    <span><RichText text={story} /></span>
+  </p>
 {/snippet}
 
-<div class="solo">
+<div class="solo" bind:this={solo}>
   {#if hasSeenWin}
     <p class="done" role="status">{t(ui.handComplete)}</p>
     {@render whatHappened()}
+    {#if hiddenWin && showsBlocks[track]}
+      {@const { tile, blocks: split } = hiddenWin}
+      <p class="split">
+        <RichText
+          text={fill(blockTexts.wonByOtherSplit, {
+            tile: marker([tile]),
+            blocks: split.map(marker).join(' '),
+          })}
+        />
+      </p>
+    {/if}
     {#if result}
       <WinBreakdown {result} beforeCalls />
     {:else if blocks}
@@ -203,11 +281,13 @@
       </div>
     {/if}
   {:else}
-    <div class="river" role="group" aria-label={t(ui.discards)}>
-      <Hand tiles={game.river.map(codeOf)} />
-    </div>
+    <ul class="river" aria-label={t(ui.discards)}>
+      {#each game.river as tile (tile.id)}
+        <li data-glide={tile.id}><Tile tile={codeOf(tile)} /></li>
+      {/each}
+    </ul>
     {@render whatHappened()}
-    <p class="away" class:unknown={isDrawing || isWon} role="status">
+    <p class="away" class:unknown={!isSettled || isWon} role="status">
       {#if game.riichi}
         {t(lines.riichiWaiting)}
       {:else if isUnfinishedGoal}
@@ -218,29 +298,27 @@
         {t(lines.tilesAway, { n: away + 1 })}
       {/if}
     </p>
-    {#if sorted}
-      <p class="count" role="status">
-        <RichText
-          text={fill(blockTexts.count, { n: sorted.finished.length, total: sorted.total })}
-        />
+    {#if parts}
+      <p role="status">
+        <RichText text={fill(blockTexts.count, { n: finishedCount, total: blocksNow.total })} />
       </p>
     {/if}
     <PlayableHand
       label={t(ui.yourHand)}
-      tiles={isDrawing ? game.hand.filter(({ id }) => id !== game.drawnId) : game.hand}
+      tiles={phase === 'waiting' ? game.hand.filter(({ id }) => id !== game.drawnId) : game.hand}
       {parts}
       drawnId={game.drawnId}
-      awaitsDraw={isDrawing}
+      awaitsDraw={phase === 'waiting'}
       bind:selectedId
       allowed={isAllowed}
-      highlightedIds={isWon ? [game.drawnId] : hintId === null ? [] : [hintId]}
-      disabled={warning !== null || game.riichi || isDrawing || isWon}
+      highlightedIds={isWon && isSettled ? [game.drawnId] : hintId === null ? [] : [hintId]}
+      disabled={warning !== null || game.riichi || !isSettled || isWon}
+      onhurry={phase === 'arriving' && !game.riichi ? settle : undefined}
       ondiscard={tryDiscard}
     />
-    {#if sorted && nextGoal}
-      <div class="goal" class:unknown={isDrawing}>
-        <p><RichText text={nextGoal} /></p>
-        {#if sorted.hasSparePair}<p><RichText text={blockTexts.sparePair} /></p>{/if}
+    {#if parts}
+      <div class="goal" class:unknown={hidesGoal}>
+        {#each goalLines as line, index (index)}<p><RichText text={line} /></p>{/each}
       </div>
     {/if}
     {#if warning}
@@ -263,11 +341,16 @@
           </button>
         {/if}
       </div>
-    {:else if !game.riichi && !isWon}
-      <p class="help" class:urgent={mustDeclare}>{t(help)}</p>
-      <div class="actions">
-        <button class="button" type="button" onclick={() => (showsBlocks = !showsBlocks)}>
-          {t(showsBlocks ? blockTexts.hide : blockTexts.show)}
+    {:else}
+      {@const isOver = game.riichi || isWon}
+      <p class="help" class:unknown={isOver} class:urgent={mustDeclare}>{t(help)}</p>
+      <div class="actions" class:unknown={isOver}>
+        <button
+          class="button"
+          type="button"
+          onclick={() => (showsBlocks[track] = !showsBlocks[track])}
+        >
+          {t(showsBlocks[track] ? blockTexts.hide : blockTexts.show)}
         </button>
         {#if canRiichi}
           <button
@@ -281,7 +364,7 @@
           </button>
         {/if}
         {#if !declares}
-          <button class="button" type="button" onclick={() => (hintId = bestDiscard(game).id)}>
+          <button class="button" type="button" onclick={advise}>
             {t(ui.hint)}
           </button>
         {/if}
@@ -326,7 +409,19 @@
   }
 
   .river {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-content: center;
     min-height: calc(var(--hand-tile) * 1.36);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .river li {
+    position: relative;
+    display: flex;
     opacity: 0.75;
   }
 
@@ -348,6 +443,10 @@
   .goal {
     display: grid;
     gap: 0.5rem;
+  }
+
+  .goal,
+  .split {
     max-width: 38rem;
     text-align: center;
   }
@@ -355,6 +454,18 @@
   .help {
     text-align: center;
     color: var(--muted);
+  }
+
+  @media (max-width: 32rem) {
+    .story {
+      display: grid;
+      place-items: center;
+      min-height: calc(var(--hand-tile) * 1.36 + 1.85em);
+    }
+
+    .help {
+      min-height: 2lh;
+    }
   }
 
   .urgent {

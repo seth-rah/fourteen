@@ -3,6 +3,8 @@
 
   /** Tiles of the hand that are shown together, with a name below. */
   export interface HandPart {
+    /** Stays the same while the part changes. */
+    id: number | 'loose';
     kind: 'finished' | 'unfinished' | 'loose';
     label: string;
     tiles: TileData[];
@@ -10,6 +12,8 @@
 </script>
 
 <script lang="ts">
+  import { t } from '../app/language.svelte';
+  import { ui } from '../content/ui';
   import { codeOf } from '../engine/tiles';
   import Tile from './Tile.svelte';
   import { useTileSkin } from './tileSkin';
@@ -17,7 +21,7 @@
   interface Props {
     label: string;
     tiles: TileData[];
-    /** Sorts the hand into these parts, which hold all of its tiles. */
+    /** Sorts the hand into these parts. A drawn tile that is in no part yet stands on the right. */
     parts?: HandPart[];
     /** Shown apart from the rest. */
     drawnId?: number | null;
@@ -29,6 +33,8 @@
     disabled?: boolean;
     /** Keeps a gap where the next tile will appear. */
     awaitsDraw?: boolean;
+    /** Called instead of selecting a tile while the drawn tile is still on its way into a part. */
+    onhurry?: () => void;
     ondiscard: (id: number) => void;
   }
 
@@ -43,6 +49,7 @@
     isDora = () => false,
     disabled = false,
     awaitsDraw = false,
+    onhurry,
     ondiscard,
   }: Props = $props();
 
@@ -55,7 +62,13 @@
     ...tiles.filter(({ id }) => id === drawnId),
   ]);
 
+  const arriving = $derived(
+    parts &&
+      tiles.find((tile) => tile.id === drawnId && !parts.some((p) => p.tiles.includes(tile))),
+  );
+
   function press(id: number) {
+    if (onhurry) return onhurry();
     if (disabled || !allowed(id)) return;
     if (selectedId !== id) {
       selectedId = id;
@@ -65,6 +78,11 @@
     list?.focus();
     ondiscard(id);
   }
+
+  const noteOn = (tile: TileData) => {
+    if (isDora(tile)) return 'Dora';
+    return parts && tile.id === drawnId ? t(ui.drawn) : undefined;
+  };
 
   const stateOf = (id: number) => {
     if (selectedId === id) return 'selected';
@@ -76,8 +94,9 @@
 {#snippet handTile(tile: TileData)}
   <button
     type="button"
+    data-glide={tile.id}
     aria-label={nameOf(codeOf(tile))}
-    title={isDora(tile) ? 'Dora' : undefined}
+    title={noteOn(tile)}
     aria-pressed={selectedId === tile.id}
     aria-disabled={disabled || !allowed(tile.id)}
     onclick={() => press(tile.id)}
@@ -88,23 +107,41 @@
 
 <ul class:sorted={parts} aria-label={label} tabindex="-1" bind:this={list}>
   {#if parts}
-    {#each parts as part, index (index)}
-      <li class="part {part.kind}">
+    {#each parts as part (part.id)}
+      <li class="part">
+        <span
+          class="frame {part.kind}"
+          data-glide="frame-{part.id}"
+          data-state={part.kind}
+          data-fades
+        ></span>
         <ul class="tiles" aria-label={part.label}>
-          {#each part.tiles as tile (tile.id)}<li>{@render handTile(tile)}</li>{/each}
+          {#each part.tiles as tile (tile.id)}
+            <li>
+              {@render handTile(tile)}
+              {#if tile.id === drawnId}
+                <span class="tag" data-glide="tag" data-fades aria-hidden="true">
+                  {t(ui.drawn)}
+                </span>
+              {/if}
+            </li>
+          {/each}
         </ul>
-        <span class="name" aria-hidden="true">
+        <span class="name" data-glide="name-{part.id}-{part.kind}" data-fades aria-hidden="true">
           {#if part.kind === 'finished'}✓{/if}
           {part.label}
         </span>
       </li>
     {/each}
+    <li class="spot" class:taken={arriving}>
+      {#if arriving}<span class="arriving">{@render handTile(arriving)}</span>{/if}
+    </li>
   {:else}
     {#each ordered as tile (tile.id)}
       <li class:drawn={tile.id === drawnId}>{@render handTile(tile)}</li>
     {/each}
   {/if}
-  {#if awaitsDraw}<li class="drawn gap"></li>{/if}
+  {#if awaitsDraw && !parts}<li class="drawn gap"></li>{/if}
 </ul>
 
 <style>
@@ -120,11 +157,12 @@
   }
 
   li {
+    position: relative;
     display: flex;
   }
 
   .sorted {
-    gap: 0.6rem 0.5rem;
+    gap: 0.9rem 0.4rem;
     align-items: flex-start;
   }
 
@@ -132,7 +170,13 @@
     flex-direction: column;
     gap: 0.2rem;
     align-items: center;
-    padding: 0.3rem;
+    padding: calc(0.3rem + 2px);
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
     border: 2px solid transparent;
     border-radius: 0.5rem;
   }
@@ -152,8 +196,43 @@
   }
 
   .name {
+    position: relative;
     font-size: 0.8rem;
     line-height: 1.2;
+  }
+
+  .tag {
+    position: absolute;
+    bottom: calc(100% - 0.1rem);
+    left: 50%;
+    z-index: 2;
+    padding: 0 0.25rem;
+    transform: translateX(-50%);
+    border-radius: 0.3rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .spot {
+    box-sizing: border-box;
+    width: calc(var(--hand-tile) + 4px);
+    height: calc(var(--hand-tile) * 1.36 + 4px);
+    margin: 0.3rem;
+    border: 2px dashed var(--muted);
+    border-radius: 0.3rem;
+  }
+
+  .taken {
+    border-color: transparent;
+  }
+
+  .arriving {
+    display: flex;
+    animation: arrive 250ms ease-out;
   }
 
   .drawn {
@@ -176,6 +255,7 @@
   }
 
   button {
+    position: relative;
     display: flex;
     padding: 0;
     border: 0;

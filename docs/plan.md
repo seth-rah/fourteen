@@ -365,8 +365,11 @@ result; title matches rank above text matches; every yaku example scores as its 
 3. `src/engine/solo.ts`: one player, draw and discard only, no opponents and no calls. Hand sizes
    5, 8, 11 or 14. Draws are either scripted or *assisted*: every second draw is taken from the tiles
    that improve the current hand, so **any** sensible play ends in a win. The screen shows discard and
-   draw as two separate steps and names the tile that completed the hand. A button sorts the hand into
-   blocks, counts the finished ones and names the next goal: Tenpai, and Riichi where it can be declared.
+   draw as two separate steps and names the tile that completed the hand. The hand is sorted into blocks
+   from the start (in the craft track only after pressing a button). The screen counts the finished ones and names
+   the next goal: Tenpai, and Riichi where it can be declared. In Tenpai it names every winning tile, also those that
+   only fit once the blocks are split another way. A drawn tile fades in on the right, then glides into its block and
+   stays marked as drawn until the next discard. With more blocks than the hand has room for, a sentence says so.
    `src/engine/arrangement.ts` judges how a hand is split: `BlockExercise.svelte` praises a real block that
    strands other tiles and asks for a better split. It accepts every tile that finishes the **hand**, and says
    beforehand when there are more of them than the unfinished block alone would take ({23456} waits for three).

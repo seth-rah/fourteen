@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fill } from '../../content/fill';
-import { tileBlocks } from '../../content/handBlocks';
+import { houseParts, tileBlocks } from '../../content/handBlocks';
 import { positionNames } from '../../content/positions';
 import { terms } from '../../content/terms';
 import { tileName } from '../../content/tileNames';
@@ -108,10 +108,15 @@ const riichiHand = lesson('riichi').screens.findIndex(({ type }) => type === 'so
 async function openRiichiHand() {
   await openApp('#/learn/standard/riichi');
   for (let screenIndex = 0; screenIndex < riichiHand; screenIndex++) await press(ui.continue.en);
+  await untilDrawn('1 Pin');
 }
 
 const hand = () => screen.getByRole('list', { name: ui.yourHand.en });
 const inHand = (tile: string) => within(hand()).getByRole('button', { name: tile });
+
+/** Waits until the drawn tile is in its place, so that the player can go on. */
+const untilDrawn = (tile: string) =>
+  waitFor(() => expect(inHand(tile)).toHaveAttribute('aria-disabled', 'false'), { timeout: 3000 });
 
 async function discard(tile: string) {
   await userEvent.click(inHand(tile));
@@ -121,7 +126,7 @@ async function discard(tile: string) {
 async function buildUntilOneTileIsMissing() {
   await openRiichiHand();
   await discard('9 Man');
-  await waitFor(() => expect(inHand('5 Pin')).toBeVisible(), { timeout: 3000 });
+  await untilDrawn('5 Pin');
   await discard('1 Pin');
   await screen.findByRole('button', { name: 'Riichi' }, { timeout: 3000 });
 }
@@ -161,6 +166,7 @@ it('insists on the Riichi declaration before the discard that leaves one tile mi
   await userEvent.click(within(reminder).getByRole('button', { name: 'Riichi' }));
   await userEvent.click(inHand('9 Pin'));
   expect(await screen.findByText(ui.riichiWaiting.en)).toBeVisible();
+  expect(screen.getByRole('main')).toHaveTextContent(wording(tileBlocks.manyWins));
 }, 15_000);
 
 it('offers only the right discard after pressing Riichi, so no hint is needed', async () => {
@@ -177,43 +183,82 @@ it('offers only the right discard after pressing Riichi, so no hint is needed', 
 
 const blockCount = (finished: number) => wording(fill(tileBlocks.count, { n: finished, total: 5 }));
 
-it('sorts the hand into blocks on request and counts the finished ones', async () => {
+const blockNamed = (name: string) => within(hand()).getByRole('list', { name });
+
+it('sorts the hand into blocks and counts the finished ones', async () => {
   await openRiichiHand();
-  await press(tileBlocks.show.en);
   const page = screen.getByRole('main');
   expect(page).toHaveTextContent(blockCount(2));
-  const blockNamed = (name: string) => within(hand()).getByRole('list', { name });
   expect(tilesIn(blockNamed(tileBlocks.kinds.sequence.en))).toEqual(['1 Man', '2 Man', '3 Man']);
   expect(tilesIn(blockNamed(tileBlocks.kinds.pair.en))).toEqual(['South', 'South']);
 
   await discard('9 Man');
-  await waitFor(() => expect(inHand('5 Pin')).toBeVisible(), { timeout: 3000 });
+  await untilDrawn('5 Pin');
   expect(page).toHaveTextContent(blockCount(3));
 
   await press(tileBlocks.hide.en);
   expect(page).not.toHaveTextContent(blockCount(3));
   expect(within(hand()).queryByRole('list')).not.toBeInTheDocument();
+  await press(tileBlocks.show.en);
+  expect(page).toHaveTextContent(blockCount(3));
+}, 15_000);
+
+const listsWith = (tile: string) =>
+  within(hand())
+    .getAllByRole('list')
+    .filter((list) => within(list).queryByRole('button', { name: tile }));
+
+it('shows a drawn tile on its own before it joins a block, and marks it until the discard', async () => {
+  await openRiichiHand();
+  await discard('9 Man');
+  await waitFor(() => expect(inHand('5 Pin')).toBeVisible(), { timeout: 3000 });
+  expect(listsWith('5 Pin')).toEqual([]);
+
+  await untilDrawn('5 Pin');
+  expect(listsWith('5 Pin').map(tilesIn)).toEqual([['4 Pin', '5 Pin', '6 Pin']]);
+  expect(inHand('5 Pin')).toHaveAccessibleDescription(ui.drawn.en);
+
+  await discard('1 Pin');
+  expect(inHand('5 Pin')).not.toHaveAccessibleDescription();
+}, 15_000);
+
+it('puts the drawn tile in its place at once when the player taps the hand', async () => {
+  await openRiichiHand();
+  await discard('9 Man');
+  await waitFor(() => expect(inHand('5 Pin')).toBeVisible(), { timeout: 3000 });
+  await userEvent.click(inHand('2 Man'));
+  expect(listsWith('5 Pin')).toHaveLength(1);
+  expect(within(hand()).queryByRole('button', { pressed: true })).not.toBeInTheDocument();
 }, 15_000);
 
 it('names tenpai and Riichi as the goal, and says when the hand is good enough for both', async () => {
   await openRiichiHand();
-  await press(tileBlocks.show.en);
   const page = screen.getByRole('main');
   expect(page).toHaveTextContent(wording(fill(tileBlocks.aim.riichi, { n: 4 })));
 
   await discard('9 Man');
-  await waitFor(() => expect(inHand('5 Pin')).toBeVisible(), { timeout: 3000 });
+  await untilDrawn('5 Pin');
   await discard('1 Pin');
   await screen.findByRole('button', { name: 'Riichi' }, { timeout: 3000 });
   expect(page).toHaveTextContent(blockCount(4));
   expect(page).toHaveTextContent(wording(tileBlocks.ready.riichi));
 }, 15_000);
 
-it('keeps the blocks on show for the next hand', async () => {
-  await openRiichiHand();
-  await press(tileBlocks.show.en);
+it('remembers for each tutorial whether blocks are shown, and starts without them in the craft one', async () => {
+  const toggle = (name: string) => screen.findByRole('button', { name });
+  await openApp('#/learn/craft/gather');
+  await userEvent.click(await toggle(houseParts.show.en));
+  expect(await toggle(houseParts.hide.en)).toBeVisible();
+
   window.location.hash = '#/learn/standard/mini-hands';
-  expect(await screen.findByRole('button', { name: tileBlocks.hide.en })).toBeVisible();
+  await userEvent.click(await toggle(tileBlocks.hide.en));
+  window.location.hash = '#/learn/standard/first-win';
+  expect(await toggle(tileBlocks.show.en)).toBeVisible();
+
+  window.location.hash = '#/learn/craft/gather';
+  await userEvent.click(await toggle(houseParts.hide.en));
+  window.location.hash = '#/learn/standard/mini-hands';
+  await userEvent.click(await toggle(tileBlocks.show.en));
 });
 
 /** The sentence above the hand that tells what just happened, tiles included. */
@@ -235,7 +280,7 @@ it('shows every discard and the draw that follows it', async () => {
   expect(within(hand()).getAllByRole('button')).toHaveLength(13);
 
   await waitFor(() => expect(story()).toHaveTextContent(wording(ui.soloWon)), {
-    timeout: 3000,
+    timeout: 6000,
   });
   expect(tilesIn(story())).toEqual([expect.stringMatching(/^[25] Sou$/)]);
   expect(within(hand()).getAllByRole('button')).toHaveLength(14);
