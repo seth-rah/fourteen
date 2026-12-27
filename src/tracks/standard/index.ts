@@ -10,8 +10,8 @@ export const standardTrack: Track = {
   id: 'standard',
   title: { en: 'Mahjong, step by step', de: 'Mahjong, Schritt für Schritt' },
   intro: {
-    en: 'You start with nine different tiles and end with a full game.',
-    de: 'Du fängst mit neun verschiedenen Steinen an und spielst am Ende eine ganze Partie.',
+    en: 'You start with nine different tiles and work your way up to full games.',
+    de: 'Du fängst mit neun verschiedenen Steinen an und spielst bald ganze Partien.',
   },
   stages: [stageA, stageB, stageC, stageD, stageE, stageF],
 };

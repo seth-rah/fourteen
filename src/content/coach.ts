@@ -97,6 +97,10 @@ export const coachTexts = {
     en: 'This tile finishes your hand, so win with it.',
     de: 'Dieser Stein vollendet deine Hand, also gewinne damit.',
   },
+  winFuriten: {
+    en: 'This tile finishes your hand, so win with it. In a normal game you couldn’t Ron here, because you’re [[furiten]].',
+    de: 'Dieser Stein vollendet deine Hand, also gewinne damit. In einer normalen Partie wäre Ron hier gesperrt, weil du [[furiten]] bist.',
+  },
   riichi: {
     en: 'You only need one more tile. Tiles still in the game that finish your hand, counting every copy: {n}. Declare Riichi.',
     de: 'Dir fehlt nur noch ein Stein. Passende Steine noch im Spiel, jedes Exemplar mitgezählt: {n}. Sage Riichi an.',
@@ -108,6 +112,10 @@ export const coachTexts = {
   tenpai: {
     en: 'You only need one more tile. Tiles still in the game that finish your hand, counting every copy: {n}.',
     de: 'Dir fehlt nur noch ein Stein. Passende Steine noch im Spiel, jedes Exemplar mitgezählt: {n}.',
+  },
+  furitenAfter: {
+    en: 'After this discard you’ll be [[furiten]], because one of your own discards would finish your hand. By the normal rules you can only win by Tsumo then.',
+    de: 'Du bist dann [[furiten]], weil du einen deiner Wartesteine selbst abgeworfen hast. Nach den normalen Regeln kannst du dann nur noch mit Tsumo gewinnen.',
   },
   noYaku: {
     en: 'Your hand is complete, but it has no yaku, so you can’t win yet. Change the hand until it has a yaku.',

@@ -75,6 +75,9 @@ export interface WinningTile {
   source?: ClaimSource;
 }
 
+const furitenBlocks = (state: MatchState, seat: Seat, { by }: WinningTile): boolean =>
+  by === 'ron' && state.rules.enforcesFuriten && isFuriten(state, seat);
+
 const calledIndexOf = (meld: Meld): number =>
   Math.max(
     0,
@@ -116,7 +119,7 @@ export const completesShape = (state: MatchState, seat: Seat, tile: Tile): boole
 
 export function winOn(state: MatchState, seat: Seat, winning: WinningTile): WinResult | null {
   if (!completesShape(state, seat, winning.tile)) return null;
-  if (winning.by === 'ron' && isFuriten(state, seat)) return null;
+  if (furitenBlocks(state, seat, winning)) return null;
   return scoreWin(winInputFor(state, seat, winning));
 }
 
@@ -128,8 +131,11 @@ export function missedWinReason(
 ): MissedWinReason | null {
   if (!completesShape(state, seat, winning.tile)) return null;
   if (!scoreWin(winInputFor(state, seat, winning))) return 'no-yaku';
-  return winning.by === 'ron' && isFuriten(state, seat) ? 'furiten' : null;
+  return furitenBlocks(state, seat, winning) ? 'furiten' : null;
 }
+
+const canKan = (state: MatchState): boolean =>
+  state.rules.allowsCalls && kanCount(state) < MAX_KANS;
 
 export function turnActions(state: MatchState, seat: Seat): Action[] {
   const player = state.players[seat]!;
@@ -140,7 +146,7 @@ export function turnActions(state: MatchState, seat: Seat): Action[] {
   const actions = [...discards, ...riichiActions(state, seat)];
   if (winOn(state, seat, { tile: drawn, by: 'tsumo' })) actions.push({ type: 'tsumo' });
   if (liveTilesLeft(state.wall) > 0) {
-    if (kanCount(state) < MAX_KANS) actions.push(...ownKanActions(state, player, drawn));
+    if (canKan(state)) actions.push(...ownKanActions(state, player, drawn));
     if (canKita(state, player, drawn)) actions.push({ type: 'kita' });
   }
   if (isFirstTurn(state, seat) && countTerminalKinds(player) >= KYUUSHU_KINDS) {
@@ -220,10 +226,11 @@ export function claimActions(
   if (winOn(state, seat, { tile, by: 'ron', source })) actions.push({ type: 'ron' });
 
   const player = state.players[seat]!;
-  if (!ronOnly && !player.riichi && liveTilesLeft(state.wall) > 0) {
+  const canCall = state.rules.allowsCalls && !ronOnly && !player.riichi;
+  if (canCall && liveTilesLeft(state.wall) > 0) {
     const matching = player.hand.filter(({ type }) => type === tile.type);
     actions.push(...ponActions(player, matching));
-    if (matching.length === 3 && kanCount(state) < MAX_KANS) {
+    if (matching.length === 3 && canKan(state)) {
       actions.push({ type: 'kan', kind: 'daiminkan', tileIds: idsOf(matching) });
     }
     const isNext = (from + 1) % state.rules.players === seat;

@@ -2,7 +2,7 @@ import type { Text } from '../../content/types';
 
 interface Credit {
   name: string;
-  url: string;
+  url?: string;
   note: Text;
 }
 
@@ -15,17 +15,15 @@ export const REPOSITORY = 'https://github.com/seth-rah/fourteen';
 
 export const creditGroups: CreditGroup[] = [
   {
-    title: { en: 'Play online with other people', de: 'Online mit anderen spielen' },
+    title: { en: 'Inspired by', de: 'Inspiriert von' },
     credits: [
       {
         name: 'Riichi City',
-        url: 'https://www.mahjong-jp.com/',
-        note: { en: 'Free online mahjong.', de: 'Kostenloses Online-Mahjong.' },
+        note: { en: 'A mahjong app.', de: 'Eine Mahjong-App.' },
       },
       {
         name: 'Mahjong Soul',
-        url: 'https://mahjongsoul.yo-star.com/',
-        note: { en: 'Free online mahjong.', de: 'Kostenloses Online-Mahjong.' },
+        note: { en: 'A mahjong app.', de: 'Eine Mahjong-App.' },
       },
     ],
   },

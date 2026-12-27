@@ -5,7 +5,7 @@ import { sentenceNames } from '../content/positions';
 import { ui } from '../content/ui';
 import { oneOf, wording } from '../content/wording.testkit';
 import { applyAction, createMatch, seatsToAct } from '../engine/match';
-import { rulesFor } from '../engine/rules';
+import { firstGameRules, rulesFor } from '../engine/rules';
 import type { Action } from '../engine/state';
 import { codeOf, typeOf } from '../engine/tiles';
 import { viewFor, type PlayerView } from '../engine/view';
@@ -28,8 +28,12 @@ const riichiIfPossible = (view: PlayerView): Action =>
   view.legal.find((action) => action.type === 'discard' && action.riichi) ?? discardDrawn(view);
 
 /** Plays on, the learner discarding what they draw, until the learner sees what is wanted. */
-function playUntil(script: WallScript, isWanted: (view: PlayerView) => boolean): PlayerView {
-  let state = createMatch(rulesFor(4, 'east'), 1, script);
+function playUntil(
+  script: WallScript,
+  isWanted: (view: PlayerView) => boolean,
+  rules = rulesFor(4, 'east'),
+): PlayerView {
+  let state = createMatch(rules, 1, script);
   for (;;) {
     const seat = seatsToAct(state)[0]!;
     const view = viewFor(state, seat);
@@ -237,4 +241,46 @@ it('says why a possible Kan is not advised', () => {
   expect(advise(risky).aside!.en).toBe(
     fill(coachTexts.kanRisky, { tile: '{1z}', who: sentenceNames.right }).en,
   );
+});
+
+it('warns that a discard leads to Furiten', () => {
+  const waitsForDiscard = playUntil(
+    { hands: ['234567m3458p68s1z'], draws: '8p9m9p4z7s', dora: '2z' },
+    ({ turn, hand }) => turn === LEARNER && hand.some((tile) => codeOf(tile) === '7s'),
+  );
+  expect(advise(waitsForDiscard).reason.en).not.toMatch(wording(coachTexts.furitenAfter));
+
+  const view = playUntil(
+    { hands: ['234567m34588p6s1z'], draws: '8s1m9m9p7s', dora: '2z' },
+    ({ turn, players }) => turn === LEARNER && players[LEARNER]!.river.length === 1,
+  );
+  const { action, reason } = advise(view);
+  expect(action).toMatchObject({ type: 'discard', riichi: true });
+  expect(reason.en).toMatch(wording(coachTexts.furitenAfter));
+});
+
+it('says that Furiten would normally block a Ron that the first game allows', () => {
+  const script = { hands: ['234567m34588p67s'], draws: '8s1z5s', dora: '2z' };
+  const canRon = ({ legal }: PlayerView) => legal.some(({ type }) => type === 'ron');
+  const { action, reason } = advise(playUntil(script, canRon, firstGameRules()));
+  expect(action.type).toBe('ron');
+  expect(reason).toEqual(coachTexts.winFuriten);
+});
+
+it('never speaks of calls in the first game', () => {
+  const spoken: string[] = [];
+  playBotMatch({
+    rules: firstGameRules(),
+    seed: 7,
+    levels: ['strong', 'strong', 'strong', 'strong'],
+    onAction: (state, seat) => {
+      const view = viewFor(state, seat);
+      const advice = advise(view);
+      const { nudge, reason, aside } = advice;
+      const comparison = compareDiscard(view, advice, null);
+      for (const text of [nudge, reason, aside, comparison]) if (text) spoken.push(text.en);
+    },
+  });
+  expect(spoken.length).toBeGreaterThan(100);
+  expect(spoken.filter((text) => /\b(pon|chi|kan|call\w*)\b/i.test(text))).toEqual([]);
 });

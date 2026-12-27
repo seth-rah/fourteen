@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
+import { firstGameRules } from '../engine/rules';
 import type { Action, Seat } from '../engine/state';
+import { Table } from '../engine/table.testkit';
 import type { PlayerCount } from '../engine/tiles';
 import { viewFor } from '../engine/view';
 import { discardOptions, isValueType } from './analysis';
-import { chooseAction, type BotLevel } from './bots';
+import { botAction, chooseAction, type BotLevel } from './bots';
 import { playBotMatch } from './botMatches.testkit';
 
 const MATCHES = 20;
@@ -46,6 +48,32 @@ it('bots use Kita and no Chi with three players, and the other way round with fo
   const four = actionsIn(4);
   expect(four).toContain('chi');
   expect(four).not.toContain('kita');
+});
+
+it('bots never call and never win while Furiten in the first game', () => {
+  const types = new Set<Action['type']>();
+  for (let seed = 0; seed < 5; seed++) {
+    playBotMatch({
+      rules: firstGameRules(),
+      seed,
+      levels: ['beginner', 'beginner', 'strong', 'strong'],
+      onAction: (state, seat, { type }) => {
+        types.add(type);
+        if (type === 'ron') expect(viewFor(state, seat).furiten).toBe(false);
+      },
+    });
+  }
+  expect(types).toContain('ron');
+  for (const call of ['pon', 'chi', 'kan']) expect(types).not.toContain(call);
+});
+
+it('a bot that is Furiten passes on a Ron that the first game allows', () => {
+  const hands = ['147m258p369s1234z', '234m345p678s55z66z', '147m258p369s1234z'];
+  const table = new Table({ hands, draws: '9m6z5z' }, { rules: firstGameRules() });
+  table.discard('9m').passAll().discard('6z').passAll().discard('5z');
+  const view = viewFor(table.state, 1);
+  expect(view.legal).toContainEqual({ type: 'ron' });
+  expect(botAction(view, 'beginner', 1)).toEqual({ type: 'pass' });
 });
 
 it('strong bots place better than beginners', () => {

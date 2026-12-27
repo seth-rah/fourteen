@@ -3,10 +3,10 @@ import type { Stage } from '../types';
 
 export const stageF: Stage = {
   id: 'f',
-  title: { en: 'Ready for a full game', de: 'Bereit für eine ganze Partie' },
+  title: { en: 'Extended learning', de: 'Vertiefung' },
   goal: {
-    en: 'Learn about draws, defense, points, bigger waits and 3-player rules, then play a whole game with the coach.',
-    de: 'Lerne Unentschieden, Verteidigung, Punkte, weitere Wartearten und das Spiel zu dritt kennen. Danach spielst du mit dem Coach eine ganze Partie.',
+    en: 'Learn more about draws, defense, points, bigger waits and the game for three players.',
+    de: 'Lerne mehr über Unentschieden, Verteidigung, Punkte, weitere Wartearten und das Spiel zu dritt.',
   },
   lessons: [
     {
@@ -675,27 +675,6 @@ export const stageF: Stage = {
           why: {
             en: 'With three players, the only Man tiles are {1m} and {9m}. That’s why {9m} is the dora when {1m} is the indicator.',
             de: 'Im Spiel zu dritt gibt es von Man nur {1m} und {9m}. Deshalb ist {9m} Dora, wenn {1m} der Anzeiger ist.',
-          },
-        },
-      ],
-    },
-    {
-      id: 'full-game',
-      title: { en: 'Your first full game', de: 'Deine erste ganze Partie' },
-      teaches: ['full-game'],
-      screens: [
-        {
-          type: 'say',
-          text: {
-            en: 'This game only has the East round, where everyone is usually dealer once. Whoever has the most points at the end wins.',
-            de: 'Ihr spielt nur die Ostrunde, in der normalerweise jeder einmal Geber ist. Es gewinnt, wer am Ende die meisten Punkte hat.',
-          },
-        },
-        {
-          type: 'match',
-          text: {
-            en: 'You’re playing against three beginners. The coach explains every move, but you decide.',
-            de: 'Du spielst gegen drei Anfänger. Der Coach erklärt dir jeden Zug, die Entscheidung triffst du.',
           },
         },
       ],

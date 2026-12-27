@@ -45,6 +45,8 @@ If the search finds nothing:
 | How to recognise a tile                   | `src/content/readingHooks.ts`                          |
 | What to learn after a hand                | `src/content/mishaps.ts`                               |
 | Notice that this is a learning tool       | `src/content/learningNotice.ts`                        |
+| Rules left out of the first full game     | `src/content/simplifiedRules.ts`                       |
+| Dealer, draws and Honba after a hand      | `src/content/nextHand.ts`                              |
 | Lessons                                   | `src/tracks/standard/stageA.ts` to `stageF.ts`         |
 | Minecraft page and lessons                | `src/tracks/craft/`                                    |
 | Drills: names, questions and explanations | `src/features/drills/drills.ts` and `makers/`          |

@@ -5,8 +5,8 @@ export const stageE: Stage = {
   id: 'e',
   title: { en: 'Taking tiles from others', de: 'Steine von anderen nehmen' },
   goal: {
-    en: 'Learn how Pon, Chi and Kan work, and when they make it harder to win.',
-    de: 'Lerne, wie Pon, Chi und Kan funktionieren und wann sie dir den Sieg erschweren.',
+    en: 'Learn how Pon, Chi and Kan work, and when they make it harder to win. Then play a full game where everyone can use them.',
+    de: 'Lerne, wie Pon, Chi und Kan funktionieren und wann sie dir den Sieg erschweren. Danach spielst du eine ganze Partie, in der sie erlaubt sind.',
   },
   lessons: [
     {
@@ -482,6 +482,20 @@ export const stageE: Stage = {
           why: {
             en: '{1m} would have finished {23m} too, so you’d only be swapping tiles. You can’t discard another {4m} either.',
             de: '{1m} hätte {23m} ebenfalls vervollständigt, das wäre ein bloßer Tausch. Auch einen weiteren {4m} darfst du nicht abwerfen.',
+          },
+        },
+      ],
+    },
+    {
+      id: 'full-game',
+      title: { en: 'A full game with calls', de: 'Eine ganze Partie mit Rufen' },
+      teaches: ['full-game'],
+      screens: [
+        {
+          type: 'match',
+          text: {
+            en: 'In this game everyone can use Pon, Chi and Kan, and you can’t Ron while you’re Furiten. The coach is still there to help.',
+            de: 'In dieser Partie sind Pon, Chi und Kan für alle erlaubt, und Furiten sperrt Ron. Der Coach erklärt weiterhin jeden Zug.',
           },
         },
       ],

@@ -74,7 +74,12 @@ may mention mahjong before the reveal, so it gets no app manifest, and no
 service worker is registered for a new visitor.
 The name Minecraft never appears in a title. All pixel art is original; never add Mojang assets.
 
-After a hand, `HandReview` explains what cost the player a win or points (`src/content/mishaps.ts`) and links to the
+The tutorial has two full games: the last lesson before calls are taught, and the last lesson about calls. The first one
+follows `firstGameRules` (`src/engine/rules.ts`): no Pon, Chi or Kan, and Furiten does not block Ron. Bots still heed Furiten
+(`botAction`), so that Genbutsu stay safe, and the coach says when Furiten would block a win. What the table shows only in
+this game depends on `isSimplified`: `SimplifiedRulesNotice` and, after every hand but the last, `NextHandNotes` about dealer, draws and Honba.
+
+After a hand, `HandReview` explains what cost the player a win or points, or normally would have (`src/content/mishaps.ts`) and links to the
 dictionary. Lessons are only named there and linked after the game, because opening one would end the game.
 
 Bots and coach see only a `PlayerView`, and run on the main thread because a decision takes a few
@@ -116,6 +121,7 @@ so sizes inside it use container units (`cqw`, `cqh`), never viewport units.
 - Colour never carries meaning alone.
 - The app is a tool for learning and says so visibly. Help at the table stands under an `AidTag` and is listed in
   `src/content/learningNotice.ts`.
+- The app never sends players to other mahjong apps, and no lesson asks them to turn off the corner marks.
 - Effects such as animation or sound react only to `GameEvent`s from the engine.
 
 ## Rules used

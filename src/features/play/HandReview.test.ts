@@ -5,7 +5,7 @@ import { linkTo } from '../../app/router.svelte';
 import { mishapTexts } from '../../content/mishaps';
 import { ui } from '../../content/ui';
 import { wording } from '../../content/wording.testkit';
-import { rulesFor } from '../../engine/rules';
+import { firstGameRules, rulesFor } from '../../engine/rules';
 import type { Action } from '../../engine/state';
 import { codeOf, type TileCode } from '../../engine/tiles';
 import type { WallScript } from '../../engine/wall';
@@ -19,10 +19,10 @@ import LessonsToRepeat from './LessonsToRepeat.svelte';
 
 type RivalRiichi = TableScreen['rivalRiichi'];
 
-function sitDown(script: WallScript, rivalRiichi?: RivalRiichi): Game {
+function sitDown(script: WallScript, rivalRiichi?: RivalRiichi, rules = rulesFor(4, 'east')): Game {
   const text = { en: '', de: '' };
   return new Game({
-    rules: rulesFor(4, 'east'),
+    rules,
     seed: 1,
     script,
     viewer: 0,
@@ -108,8 +108,17 @@ async function throwIntoRiichi(): Promise<Game> {
   return game;
 }
 
+async function ronWhileFuriten(): Promise<Game> {
+  const script = { hands: ['234567m34588p67s'], draws: '8s9m5s', dora: '2z' };
+  const game = sitDown(script, undefined, firstGameRules());
+  await discard(game, '8s');
+  await press(game, 'ron');
+  return game;
+}
+
 it.each([
   { id: 'furiten', play: playIntoFuriten, entry: 'furiten', skill: 'furiten' },
+  { id: 'wonWhileFuriten', play: ronWhileFuriten, entry: 'furiten', skill: 'furiten' },
   { id: 'noYakuOpen', play: callWithoutYaku, entry: 'no-yaku', skill: 'no-yaku-trap' },
   { id: 'noYakuClosed', play: waitWithoutRiichi, entry: 'no-yaku', skill: 'needs-yaku' },
   { id: 'dealtIntoRiichi', play: throwIntoRiichi, entry: 'genbutsu', skill: 'defense' },

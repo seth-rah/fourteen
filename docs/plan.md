@@ -28,7 +28,7 @@ The project folder is empty. This plan replaces the pasted guideline wherever th
 | Look | Calm dark green-grey table, ivory tiles brightest, one amber accent. Light theme as a setting |
 | Semegaeshi (攻め返し) | Going on the offensive against a riichi or an obvious tenpai |
 | "Statistics" | Player profile numbers: win rate, deal-in rate, riichi rate, call rate, average placement |
-| Online play | Not built. Credits link to Riichi City and Mahjong Soul for that |
+| Online play | Not built. The app never sends players to other mahjong apps |
 
 **Left out on purpose:** accounts, backend, analytics, replays, liability payments (pao).
 
@@ -460,16 +460,16 @@ lesson hand is winnable.
 
 | Stage | Lessons |
 |---|---|
-| D. Playing against others | 17 Turns and discards · 18 Ron and Tsumo · 19 Furiten (all three kinds) · 20 Riichi at the table: deposit, Ippatsu, and the danger of being locked in · 21 Dora, Red Fives, Ura Dora |
-| E. Taking tiles from others | 22 Pon · 23 Chi · 24 Closed or open: what you give up · 25 Calling without a yaku · 26 Kan and its danger · 27 Kuikae |
-| F. Ready for a full game | 28 Draws, dealer, Honba · 29 Defense: Genbutsu, Suji, folding · 30 From han to points · 31 Counting fu · 32 More yaku · 33 Bigger waits: five in a row, triplet with a neighbor, four in a row, two pairs · 34 Playing with three · 35 Guided full game with the coach |
+| D. Playing against others | 17 Turns and discards · 18 Ron and Tsumo · 19 Furiten (all three kinds) · 20 Riichi at the table: deposit, Ippatsu, and the danger of being locked in · 21 Dora, Red Fives, Ura Dora · 22 First full game with the coach: no Pon, Chi or Kan, and Furiten does not block Ron |
+| E. Taking tiles from others | 23 Pon · 24 Chi · 25 Closed or open: what you give up · 26 Calling without a yaku · 27 Kan and its danger · 28 Kuikae · 29 Full game with calls and the coach |
+| F. Extended learning | 30 Draws, dealer, Honba · 31 Defense: Genbutsu, Suji, folding · 32 From han to points · 33 Counting fu · 34 More yaku · 35 Bigger waits: five in a row, triplet with a neighbor, four in a row, two pairs · 36 Playing with three |
 
-Lesson 25 uses the `compare` screen: the same 14 tiles scored twice, closed on one side and called on
+Lesson 26 uses the `compare` screen: the same 14 tiles scored twice, closed on one side and called on
 the other. Lost yaku are crossed out, reduced ones show both values, and "Ron possible?" is answered
 for each. After stage E, Pon and Chi stay available in lessons.
 
 **Done when:** every scripted lesson is completable by following its instructions (automated);
-lesson 25 ends with a refused win and the reason; both languages are complete.
+lesson 26 ends with a refused win and the reason; both languages are complete.
 
 ## Phase 9: Drills
 
@@ -517,7 +517,7 @@ replacement tile, ron on a Kita, the 1-man → 9-man dora step, and two-payer Ts
 2. Offline support with `vite-plugin-pwa`. `craft/` is excluded from the app fallback. Show an
    "Add to Home Screen" hint on iPhone, only in the main app.
 3. Credits: tile art, libraries (with 1Computer1's scorer), riichi.wiki as further reading, Riichi City and Mahjong Soul as
-   places to play online, the Minecraft notice, and "not affiliated" for all of them.
+   inspiration without a link, the Minecraft notice, and "not affiliated" for all of them.
 4. Full German read-through: no German term equivalents inside texts, "du" throughout. Keyboard and screen-reader
    pass. First load at most 200 KB of compressed script.
 5. `e2e/smoke.spec.ts` (Playwright, own build only, phone and desktop): prank link to reveal, one

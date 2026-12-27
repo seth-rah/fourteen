@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fill } from '../../content/fill';
 import { houseParts, tileBlocks } from '../../content/handBlocks';
+import { learningNotice } from '../../content/learningNotice';
 import { positionNames } from '../../content/positions';
 import { terms } from '../../content/terms';
 import { tileName } from '../../content/tileNames';
 import { ui } from '../../content/ui';
+import { simplifiedRules } from '../../content/simplifiedRules';
 import { inThisOrder, wording } from '../../content/wording.testkit';
 import { lessonsOf } from '../../tracks';
 import { standardTrack } from '../../tracks/standard';
@@ -341,6 +343,28 @@ it('shows every discard and the draw that follows it', async () => {
   expect(tilesIn(story())).toEqual([expect.stringMatching(/^[25] Sou$/)]);
   expect(within(hand()).getAllByRole('button')).toHaveLength(14);
 }, 15_000);
+
+it('says what is switched off in the first full game, before it starts and at the table', async () => {
+  const notice = () => screen.queryByRole('region', { name: simplifiedRules.title.en });
+  await openApp('#/learn/standard/closed-game');
+  await press(ui.continue.en);
+  await press(ui.continue.en);
+  expect(notice()).toHaveTextContent(wording(simplifiedRules.calls));
+  expect(notice()).toHaveTextContent(wording(simplifiedRules.furiten));
+
+  await press(ui.toTheTable.en);
+  await press(simplifiedRules.tableTag.en);
+  expect(
+    within(screen.getByRole('dialog')).getByRole('region', { name: simplifiedRules.title.en }),
+  ).toHaveTextContent(wording(simplifiedRules.calls));
+});
+
+it('says nothing of the kind in the full game with calls', async () => {
+  await openApp('#/learn/standard/full-game');
+  expect(screen.queryByText(simplifiedRules.title.en)).not.toBeInTheDocument();
+  await press(ui.toTheTable.en);
+  expect(screen.getByRole('button', { name: learningNotice.tableTag.en })).toBeVisible();
+});
 
 it('refuses a wrong move at the table and goes on after the right one', async () => {
   await openApp('#/learn/standard/ron-tsumo');

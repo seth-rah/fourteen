@@ -4,8 +4,8 @@ export const stageD: Stage = {
   id: 'd',
   title: { en: 'Playing against others', de: 'Gegen andere spielen' },
   goal: {
-    en: 'Take turns at the table, win with someone else’s discard and declare Riichi.',
-    de: 'Spiele Zug um Zug am Tisch, gewinne mit dem Abwurf eines Gegners und sage Riichi an.',
+    en: 'Take turns at the table, win with someone else’s discard and declare Riichi. Then play your first full game.',
+    de: 'Spiele Zug um Zug am Tisch, gewinne mit dem Abwurf eines Gegners und sage Riichi an. Danach spielst du deine erste ganze Partie.',
   },
   lessons: [
     {
@@ -495,6 +495,35 @@ export const stageD: Stage = {
           why: {
             en: 'Dora give you han, but they don’t count as a yaku.',
             de: 'Dora bringen dir Han, zählen aber nicht als Yaku.',
+          },
+        },
+      ],
+    },
+    {
+      id: 'closed-game',
+      title: { en: 'Your first full game', de: 'Deine erste ganze Partie' },
+      teaches: ['closed-game'],
+      screens: [
+        {
+          type: 'say',
+          text: {
+            en: 'Everyone starts with 25,000 points. Whoever has the most points at the end wins.',
+            de: 'Alle beginnen mit 25.000 Punkten. Es gewinnt, wer am Ende die meisten Punkte hat.',
+          },
+        },
+        {
+          type: 'say',
+          text: {
+            en: 'The player with the East wind is the [[dealer|dealer]]. Everyone usually gets to be dealer once, and then the game is over.',
+            de: 'Wer den Ostwind hat, ist der [[dealer|Geber]]. Normalerweise ist jeder einmal Geber, dann endet die Partie.',
+          },
+        },
+        {
+          type: 'match',
+          isFirst: true,
+          text: {
+            en: 'You’re playing against three beginners. The coach explains every move, but you decide.',
+            de: 'Du spielst gegen drei Anfänger. Der Coach erklärt dir jeden Zug, die Entscheidung triffst du.',
           },
         },
       ],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seatWindOf } from './legal';
+import { firstGameRules } from './rules';
 import type { GameEvent, MatchState } from './state';
 import { Table } from './table.testkit';
 import { codeOf, formatTiles } from './tiles';
@@ -216,6 +217,32 @@ describe('Furiten', () => {
     expect(table.can(1, 'ron')).toBe(false);
     table.skipTo(1);
     expect(table.can(1, 'tsumo')).toBe(true);
+  });
+});
+
+describe('the first game', () => {
+  const rules = firstGameRules();
+
+  it('offers nobody Pon, Chi or Kan for a discard', () => {
+    const script = { hands: [JUNK, '244m258p369s1234z', '333m258p369s1234z'], draws: '3m' };
+    const normal = new Table(script).discard('3m');
+    expect([normal.can(1, 'chi'), normal.can(2, 'pon'), normal.can(2, 'kan')]).not.toContain(false);
+    expect(new Table(script, { rules }).discard('3m').turn).toBe(1);
+  });
+
+  it('offers no Kan for four equal tiles in the hand', () => {
+    const hands = ['147m258p369s1777z', JUNK, JUNK, JUNK];
+    expect(new Table({ hands, draws: '7z' }).can(0, 'kan')).toBe(true);
+    expect(new Table({ hands, draws: '7z' }, { rules }).can(0, 'kan')).toBe(false);
+  });
+
+  it('lets a player ron while Furiten', () => {
+    const hands = [JUNK, DRAGON_WAIT, JUNK, JUNK];
+    const table = new Table({ hands, draws: '9m6z5z' }, { rules });
+    table.discard('9m').passAll().discard('6z').passAll().discard('5z');
+    expect(viewFor(table.state, 1).furiten).toBe(true);
+    expect(eventTypes(table)).not.toContain('missed-win');
+    expect(table.take(1, 'ron').passAll().end.outcome).toMatchObject({ wins: [{ seat: 1 }] });
   });
 });
 

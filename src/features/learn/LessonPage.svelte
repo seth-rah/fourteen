@@ -96,7 +96,7 @@
       {:else if screen.type === 'table'}
         <TableScreen {screen} onfinished={advance} />
       {:else if screen.type === 'match'}
-        <MatchScreen onfinished={advance} />
+        <MatchScreen {screen} onfinished={advance} />
       {/if}
     {/key}
     {#if !endsItself}

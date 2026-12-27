@@ -9,6 +9,10 @@ export interface Rules {
   targetPoints: number;
   placementBonus: number[];
   tenpaiPool: number;
+  /** Whether players may use Pon, Chi and Kan. */
+  allowsCalls: boolean;
+  /** Whether Furiten blocks Ron. */
+  enforcesFuriten: boolean;
 }
 
 export const RIICHI_COST = 1000;
@@ -34,5 +38,21 @@ const THREE_PLAYER = {
 
 export function rulesFor(players: PlayerCount, length: MatchLength): Rules {
   const base = players === 4 ? FOUR_PLAYER : THREE_PLAYER;
-  return { ...base, placementBonus: [...base.placementBonus], length };
+  return {
+    ...base,
+    placementBonus: [...base.placementBonus],
+    length,
+    allowsCalls: true,
+    enforcesFuriten: true,
+  };
 }
+
+/** A game for players who don’t know calls yet. */
+export const firstGameRules = (): Rules => ({
+  ...rulesFor(4, 'east'),
+  allowsCalls: false,
+  enforcesFuriten: false,
+});
+
+export const isSimplified = ({ allowsCalls, enforcesFuriten }: Rules): boolean =>
+  !allowsCalls || !enforcesFuriten;

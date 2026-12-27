@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
-  import { chooseAction, type BotLevel } from '../../ai/bots';
+  import { botAction, type BotLevel } from '../../ai/bots';
   import { t } from '../../app/language.svelte';
   import { randomSeed } from '../../app/seed';
   import type { Text } from '../../content/types';
   import { learningNotice } from '../../content/learningNotice';
+  import { simplifiedRules } from '../../content/simplifiedRules';
   import { ui } from '../../content/ui';
-  import type { Rules } from '../../engine/rules';
+  import { isSimplified, type Rules } from '../../engine/rules';
   import LearningNotice from '../../ui/LearningNotice.svelte';
   import CloseUp from './CloseUp.svelte';
   import { Game } from './game.svelte';
@@ -17,6 +18,8 @@
   import LookUpButton from '../reference/LookUpButton.svelte';
   import MatchResult from './MatchResult.svelte';
   import type { Mishap } from './mishaps';
+  import NextHandNotes from './NextHandNotes.svelte';
+  import SimplifiedRulesNotice from './SimplifiedRulesNotice.svelte';
   import Stage from './Stage.svelte';
   import Table from './Table.svelte';
 
@@ -50,8 +53,12 @@
         rules,
         seed,
         viewer: seed % rules.players,
-        decide: (view) => chooseAction(view, level, seed),
+        decide: (view) => botAction(view, level, seed),
       }),
+  );
+  const hasSimplifiedRules = $derived(isSimplified(rules));
+  const tableTag = $derived(
+    t(hasSimplifiedRules ? simplifiedRules.tableTag : learningNotice.tableTag),
   );
   let showsNotice = $state(false);
   let review = $state<HTMLElement>();
@@ -73,6 +80,9 @@
 <Stage {game}>
   {#if !game.shownWins && (phase.type === 'handEnd' || phase.type === 'matchEnd')}
     <HandEnd end={phase.end} state={game.state} viewer={game.viewer}>
+      {#if hasSimplifiedRules && phase.type === 'handEnd'}
+        <NextHandNotes state={game.state} end={phase.end} viewer={game.viewer} />
+      {/if}
       <div bind:this={review} tabindex="-1">
         <HandReview mishaps={game.handMishaps} />
       </div>
@@ -102,7 +112,7 @@
       {#snippet menu()}
         <button type="button" class="tag" onclick={() => (showsNotice = true)}>
           <span aria-hidden="true">🎓</span>
-          {t(learningNotice.tableTag)}
+          {tableTag}
         </button>
         <label><input type="checkbox" bind:checked={coach} /> {t(ui.coach)}</label>
         <LookUpButton />
@@ -110,7 +120,8 @@
       {/snippet}
     </Table>
     {#if showsNotice}
-      <CloseUp label={t(learningNotice.tableTag)} onclose={() => (showsNotice = false)}>
+      <CloseUp label={tableTag} onclose={() => (showsNotice = false)}>
+        {#if hasSimplifiedRules}<SimplifiedRulesNotice />{/if}
         <LearningNotice listsAids />
       </CloseUp>
     {/if}

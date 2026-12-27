@@ -19,6 +19,7 @@ import type { MatchState } from '../engine/state';
 import { codeOf, parseTiles, type TileCode } from '../engine/tiles';
 import { forcedAction, viewFor } from '../engine/view';
 import { lessonsOf, tracks } from './index';
+import { standardTrack } from './standard';
 import { isExpected, LEARNER, scriptedRival } from './tableScript';
 import type { Screen, SkillId, SoloScreen, TableScreen } from './types';
 
@@ -266,6 +267,27 @@ function followInstructions(screen: TableScreen): { state: MatchState; offered: 
   expect(moves).toHaveLength(0);
   return { state, offered };
 }
+
+describe('full games', () => {
+  const lessons = lessonsOf(standardTrack);
+  const placeOf = (skill: SkillId) => lessons.findIndex(({ teaches }) => teaches.includes(skill));
+  const games = lessons.flatMap(({ screens }, place) =>
+    screens.flatMap((screen) => (screen.type === 'match' ? [{ place, screen }] : [])),
+  );
+  const calls = (['pon', 'chi', 'kan', 'kuikae'] as const).map(placeOf);
+
+  it('start without calls before they are taught, and with them right afterwards', () => {
+    expect(games.map(({ screen }) => Boolean(screen.isFirst))).toEqual([true, false]);
+    expect(games[0]!.place).toBe(Math.min(...calls) - 1);
+    expect(games[1]!.place).toBe(Math.max(...calls) + 1);
+  });
+
+  it('come before draws, defense and points are studied in detail', () => {
+    for (const skill of ['draws', 'defense', 'points'] as const) {
+      expect(placeOf(skill)).toBeGreaterThan(games[1]!.place);
+    }
+  });
+});
 
 describe('hands at the table', () => {
   it.each(tableScreens)('$name works out by following its instructions', ({ screen }) => {

@@ -31,20 +31,21 @@ export type SkillId =
   | 'furiten'
   | 'riichi-table'
   | 'dora'
+  | 'closed-game'
   | 'pon'
   | 'chi'
   | 'open-closed'
   | 'no-yaku-trap'
   | 'kan'
   | 'kuikae'
+  | 'full-game'
   | 'draws'
   | 'defense'
   | 'points'
   | 'fu'
   | 'more-yaku'
   | 'bigger-waits'
-  | 'sanma'
-  | 'full-game';
+  | 'sanma';
 
 export interface SayScreen {
   type: 'say';
@@ -132,6 +133,8 @@ export interface CompareScreen {
 export interface MatchScreen {
   type: 'match';
   text: Text;
+  /** Leaves out calls and Furiten, and explains after each hand how the game goes on. */
+  isFirst?: true;
 }
 
 export type Screen = (

@@ -1,5 +1,5 @@
 import { applyAction, legalActions, startMatch, startNextHand } from './match';
-import { rulesFor, type MatchLength } from './rules';
+import { rulesFor, type MatchLength, type Rules } from './rules';
 import type { Action, GameEvent, HandEnd, MatchState, Seat } from './state';
 import { codeOf, parseTiles, type PlayerCount, type TileCode } from './tiles';
 import type { WallScript } from './wall';
@@ -8,6 +8,8 @@ interface TableOptions {
   players?: PlayerCount;
   length?: MatchLength;
   seed?: number;
+  /** Replaces the normal rules for this number of players and this length. */
+  rules?: Rules;
 }
 
 /** Drives a match in tests by tile names instead of tile ids. */
@@ -15,8 +17,16 @@ export class Table {
   state: MatchState;
   events: GameEvent[] = [];
 
-  constructor(script: WallScript, { players = 4, length = 'east', seed = 1 }: TableOptions = {}) {
-    this.state = startMatch(rulesFor(players, length), seed, script).state;
+  constructor(
+    script: WallScript,
+    {
+      players = 4,
+      length = 'east',
+      seed = 1,
+      rules = rulesFor(players, length),
+    }: TableOptions = {},
+  ) {
+    this.state = startMatch(rules, seed, script).state;
   }
 
   get turn(): Seat {

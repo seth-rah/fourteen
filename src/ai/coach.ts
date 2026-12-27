@@ -30,6 +30,7 @@ import {
   shantenOf,
   threatsIn,
   unseenTiles,
+  waitsAfter,
   type DiscardOption,
   type Safety,
   type UsefulTile,
@@ -158,14 +159,22 @@ function whyThisSpeed(view: PlayerView, option: DiscardOption): Text {
     : fill(speed.close, counts);
 }
 
+/** Adds what is wrong with the wait when the discard leads to Furiten. */
+const withFuriten = (reason: Text, view: PlayerView, discardId: number): Text =>
+  waitsAfter(view, discardId).isFuriten ? join(reason, coachTexts.furitenAfter) : reason;
+
 function discardReason(view: PlayerView, action: ActionOf<'discard'>): Text {
   const tile = view.hand.find(({ id }) => id === action.tileId)!;
   const { option, isFolding } = planDiscard(view);
-  if (action.riichi) return fill(coachTexts.riichi, { n: option.usefulCount });
+  if (action.riichi) {
+    return withFuriten(fill(coachTexts.riichi, { n: option.usefulCount }), view, tile.id);
+  }
   if (view.players[view.seat]!.riichi) return coachTexts.locked;
   if (isFolding) return coachTexts.fold[safetyOf(tile, view)];
   if (lacksYaku(view)) return coachTexts.noYaku;
-  if (option.shanten === 0) return fill(coachTexts.tenpai, { n: option.usefulCount });
+  if (option.shanten === 0) {
+    return withFuriten(fill(coachTexts.tenpai, { n: option.usefulCount }), view, tile.id);
+  }
   if (!blocksOf(view)) return whyThisSpeed(view, option);
   return join(whyThisTile(view, tile), whyThisSpeed(view, option));
 }
@@ -187,6 +196,7 @@ function callReason(view: PlayerView): Text {
 function reasonFor(view: PlayerView, action: Action): Text {
   switch (action.type) {
     case 'ron':
+      return view.furiten ? coachTexts.winFuriten : coachTexts.win;
     case 'tsumo':
       return coachTexts.win;
     case 'discard':

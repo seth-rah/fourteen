@@ -427,8 +427,8 @@ export const ui = {
     de: 'Lektionen zum Wiederholen nach der Partie:',
   },
   lessonsToRepeat: {
-    en: 'Lessons that explain what went wrong in your game',
-    de: 'Diese Lektionen erklären, was in deiner Partie schiefging',
+    en: 'Lessons about what happened in your game',
+    de: 'Diese Lektionen passen zu deiner Partie',
   },
   returnToMenu: { en: 'Return to menu', de: 'Zurück zum Menü' },
   leaveGame: { en: 'Leave game', de: 'Partie verlassen' },

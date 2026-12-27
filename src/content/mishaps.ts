@@ -2,7 +2,7 @@ import type { SkillId } from '../tracks/types';
 import type { TermId } from './terms';
 import type { Text } from './types';
 
-/** What can go wrong in a hand: the story, and where the player can read and practise more. */
+/** What a player can learn from a hand: the story, and where the player can read and practise more. */
 interface MishapText {
   /** `{tile}` is the winning tile, `{own}` the player’s own discards that they waited for. */
   story: Text;
@@ -15,6 +15,14 @@ export const mishapTexts = {
     story: {
       en: '{tile} would have finished your hand, but you couldn’t Ron, because you were Furiten. You had discarded {own} earlier, and that blocks Ron on every tile you’re waiting for.',
       de: '{tile} hätte deine Hand vollendet, aber Ron war nicht erlaubt, weil du Furiten warst. Du hattest {own} früher selbst abgeworfen, und das sperrt Ron mit allen deinen Wartesteinen.',
+    },
+    entries: ['furiten'],
+    skills: ['furiten'],
+  },
+  wonWhileFuriten: {
+    story: {
+      en: 'You won by Ron with {tile} while you were Furiten. This game lets you do that, but in a normal game you couldn’t have won with this tile.',
+      de: 'Du hast mit {tile} durch Ron gewonnen, obwohl du Furiten warst. In dieser Partie ist das erlaubt, in einer normalen Partie wäre Ron gesperrt gewesen.',
     },
     entries: ['furiten'],
     skills: ['furiten'],

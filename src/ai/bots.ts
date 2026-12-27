@@ -304,3 +304,11 @@ export function chooseAction(view: PlayerView, level: BotLevel, seed: number): A
   const rng = createRng(seedFor(view, seed));
   return view.offered ? answerOffer(view, level, rng) : ownTurn(view, level, rng);
 }
+
+/** Leaves out a Ron that only simplified rules allow, so that Genbutsu stay safe. */
+const heedFuriten = (view: PlayerView): PlayerView =>
+  view.furiten ? { ...view, legal: view.legal.filter(({ type }) => type !== 'ron') } : view;
+
+/** What a bot does at the table. */
+export const botAction = (view: PlayerView, level: BotLevel, seed: number): Action =>
+  chooseAction(heedFuriten(view), level, seed);

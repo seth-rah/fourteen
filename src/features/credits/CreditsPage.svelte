@@ -11,8 +11,11 @@
 {#each creditGroups as { title, credits } (title.en)}
   <h2>{t(title)}</h2>
   <ul>
-    {#each credits as { name, url, note } (url)}
-      <li><a href={url}>{name}</a> <span>{t(note)}</span></li>
+    {#each credits as { name, url, note } (name)}
+      <li>
+        {#if url}<a href={url}>{name}</a>{:else}{name}{/if}
+        <span>{t(note)}</span>
+      </li>
     {/each}
   </ul>
 {/each}
