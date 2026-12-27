@@ -263,21 +263,58 @@ it('names tenpai and Riichi as the goal, and says when the hand is good enough f
   expect(page).toHaveTextContent(wording(tileBlocks.ready.riichi));
 }, 15_000);
 
-it('remembers for each tutorial whether blocks are shown, and starts without them in the craft one', async () => {
+it('deals a hand without blocks, then sorts it into blocks by itself', async () => {
+  await openApp('#/learn/standard/mini-hands');
+  expect(await screen.findByRole('button', { name: tileBlocks.show.en })).toBeVisible();
+  expect(within(hand()).queryByRole('list')).not.toBeInTheDocument();
+  expect(
+    await screen.findByRole('button', { name: tileBlocks.hide.en }, { timeout: 3000 }),
+  ).toBeVisible();
+  expect(within(hand()).getAllByRole('list')).not.toHaveLength(0);
+});
+
+it('waits with sorting a new hand until all of it is on the screen', async () => {
+  let scrollTo = (_shareOnScreen: number) => {};
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(report: (entries: { intersectionRatio: number }[]) => void) {
+        scrollTo = (intersectionRatio) => report([{ intersectionRatio }]);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  await openApp('#/learn/standard/mini-hands');
+  await screen.findByRole('list', { name: ui.yourHand.en });
+  scrollTo(0.5);
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  expect(within(hand()).queryByRole('list')).not.toBeInTheDocument();
+
+  scrollTo(1);
+  await waitFor(() => expect(within(hand()).getAllByRole('list')).not.toHaveLength(0), {
+    timeout: 3000,
+  });
+  vi.unstubAllGlobals();
+}, 10_000);
+
+it('sorts a new hand at once when the player asks for the blocks', async () => {
+  await openApp('#/learn/standard/mini-hands');
+  await userEvent.click(await screen.findByRole('button', { name: tileBlocks.show.en }));
+  expect(within(hand()).getAllByRole('list')).not.toHaveLength(0);
+  expect(screen.getByRole('button', { name: tileBlocks.hide.en })).toBeVisible();
+});
+
+it('shows blocks in both tutorials, and keeps them hidden once the player hides them', async () => {
   const toggle = (name: string) => screen.findByRole('button', { name });
   await openApp('#/learn/craft/gather');
   await userEvent.click(await toggle(houseParts.show.en));
-  expect(await toggle(houseParts.hide.en)).toBeVisible();
-
-  window.location.hash = '#/learn/standard/mini-hands';
-  await userEvent.click(await toggle(tileBlocks.hide.en));
-  window.location.hash = '#/learn/standard/first-win';
-  expect(await toggle(tileBlocks.show.en)).toBeVisible();
-
-  window.location.hash = '#/learn/craft/gather';
   await userEvent.click(await toggle(houseParts.hide.en));
+  expect(await toggle(houseParts.show.en)).toBeVisible();
+
   window.location.hash = '#/learn/standard/mini-hands';
   await userEvent.click(await toggle(tileBlocks.show.en));
+  expect(await toggle(tileBlocks.hide.en)).toBeVisible();
 });
 
 /** The sentence above the hand that tells what just happened, tiles included. */

@@ -9,3 +9,18 @@ window.matchMedia = (media) =>
     addListener: () => {},
     removeListener: () => {},
   }) as MediaQueryList;
+
+/** For the same reason everything is on the screen, unless a test scrolls it away. */
+window.IntersectionObserver = class {
+  constructor(private readonly report: IntersectionObserverCallback) {}
+  observe() {
+    this.report([{ intersectionRatio: 1 } as IntersectionObserverEntry], this);
+  }
+  unobserve() {}
+  disconnect() {}
+  takeRecords = () => [];
+  root = null;
+  rootMargin = '';
+  scrollMargin = '';
+  thresholds = [];
+};

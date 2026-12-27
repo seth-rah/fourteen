@@ -1,11 +1,12 @@
 <script module lang="ts">
   /** Stays as the player left it from one hand to the next. */
-  const showsBlocks = $state({ standard: true, craft: false });
+  let showsBlocks = $state(true);
 </script>
 
 <script lang="ts">
   import { untrack } from 'svelte';
   import { t } from '../../../app/language.svelte';
+  import { watchWhetherInView } from '../../../app/scrolling';
   import { randomSeed } from '../../../app/seed';
   import { fill } from '../../../content/fill';
   import { houseLines, houseParts, tileBlocks, type GoalKind } from '../../../content/handBlocks';
@@ -39,6 +40,9 @@
   let { screen, onsolved }: { screen: SoloScreen; onsolved: () => void } = $props();
 
   const LOCKED_DISCARD_DELAY = 700;
+  type Phase = 'dealt' | 'waiting' | 'arriving' | 'settled';
+
+  const UNSORTED_TIME = 1500;
   const DRAW_TIME = 500;
   /** After declaring Riichi there is nothing left to do but read what the hand waits for. */
   const READ_TIME = 3000;
@@ -53,23 +57,23 @@
   let hintId = $state<number | null>(null);
   let selectedId = $state<number | null>(null);
   let declares = $state(false);
-  /** After a discard, the next tile is on its way, then stands on the right, then is in its place. */
-  let phase = $state<'waiting' | 'arriving' | 'settled'>('arriving');
+  /**
+   * A new hand is first seen without its blocks. After a discard, the next tile is on its way, then
+   * stands on the right, then is in its place.
+   */
+  let phase = $state<Phase>(showsBlocks ? 'dealt' : 'settled');
+  /** Nobody would see the blocks form while a part of the hand is off the screen. */
+  let isHandInView = $state(false);
   let hasJustDeclared = $state(false);
   let hasSeenWin = $state(false);
   /** The winning tile, if it fitted none of the unfinished blocks on screen. */
   let hiddenWin = $state.raw<WinningSplit>();
-  let blocksNow = $state.raw(
-    soloBlocks(
-      untrack(() => game),
-      { withDrawn: false },
-    ),
-  );
+  let blocksNow = $state.raw(untrack(() => soloBlocks(game)));
   let solo = $state<HTMLElement>();
 
   const themed = useTileSkin();
-  const track = themed.isThemed ? 'craft' : 'standard';
   const isSettled = $derived(phase === 'settled');
+  const canHurry = $derived(phase === 'dealt' || (phase === 'arriving' && !game.riichi));
   const lines = $derived(themed.skin ? { ...ui, ...houseLines } : ui);
   const blockTexts = $derived(themed.skin ? houseParts : tileBlocks);
   const setbackTexts = $derived<Record<Setback, Text>>({
@@ -107,7 +111,7 @@
   });
 
   const parts = $derived.by((): HandPart[] | undefined => {
-    if (!showsBlocks[track]) return undefined;
+    if (!showsBlocks || phase === 'dealt') return undefined;
     const { blocks, loose } = blocksNow;
     const { kinds, unfinished, looseTile, looseTiles } = blockTexts;
     const inBlocks = blocks.map(({ id, tiles, isFinished }): HandPart => {
@@ -187,6 +191,11 @@
     if (!isWon) goalLines = describeGoal();
   }
 
+  function toggleBlocks() {
+    if (phase === 'dealt') settle();
+    else showsBlocks = !showsBlocks;
+  }
+
   /** Points at the best discard and shows the blocks that speak for it. */
   function advise() {
     if (phase === 'waiting') return;
@@ -210,14 +219,20 @@
     warning = null;
   }
 
+  function nextStep(current: Exclude<Phase, 'settled'>) {
+    if (current === 'dealt') return { delay: UNSORTED_TIME, goOn: settle };
+    if (current === 'arriving') return { delay: ARRIVE_TIME, goOn: settle };
+    const landsLater = showsBlocks && (!game.riichi || isSoloWon(game));
+    return {
+      delay: hasJustDeclared && showsBlocks ? READ_TIME : DRAW_TIME,
+      goOn: landsLater ? () => (phase = 'arriving') : settle,
+    };
+  }
+
   $effect(() => {
-    if (phase === 'settled') return;
-    const landsLater = showsBlocks[track] && (!game.riichi || isSoloWon(game));
-    const drawTime = hasJustDeclared && showsBlocks[track] ? READ_TIME : DRAW_TIME;
-    const timer =
-      phase === 'waiting' && landsLater
-        ? setTimeout(() => (phase = 'arriving'), drawTime)
-        : setTimeout(settle, phase === 'waiting' ? drawTime : ARRIVE_TIME);
+    if (phase === 'settled' || (phase === 'dealt' && !isHandInView)) return;
+    const { delay, goOn } = nextStep(phase);
+    const timer = setTimeout(goOn, delay);
     return () => clearTimeout(timer);
   });
 
@@ -228,7 +243,7 @@
         hasSeenWin = true;
         onsolved();
       },
-      showsBlocks[track] ? BLOCKS_LOOK_TIME : LOOK_TIME,
+      showsBlocks ? BLOCKS_LOOK_TIME : LOOK_TIME,
     );
     return () => clearTimeout(timer);
   });
@@ -255,7 +270,7 @@
   {#if hasSeenWin}
     <p class="done" role="status">{t(ui.handComplete)}</p>
     {@render whatHappened()}
-    {#if hiddenWin && showsBlocks[track]}
+    {#if hiddenWin && showsBlocks}
       {@const { tile, blocks: split } = hiddenWin}
       <p class="split">
         <RichText
@@ -303,26 +318,28 @@
         {t(lines.tilesAway, { n: away + 1 })}
       {/if}
     </p>
-    {#if parts}
-      <p role="status">
+    {#if showsBlocks}
+      <p class:unknown={!parts} role="status">
         <RichText text={fill(blockTexts.count, { n: finishedCount, total: blocksNow.total })} />
       </p>
     {/if}
-    <PlayableHand
-      label={t(ui.yourHand)}
-      tiles={phase === 'waiting' ? game.hand.filter(({ id }) => id !== game.drawnId) : game.hand}
-      {parts}
-      drawnId={game.drawnId}
-      labelsDrawn
-      awaitsDraw={phase === 'waiting'}
-      bind:selectedId
-      allowed={isAllowed}
-      highlightedIds={isWon && isSettled ? [game.drawnId] : hintId === null ? [] : [hintId]}
-      disabled={warning !== null || game.riichi || !isSettled || isWon}
-      onhurry={phase === 'arriving' && !game.riichi ? settle : undefined}
-      ondiscard={tryDiscard}
-    />
-    {#if parts}
+    <div {@attach watchWhetherInView((isInView) => (isHandInView = isInView))}>
+      <PlayableHand
+        label={t(ui.yourHand)}
+        tiles={phase === 'waiting' ? game.hand.filter(({ id }) => id !== game.drawnId) : game.hand}
+        {parts}
+        drawnId={game.drawnId}
+        labelsDrawn
+        awaitsDraw={phase === 'waiting'}
+        bind:selectedId
+        allowed={isAllowed}
+        highlightedIds={isWon && isSettled ? [game.drawnId] : hintId === null ? [] : [hintId]}
+        disabled={warning !== null || game.riichi || !isSettled || isWon}
+        onhurry={canHurry ? settle : undefined}
+        ondiscard={tryDiscard}
+      />
+    </div>
+    {#if showsBlocks}
       <div class="goal" class:unknown={hidesGoal}>
         {#each goalLines as line, index (index)}<p><RichText text={line} /></p>{/each}
       </div>
@@ -351,12 +368,8 @@
       {@const isOver = game.riichi || isWon}
       <p class="help" class:unknown={isOver} class:urgent={mustDeclare}>{t(help)}</p>
       <div class="actions" class:unknown={isOver}>
-        <button
-          class="button"
-          type="button"
-          onclick={() => (showsBlocks[track] = !showsBlocks[track])}
-        >
-          {t(showsBlocks[track] ? blockTexts.hide : blockTexts.show)}
+        <button class="button" type="button" onclick={toggleBlocks}>
+          {t(parts ? blockTexts.hide : blockTexts.show)}
         </button>
         {#if canRiichi}
           <button

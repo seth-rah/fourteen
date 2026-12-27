@@ -38,8 +38,8 @@ Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.
 
 `src/engine/arrangement.ts` splits a hand into blocks and judges a split; hints, drills and lessons share it.
 Practice hands (`solo` screens, `src/engine/solo.ts`) lead to groups and a pair, never to a special hand such as Chiitoitsu.
-`src/engine/soloBlocks.ts` sorts them into blocks. These are on screen from the start, in the craft track only after
-pressing the button. One pair counts as finished, every further pair is unfinished until it is a triplet.
+`src/engine/soloBlocks.ts` sorts them into blocks. A new hand is dealt without them and sorted once all of it has been on the screen for a moment; the player can hide them. One pair counts
+as finished, every further pair is unfinished until it is a triplet.
 Blocks that are on screen stay together, unless that would cost a tile or a finished group. Only the hint and a warning regroup them.
 In Tenpai the screen names every winning tile, and shows the other split for tiles that fit no unfinished block (`hiddenWins`).
 `src/ui/glide.svelte.ts` moves everything that has `data-glide` from its old to its new place. Movement started from code
