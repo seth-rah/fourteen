@@ -3,6 +3,7 @@
   import { linkTo, route } from '../../app/router.svelte';
   import { progress } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
+  import WorkInProgressTag from '../../ui/WorkInProgressTag.svelte';
   import DrillRound from './DrillRound.svelte';
   import { drillById, drills } from './drills';
 
@@ -12,7 +13,10 @@
 {#if drill}
   {#key drill.id}<DrillRound {drill} />{/key}
 {:else}
-  <h1>{t(ui.drills)}</h1>
+  <div class="title">
+    <h1>{t(ui.drills)}</h1>
+    <WorkInProgressTag />
+  </div>
   <ul>
     {#each drills as { id, title, hint, cards } (id)}
       {@const best = progress.drillBest[id]}
@@ -35,6 +39,13 @@
 {/if}
 
 <style>
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.7rem;
+    align-items: center;
+  }
+
   ul {
     display: grid;
     gap: 0.5rem;

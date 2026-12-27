@@ -7,3 +7,9 @@ export function scrollIntoReach(element: HTMLElement) {
     behavior: prefersStillness() ? 'instant' : 'smooth',
   });
 }
+
+/** Shows content that has taken the place of other content from its beginning, like a new page. */
+export function showFromTop(beginning?: HTMLElement) {
+  beginning?.focus({ preventScroll: true });
+  scrollTo(0, 0);
+}

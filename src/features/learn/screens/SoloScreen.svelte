@@ -44,6 +44,8 @@
   const READ_TIME = 3000;
   const ARRIVE_TIME = 700;
   const LOOK_TIME = 1400;
+  /** Long enough to see the winning tile join its block, and then the finished hand. */
+  const BLOCKS_LOOK_TIME = 2400;
   const FULL_HAND = 14;
 
   let game = $state.raw(startSolo({ ...untrack(() => screen.setup), seed: randomSeed() }));
@@ -221,10 +223,13 @@
 
   $effect(() => {
     if (!isWon || !isSettled || hasSeenWin) return;
-    const timer = setTimeout(() => {
-      hasSeenWin = true;
-      onsolved();
-    }, LOOK_TIME);
+    const timer = setTimeout(
+      () => {
+        hasSeenWin = true;
+        onsolved();
+      },
+      showsBlocks[track] ? BLOCKS_LOOK_TIME : LOOK_TIME,
+    );
     return () => clearTimeout(timer);
   });
 
@@ -308,6 +313,7 @@
       tiles={phase === 'waiting' ? game.hand.filter(({ id }) => id !== game.drawnId) : game.hand}
       {parts}
       drawnId={game.drawnId}
+      labelsDrawn
       awaitsDraw={phase === 'waiting'}
       bind:selectedId
       allowed={isAllowed}

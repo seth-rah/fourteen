@@ -37,6 +37,12 @@ it('names all three winning tiles of five numbers in a row, and explains the one
 
   expect(container).toHaveTextContent(wording(tileBlocks.otherSplit));
 
-  await waitFor(() => expect(onsolved).toHaveBeenCalled(), { timeout: 8000 });
+  const winningBlock = () =>
+    within(screen.getByRole('list', { name: ui.yourHand.en }))
+      .getAllByRole('list', { name: tileBlocks.kinds.sequence.en })
+      .find((block) => within(block).queryByRole('button', { description: ui.drawn.en }));
+  await waitFor(() => expect(winningBlock()).toBeVisible(), { timeout: 6000 });
+  expect(onsolved).not.toHaveBeenCalled();
+  await waitFor(() => expect(onsolved).toHaveBeenCalled(), { timeout: 10_000 });
   expect(container).toHaveTextContent(wording(tileBlocks.wonByOtherSplit));
 }, 15_000);

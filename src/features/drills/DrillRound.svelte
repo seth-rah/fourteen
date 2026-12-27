@@ -3,8 +3,10 @@
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
   import { randomSeed } from '../../app/seed';
+  import { showFromTop } from '../../app/scrolling';
   import { recordDrillScore, settings } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
+  import WorkInProgressTag from '../../ui/WorkInProgressTag.svelte';
   import { createRng } from '../../engine/rng';
   import RichText from '../../ui/RichText.svelte';
   import type { Card } from './card';
@@ -35,8 +37,8 @@
     if (position === cards.length) recordDrillScore(drill.id, score);
   }
 
-  const takeFocus = (element: HTMLElement) => {
-    if (round > 0 || position > 0) element.focus();
+  const startAfresh = (element: HTMLElement) => {
+    if (round > 0 || position > 0) showFromTop(element);
   };
 
   function restart() {
@@ -49,7 +51,10 @@
 </script>
 
 <p class="back"><a href={linkTo('drills')}>← {t(ui.drills)}</a></p>
-<h1>{t(drill.title)}</h1>
+<div class="title">
+  <h1>{t(drill.title)}</h1>
+  <WorkInProgressTag />
+</div>
 {#if drill.note}<p class="note"><RichText text={drill.note} /></p>{/if}
 {#if !isChoosing}
   <progress max={cards.length} value={position} aria-label={t(ui.roundProgress)}></progress>
@@ -63,10 +68,10 @@
 {:else if card}
   {#if isRepeat}<p class="repeat">{t(ui.onceMore)}</p>{/if}
   {#key `${round}-${position}`}
-    <div tabindex="-1" {@attach takeFocus}><DrillCard {card} onnext={next} /></div>
+    <div tabindex="-1" {@attach startAfresh}><DrillCard {card} onnext={next} /></div>
   {/key}
 {:else}
-  <section tabindex="-1" {@attach takeFocus}>
+  <section tabindex="-1" {@attach startAfresh}>
     <p role="status">
       <strong>{t(ui.drillResult, { score, total: drill.cards })}</strong>
     </p>
@@ -85,8 +90,16 @@
     margin: 0.5rem 0;
   }
 
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.7rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
   h1 {
-    margin: 0 0 0.6rem;
+    margin: 0;
     font-size: 1.5rem;
   }
 

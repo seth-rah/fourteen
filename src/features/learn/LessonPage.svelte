@@ -2,7 +2,7 @@
   import { tick, untrack } from 'svelte';
   import { t } from '../../app/language.svelte';
   import { linkTo } from '../../app/router.svelte';
-  import { scrollIntoReach } from '../../app/scrolling';
+  import { scrollIntoReach, showFromTop } from '../../app/scrolling';
   import { completeLesson, progress } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
   import { suggestNext } from '../../tracks';
@@ -31,8 +31,8 @@
   const canContinue = $derived(isSolved || screen?.type === 'say' || screen?.type === 'compare');
   /** These bring their own way to continue. */
   const endsItself = $derived(screen?.type === 'table' || screen?.type === 'match');
-  /** The instruction of a hand has done its job once the hand is won. */
-  const showsInstruction = $derived(!(screen?.type === 'solo' && isSolved));
+  /** The win takes the place of the hand and its instruction. */
+  const showsWin = $derived(screen?.type === 'solo' && isSolved);
   const next = $derived(isFinished ? suggestNext(track, progress.skills) : undefined);
 
   let text = $state<HTMLElement>();
@@ -44,7 +44,7 @@
       completeLesson(`${track.id}/${lesson.id}`, lesson.teaches);
     }
     await tick();
-    text?.focus();
+    showFromTop(text);
   }
 
   let continueButton = $state<HTMLElement>();
@@ -52,7 +52,8 @@
   async function solve() {
     isSolved = true;
     await tick();
-    if (continueButton) scrollIntoReach(continueButton);
+    if (showsWin) showFromTop();
+    else if (continueButton) scrollIntoReach(continueButton);
   }
 
   if (untrack(() => track.skin)) {
@@ -72,7 +73,7 @@
 
 {#if screen}
   <section>
-    {#if showsInstruction}
+    {#if !showsWin}
       <p class="text" tabindex="-1" bind:this={text}>
         <RichText text={screen.text} namesYakuInFull />
       </p>

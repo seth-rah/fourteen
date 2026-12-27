@@ -212,6 +212,20 @@ describe('the dictionary', () => {
   });
 });
 
+describe('drills', () => {
+  it('are marked as work in progress on the front page, in their list and in a round', async () => {
+    await openApp('/#/');
+    expect(screen.getByRole('link', { name: startingWith(ui.drills) })).toHaveTextContent(
+      ui.workInProgress.en,
+    );
+    for (const page of ['/#/drills', '/#/drills/tiles']) {
+      document.body.innerHTML = '';
+      await openApp(page);
+      expect(screen.getByRole('main')).toHaveTextContent(ui.workInProgress.en);
+    }
+  });
+});
+
 describe('credits', () => {
   const creditsLink = () => screen.queryByRole('link', { name: ui.credits.en });
 

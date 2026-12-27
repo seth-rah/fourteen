@@ -72,6 +72,14 @@ it('brings the way onward onto the screen after an answer', async () => {
   );
 });
 
+it('starts every screen of a lesson at the top of the page', async () => {
+  await openApp('#/learn/standard/sequences');
+  const scrolledTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  await press(ui.continue.en);
+  await waitFor(() => expect(scrolledTo).toHaveBeenLastCalledWith(0, 0));
+  scrolledTo.mockRestore();
+});
+
 it('explains why the chosen answer is wrong and why the right one is right', async () => {
   await openApp('#/learn/standard/sequences');
   await press(ui.continue.en);
@@ -131,7 +139,7 @@ async function buildUntilOneTileIsMissing() {
   await screen.findByRole('button', { name: 'Riichi' }, { timeout: 3000 });
 }
 
-it('warns before breaking a finished block and lets the player keep the tile', async () => {
+it('warns before breaking a finished block, and shows the win from the top of the page', async () => {
   await buildUntilOneTileIsMissing();
 
   const instruction = lesson('riichi').screens[riichiHand]!.text.en;
@@ -143,12 +151,15 @@ it('warns before breaking a finished block and lets the player keep the tile', a
   await press(ui.takeBack.en);
   expect(inHand('2 Man')).toBeVisible();
 
+  const scrolledTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   await press('Riichi');
   await discard('9 Pin');
-  expect(await screen.findByText(ui.handComplete.en, {}, { timeout: 8000 })).toBeVisible();
+  expect(await screen.findByText(ui.handComplete.en, {}, { timeout: 10_000 })).toBeVisible();
   expect(
     screen.getByRole('heading', { level: 3, name: new RegExp(`Riichi.*${terms.riichi.en}`) }),
   ).toBeVisible();
+  await waitFor(() => expect(scrolledTo).toHaveBeenLastCalledWith(0, 0));
+  scrolledTo.mockRestore();
   expect(screen.queryByText('Chi')).not.toBeInTheDocument();
   expect(screen.queryByText(instruction)).not.toBeInTheDocument();
 }, 15_000);
@@ -208,7 +219,7 @@ const listsWith = (tile: string) =>
     .getAllByRole('list')
     .filter((list) => within(list).queryByRole('button', { name: tile }));
 
-it('shows a drawn tile on its own before it joins a block, and marks it until the discard', async () => {
+it('shows a drawn tile on its own before it joins a block, and marks it until the discard, with or without blocks', async () => {
   await openRiichiHand();
   await discard('9 Man');
   await waitFor(() => expect(inHand('5 Pin')).toBeVisible(), { timeout: 3000 });
@@ -216,7 +227,15 @@ it('shows a drawn tile on its own before it joins a block, and marks it until th
 
   await untilDrawn('5 Pin');
   expect(listsWith('5 Pin').map(tilesIn)).toEqual([['4 Pin', '5 Pin', '6 Pin']]);
-  expect(inHand('5 Pin')).toHaveAccessibleDescription(ui.drawn.en);
+  const marked = () => within(hand()).getAllByRole('button', { description: ui.drawn.en });
+  expect(marked()).toEqual([inHand('5 Pin')]);
+  expect(within(hand()).getByText(ui.drawn.en)).toBeVisible();
+
+  await press(tileBlocks.hide.en);
+  expect(marked()).toEqual([inHand('5 Pin')]);
+  expect(within(hand()).getByText(ui.drawn.en)).toBeVisible();
+  await press(tileBlocks.show.en);
+  expect(marked()).toEqual([inHand('5 Pin')]);
 
   await discard('1 Pin');
   expect(inHand('5 Pin')).not.toHaveAccessibleDescription();

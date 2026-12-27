@@ -25,6 +25,8 @@
     parts?: HandPart[];
     /** Shown apart from the rest. */
     drawnId?: number | null;
+    /** Writes on the drawn tile that it is the drawn one. */
+    labelsDrawn?: boolean;
     selectedId?: number | null;
     /** Tiles that may be discarded; all when absent. */
     allowed?: (id: number) => boolean;
@@ -43,6 +45,7 @@
     tiles,
     parts,
     drawnId = null,
+    labelsDrawn = false,
     selectedId = $bindable(null),
     allowed = () => true,
     highlightedIds = [],
@@ -54,6 +57,8 @@
   }: Props = $props();
 
   let list = $state<HTMLElement>();
+  /** The drawn tile that has faded in already, so that it does not do so again in another layout. */
+  let arrivedId = $state<number | null>(null);
 
   const { nameOf } = useTileSkin();
 
@@ -79,9 +84,11 @@
     ondiscard(id);
   }
 
+  const hasLabel = ({ id }: TileData) => labelsDrawn && id === drawnId;
+
   const noteOn = (tile: TileData) => {
     if (isDora(tile)) return 'Dora';
-    return parts && tile.id === drawnId ? t(ui.drawn) : undefined;
+    return hasLabel(tile) ? t(ui.drawn) : undefined;
   };
 
   const stateOf = (id: number) => {
@@ -103,6 +110,9 @@
   >
     <Tile tile={codeOf(tile)} state={stateOf(tile.id)} isDora={isDora(tile)} />
   </button>
+  {#if hasLabel(tile)}
+    <span class="tag" data-glide="tag" data-fades aria-hidden="true">{t(ui.drawn)}</span>
+  {/if}
 {/snippet}
 
 <ul class:sorted={parts} aria-label={label} tabindex="-1" bind:this={list}>
@@ -117,14 +127,7 @@
         ></span>
         <ul class="tiles" aria-label={part.label}>
           {#each part.tiles as tile (tile.id)}
-            <li>
-              {@render handTile(tile)}
-              {#if tile.id === drawnId}
-                <span class="tag" data-glide="tag" data-fades aria-hidden="true">
-                  {t(ui.drawn)}
-                </span>
-              {/if}
-            </li>
+            <li>{@render handTile(tile)}</li>
           {/each}
         </ul>
         <span class="name" data-glide="name-{part.id}-{part.kind}" data-fades aria-hidden="true">
@@ -134,11 +137,26 @@
       </li>
     {/each}
     <li class="spot" class:taken={arriving}>
-      {#if arriving}<span class="arriving">{@render handTile(arriving)}</span>{/if}
+      {#if arriving}
+        <span
+          class="arriving"
+          class:arrives={drawnId !== arrivedId}
+          onanimationend={() => (arrivedId = drawnId)}
+        >
+          {@render handTile(arriving)}
+        </span>
+      {/if}
     </li>
   {:else}
     {#each ordered as tile (tile.id)}
-      <li class:drawn={tile.id === drawnId}>{@render handTile(tile)}</li>
+      {@const isDrawn = tile.id === drawnId}
+      <li
+        class:drawn={isDrawn}
+        class:arrives={isDrawn && drawnId !== arrivedId}
+        onanimationend={isDrawn ? () => (arrivedId = drawnId) : undefined}
+      >
+        {@render handTile(tile)}
+      </li>
     {/each}
   {/if}
   {#if awaitsDraw && !parts}<li class="drawn gap"></li>{/if}
@@ -231,13 +249,16 @@
   }
 
   .arriving {
+    position: relative;
     display: flex;
+  }
+
+  .arrives {
     animation: arrive 250ms ease-out;
   }
 
   .drawn {
     margin-left: calc(var(--hand-tile) * 0.3);
-    animation: arrive 200ms ease-out;
   }
 
   .gap {

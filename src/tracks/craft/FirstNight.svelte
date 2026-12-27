@@ -1,6 +1,7 @@
 <script lang="ts">
   import { notOfficialMinecraft } from '../../content/notices';
   import { t } from '../../app/language.svelte';
+  import { showFromTop } from '../../app/scrolling';
   import { settings } from '../../app/store.svelte';
   import CraftingTable from './CraftingTable.svelte';
   import { itemNames } from './items';
@@ -25,6 +26,10 @@
     isChestOpen = true;
     bag['bamboo-planks'] = (bag['bamboo-planks'] ?? 0) + 1;
   }
+
+  $effect(() => {
+    if (isComplete || isRevealed) showFromTop();
+  });
 
   $effect(() => {
     document.documentElement.lang = settings.language;

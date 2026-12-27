@@ -6,17 +6,26 @@
   import Hand from '../../ui/Hand.svelte';
   import LearningNotice from '../../ui/LearningNotice.svelte';
   import Tile from '../../ui/Tile.svelte';
+  import WorkInProgressTag from '../../ui/WorkInProgressTag.svelte';
   import type { Text } from '../../content/types';
   import InstallHint from './InstallHint.svelte';
 
+  interface Section {
+    path: string;
+    title: Text;
+    hint: Text;
+    tile: TileCode;
+    isUnfinished?: boolean;
+  }
+
   const winningHand = parseTiles('123m406p789s777z22z');
 
-  const sections: { path: string; title: Text; hint: Text; tile: TileCode }[] = [
+  const sections: Section[] = [
     { path: 'learn', title: ui.tutorial, hint: ui.tutorialHint, tile: '1p' },
     { path: 'yaku', title: ui.yaku, hint: ui.yakuHint, tile: '6z' },
     { path: 'scoring', title: ui.scoring, hint: ui.scoringHint, tile: '8p' },
     { path: 'dictionary', title: ui.dictionary, hint: ui.dictionaryHint, tile: '1s' },
-    { path: 'drills', title: ui.drills, hint: ui.drillsHint, tile: '3m' },
+    { path: 'drills', title: ui.drills, hint: ui.drillsHint, tile: '3m', isUnfinished: true },
     { path: 'play', title: ui.play, hint: ui.playHint, tile: '1z' },
   ];
 </script>
@@ -34,7 +43,10 @@
     <a href={linkTo(section.path)}>
       <span class="icon" aria-hidden="true"><Tile tile={section.tile} marks={false} /></span>
       <span>
-        <strong>{t(section.title)}</strong>
+        <strong>
+          {t(section.title)}
+          {#if section.isUnfinished}<WorkInProgressTag />{/if}
+        </strong>
         <span class="hint">{t(section.hint)}</span>
       </span>
     </a>

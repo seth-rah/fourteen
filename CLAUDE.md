@@ -51,7 +51,7 @@ are at 80% through `--tile-scale`, and the display of a win on a phone at 85%. O
 room, rows wrap or the content becomes an overlay.
 
 Drill cards come from seeded makers in `src/features/drills/makers/`. The first option of a question card is
-always the right one; the screen shuffles them. Each card names its `topic`, so that a round does not repeat it.
+always the right one; the screen shuffles them. Drills carry a `WorkInProgressTag` until a person has reviewed them. Each card names its `topic`, so that a round does not repeat it.
 Hands for the yaku drill come from one recipe per yaku in `makers/yakuHands.ts`.
 
 The dictionary shows its list and the open entry side by side from 60rem (`src/app/wideScreen.ts`), and one of the two below that.
@@ -60,6 +60,9 @@ A filter may switch the open entry, a search never does.
 Dictionary, yaku and scoring open in a window on top of a game, lesson or drill (`src/features/reference/`), because
 leaving the page would end it. `ReferenceHost` sends every link to these pages there, so they take their `path` as a
 prop and never read `route`. `craft/` has no such window.
+
+Content that takes the place of other content without a new address, such as the next screen of a lesson, the next card of a
+drill or a win, starts at the top through `showFromTop` (`src/app/scrolling.ts`). The router does the same for new addresses.
 
 `src/app/updates.ts` shows a new version without any action of the player: at once, or at the next change of page while a
 game, lesson or drill is running.

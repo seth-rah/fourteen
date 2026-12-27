@@ -396,6 +396,13 @@ describe('a round', () => {
     return shown;
   }
 
+  it('starts every card at the top of the page', async () => {
+    const scrolledTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    await answer(true);
+    expect(scrolledTo).toHaveBeenLastCalledWith(0, 0);
+    scrolledTo.mockRestore();
+  });
+
   it('brings a missed card back at the end and keeps the best score', async () => {
     const missed = await answer(false);
     for (let card = 1; card < 10; card++) await answer(true);

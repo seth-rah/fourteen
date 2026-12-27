@@ -28,6 +28,7 @@ export const ui = {
     de: 'Alle Begriffe zum Nachschlagen.',
   },
   drills: { en: 'Drills', de: 'Übungen' },
+  workInProgress: { en: 'Work in progress', de: 'In Arbeit' },
   drillsHint: {
     en: 'Practise with short questions and exercises.',
     de: 'Übe mit kurzen Fragen und Aufgaben.',
