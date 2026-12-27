@@ -84,6 +84,13 @@
     ondiscard(id);
   }
 
+  const OCCUPIED = 'button, a, input, select, label, summary, dialog, [role="dialog"], [popover]';
+
+  /** Safari on phones sends no click for an empty place, and scrolling never ends in this event. */
+  function deselectOnEmptyPlace({ target }: PointerEvent) {
+    if (target instanceof Element && !target.closest(OCCUPIED)) selectedId = null;
+  }
+
   const hasLabel = ({ id }: TileData) => labelsDrawn && id === drawnId;
 
   const noteOn = (tile: TileData) => {
@@ -114,6 +121,8 @@
     <span class="tag" data-glide="tag" data-fades aria-hidden="true">{t(ui.drawn)}</span>
   {/if}
 {/snippet}
+
+<svelte:window onpointerup={deselectOnEmptyPlace} />
 
 <ul class:sorted={parts} aria-label={label} tabindex="-1" bind:this={list}>
   {#if parts}

@@ -244,6 +244,16 @@ it('compares the selected tile with the advised one and closes after the move', 
   expect(screen.queryByRole('region', { name: ui.hint.en })).not.toBeInTheDocument();
 });
 
+it('deselects a tile when the player taps an empty place, but not when they use a button', async () => {
+  sitDown(4, '234p345p678s56s99m', '1z1p1p1p');
+  await user.click(ownTile(east));
+  await user.click(screen.getByRole('button', { name: ui.hint.en }));
+  expect(ownTile(east)).toHaveAttribute('aria-pressed', 'true');
+
+  await user.click(document.body);
+  expect(ownTile(east)).toHaveAttribute('aria-pressed', 'false');
+});
+
 it('lets the coach name every move and explain more on request', async () => {
   sitDown(4, '234p345p678s56s99m', '1z1p1p1p', true);
   expect(screen.getByRole('status', { name: ui.coach.en })).toHaveTextContent(/Riichi/);
