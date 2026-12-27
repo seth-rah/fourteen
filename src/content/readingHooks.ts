@@ -6,15 +6,24 @@ export const readingHooks: Record<TileType, Text> = {
   '1m': { en: 'One line.', de: 'Ein Strich.' },
   '2m': { en: 'Two lines.', de: 'Zwei Striche.' },
   '3m': { en: 'Three lines.', de: 'Drei Striche.' },
-  '4m': { en: 'A window with two curtains.', de: 'Ein Fenster mit zwei Vorhängen.' },
+  '4m': { en: 'Four vertical lines.', de: 'Vier senkrechte Linien.' },
   '5m': {
-    en: 'A person leaning on an angular 5.',
-    de: 'Eine Person, die sich an eine eckige 5 lehnt.',
+    en: 'A normal 5 on the right, with a lot of extra lines around it.',
+    de: 'Rechts eine normale 5, umgeben von vielen weiteren Linien.',
   },
-  '6m': { en: 'A hat on two legs.', de: 'Ein Hut auf zwei Beinen.' },
-  '7m': { en: 'A 7 turned upside down.', de: 'Eine 7, die auf dem Kopf steht.' },
+  '6m': {
+    en: 'A person with a head, two arms and two legs.',
+    de: 'Eine Person mit Kopf, zwei Armen und zwei Beinen.',
+  },
+  '7m': {
+    en: 'The top right part looks like a 7 that was flipped and laid on its side.',
+    de: 'Der Teil oben rechts sieht aus wie eine gespiegelte 7, die auf der Seite liegt.',
+  },
   '8m': { en: 'Two strokes falling apart.', de: 'Zwei Striche, die auseinanderfallen.' },
-  '9m': { en: 'A 9 kicking its leg out.', de: 'Eine 9, die ihr Bein ausstreckt.' },
+  '9m': {
+    en: 'A fish hook. If you close the hook in your head, it looks like an upside-down 9.',
+    de: 'Ein Angelhaken. Schließt du den Haken in Gedanken, sieht er aus wie eine 9, die auf dem Kopf steht.',
+  },
   '1p': { en: 'One big circle.', de: 'Ein großer Kreis.' },
   '2p': { en: 'Two circles, one above the other.', de: 'Zwei Kreise übereinander.' },
   '3p': { en: 'Three circles in a diagonal.', de: 'Drei Kreise in einer schrägen Linie.' },
@@ -52,28 +61,22 @@ export const readingHooks: Record<TileType, Text> = {
     de: 'Drei Spalten aus Stäben, die mittlere Spalte ist rot.',
   },
   '1z': {
-    en: 'The sun rising behind a tree. It rises in the East.',
-    de: 'Die Sonne hinter einem Baum. Sie geht im Osten auf.',
+    en: 'A rocket taking off, with two fins and a flame below. It goes up, like the sun in the East.',
+    de: 'Eine Rakete beim Start, mit zwei Flossen und einer Flamme darunter. Sie steigt auf wie die Sonne im Osten.',
   },
   '2z': {
-    en: 'A house with an antenna and a small ¥ inside.',
-    de: 'Ein Haus mit Antenne und einem kleinen ¥ darin.',
+    en: 'An arrow pointing down, to where South is on a map.',
+    de: 'Ein Pfeil, der nach unten zeigt. Dort liegt auf einer Landkarte der Süden.',
   },
-  '3z': {
-    en: 'A box on two legs, like a Western saloon table.',
-    de: 'Ein Kasten auf zwei Beinen, wie ein Tisch in einem Western.',
-  },
+  '3z': { en: 'A harp with its strings.', de: 'Eine Harfe mit ihren Saiten.' },
   '4z': {
-    en: 'Two people sitting back to back in the cold North.',
-    de: 'Zwei Menschen, die im kalten Norden Rücken an Rücken sitzen.',
+    en: 'The antlers of a reindeer. Reindeer live in the far North.',
+    de: 'Das Geweih eines Rentiers. Rentiere leben im hohen Norden.',
   },
   '5z': {
     en: 'Completely blank, just a white tile.',
     de: 'Vollständig leer, einfach ein weißer Stein.',
   },
-  '6z': { en: 'The only green character.', de: 'Das einzige grüne Schriftzeichen.' },
-  '7z': {
-    en: 'A red arrow through the middle of a target.',
-    de: 'Ein roter Pfeil mitten durch eine Zielscheibe.',
-  },
+  '6z': { en: 'The whole character is green.', de: 'Das ganze Schriftzeichen ist grün.' },
+  '7z': { en: 'The whole character is red.', de: 'Das ganze Schriftzeichen ist rot.' },
 };

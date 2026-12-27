@@ -392,21 +392,21 @@ export const stageB: Stage = {
             {
               tiles: '1z',
               whyNot: {
-                en: '{1z} is East. It looks like the sun behind a tree.',
-                de: '{1z} ist der Ostwind. Er erinnert an die Sonne hinter einem Baum.',
+                en: '{1z} is East. It looks like a rocket taking off.',
+                de: '{1z} ist der Ostwind. Er erinnert an eine Rakete beim Start.',
               },
             },
             {
               tiles: '2z',
               whyNot: {
-                en: '{2z} is South. It looks like a house with an antenna.',
-                de: '{2z} ist der Südwind. Er erinnert an ein Haus mit Antenne.',
+                en: '{2z} is South. It looks like an arrow pointing down, to where South is on a map.',
+                de: '{2z} ist der Südwind. Er erinnert an einen Pfeil nach unten, wo auf einer Landkarte der Süden liegt.',
               },
             },
           ],
           why: {
-            en: '{3z} is West. It looks like a box on two legs, or a table in a Western.',
-            de: '{3z} ist der Westwind. Er sieht aus wie ein Kasten auf zwei Beinen, ähnlich einem Tisch in einem Western.',
+            en: '{3z} is West. It looks like a harp.',
+            de: '{3z} ist der Westwind. Er erinnert an eine Harfe.',
           },
         },
       ],
