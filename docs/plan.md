@@ -186,7 +186,7 @@ These are the app's rules. The app must not claim they match Riichi City or Mahj
    `src/ui/Hand.svelte` and `src/ui/Meld.svelte` build on it.
 5. `src/app/`: `router.ts`, `language.svelte.ts`, `settings.svelte.ts` (language, theme, tile set,
    marks, reduced motion), `progress.svelte.ts`. Storage is `localStorage` key `fourteen`, shape
-   `{ version: 1, settings, lessons, drills }`, with a `migrate()` step. Corrupt data is kept under
+   `{ version: 1, settings, progress: { lessons, drillBest } }`, with a `migrate()` step. Corrupt data is kept under
    `fourteen.broken` and replaced with defaults.
 6. `src/content/terms.ts` (every Japanese/English term once), `src/content/ui.ts` (menu text as
    `Text`), `src/ui/RichText.svelte`, `src/ui/TermPopover.svelte`.
@@ -356,9 +356,9 @@ result; title matches rank above text matches; every yaku example scores as its 
 
 ## Phase 5: Tutorial framework and solo lessons
 
-1. `src/tracks/types.ts`: `Track { id, title, stages, entry? }`, `Lesson { id, title, screens, teaches: SkillId[] }`.
-   Finishing a lesson records its **skills**, so themed and standard tracks share progress and
-   a learner can switch at any point. Lessons are suggested in order but never locked.
+1. `src/tracks/types.ts`: `Track { id, title, stages, entry?, ending? }`, `Lesson { id, title, screens, teaches: SkillId[] }`.
+   Every track keeps its own progress: a finished lesson is saved as `<track>/<lesson>` and changes nothing in
+   other tracks. The list highlights the topmost unfinished lesson. Lessons are suggested in order but never locked.
 2. Screen types, one component each in `src/features/learn/screens/`:
    `say`, `pick` (3 options; each wrong one says what speaks against it, `whyNot`), `build` (tap tiles into a set), `blocks` (split a hand
    into 5 blocks and finish the one that lacks a tile), `solo`, `table` (Phase 8), `compare` (Phase 8).
@@ -384,7 +384,7 @@ result; title matches rank above text matches; every yaku example scores as its 
 Chi and Pon are neither shown nor mentioned as buttons before stage E.
 
 **Done when:** each solo lesson is won by a test player that always discards the least useful tile,
-over 200 seeds; finishing lesson 2 in one track marks it known in the other; stages A–C play through
+over 200 seeds; a lesson finished in one track stays unfinished in the other; stages A–C play through
 on a phone-sized screen in both languages.
 
 ## Phase 6: Minecraft track
@@ -411,8 +411,8 @@ Suits in this track: oak planks = Man, cobblestone = Pin, bamboo = Sou. Column h
 3. **C5 House = full hand:** four stairs or walls plus one door, including dropping the sixth block.
    **C6 Gather and drop:** the solo engine with block graphics. **C7 Recipe book = yaku:** a finished
    house only counts if it matches a recipe (closed house = Riichi, then Tanyao and Yakuhai).
-   Every puzzle ends with blocks turning into tiles. Afterwards the learner continues at the first
-   standard lesson whose skill the Minecraft track did not teach (winds, waits, Pinfu and so on).
+   Every puzzle ends with blocks turning into tiles. After the last
+   lesson, a screen (`ending`) recommends the main tutorial and links to its list and to the home page.
 4. `src/tracks/craft/sprites.ts`: our own 16×16 pixel art, drawn from scratch. No Mojang textures,
    sounds, fonts or logo.
 5. `craft/index.html`: neutral title ("Can you survive the first night?"), a link preview in English

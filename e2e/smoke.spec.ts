@@ -72,7 +72,7 @@ test('a lesson can be finished and is remembered', async ({ page }) => {
   await page.getByRole('link', { name: ui.allLessons.en }).click();
   await page.reload();
   await expect(
-    page.getByRole('link', { name: inThisOrder(meetPin.title, ui.known) }),
+    page.getByRole('link', { name: inThisOrder(meetPin.title, ui.finished) }),
   ).toBeVisible();
 });
 

@@ -9,10 +9,12 @@ import { terms } from '../../content/terms';
 import { tileName } from '../../content/tileNames';
 import { ui } from '../../content/ui';
 import { simplifiedRules } from '../../content/simplifiedRules';
-import { inThisOrder, wording } from '../../content/wording.testkit';
+import type { Text } from '../../content/types';
+import { inThisOrder, startingWith, wording } from '../../content/wording.testkit';
 import { lessonsOf } from '../../tracks';
+import { craftTrack } from '../../tracks/craft';
 import { standardTrack } from '../../tracks/standard';
-import type { PickScreen } from '../../tracks/types';
+import type { PickScreen, Track } from '../../tracks/types';
 
 const lesson = (id: string) => lessonsOf(standardTrack).find((known) => known.id === id)!;
 const sequenceQuestion = lesson('sequences').screens[1] as PickScreen;
@@ -101,16 +103,82 @@ it('explains why the chosen answer is wrong and why the right one is right', asy
   expect(screen.getByRole('button', { name: ui.continue.en })).toBeEnabled();
 });
 
-it('marks a lesson as known when its skill was learned anywhere', async () => {
-  localStorage.setItem(
-    'fourteen',
-    JSON.stringify({ version: 1, progress: { lessons: ['craft/stairs'], skills: ['sequence'] } }),
-  );
-  await openApp('#/learn');
+const finishedIn = (track: Track) => lessonsOf(track).map(({ id }) => `${track.id}/${id}`);
+
+const saveWith = (lessons: string[]) =>
+  localStorage.setItem('fourteen', JSON.stringify({ version: 1, progress: { lessons } }));
+
+const listed = (track: Track, id: string, mark?: Text) => {
+  const { title } = lessonsOf(track).find((known) => known.id === id)!;
+  return screen.queryByRole('link', { name: mark ? inThisOrder(title, mark) : title.en });
+};
+
+it('keeps the progress of the block lessons and of the main tutorial apart', async () => {
+  saveWith(['craft/stairs', 'standard/triplets']);
+  await openApp('#/learn/standard');
+  expect(listed(standardTrack, 'triplets', ui.finished)).toBeVisible();
+  expect(listed(standardTrack, 'sequences')).toBeVisible();
+
+  window.location.hash = '#/learn/craft';
+  await waitFor(() => expect(listed(craftTrack, 'stairs', ui.finished)).toBeVisible());
+  expect(listed(craftTrack, 'slabs-walls', ui.nextUp)).toBeVisible();
+});
+
+it('highlights the topmost lesson that is not finished', async () => {
+  saveWith(['standard/meet-pin', 'standard/triplets']);
+  await openApp('#/learn/standard');
+  expect(listed(standardTrack, 'sequences', ui.nextUp)).toBeVisible();
+  expect(screen.getAllByRole('link', { name: wording(ui.nextUp) })).toHaveLength(1);
+});
+
+it('highlights no lesson once all are finished', async () => {
+  saveWith(finishedIn(standardTrack));
+  await openApp('#/learn/standard');
+  expect(listed(standardTrack, 'meet-pin', ui.finished)).toBeVisible();
+  expect(screen.queryByRole('link', { name: wording(ui.nextUp) })).not.toBeInTheDocument();
+});
+
+async function finishMaterials() {
+  await openApp('#/learn/craft/materials');
+  const { screens } = lessonsOf(craftTrack).find(({ id }) => id === 'materials')!;
+  for (const { type } of screens) {
+    if (type === 'pick') {
+      await userEvent.click(screen.getByRole('group', { name: ui.answers.en }).children[0]!);
+    }
+    await press(ui.continue.en);
+  }
+}
+
+const allBlockLessonsButOne = finishedIn(craftTrack).filter((id) => id !== 'craft/materials');
+const linkNamed = ({ en }: Text) => screen.queryByRole('link', { name: en });
+
+it('recommends the main tutorial after the last block lesson instead of jumping into it', async () => {
+  saveWith(allBlockLessonsButOne);
+  await finishMaterials();
+  expect(screen.getByRole('heading', { name: craftTrack.ending!.title.en })).toHaveFocus();
+  expect(linkNamed(ui.toHome)).toHaveAttribute('href', '#/');
+  expect(screen.queryByRole('link', { name: startingWith(ui.nextLesson) })).toBeNull();
+
+  await userEvent.click(linkNamed(ui.toMainTutorial)!);
+  expect(await screen.findByRole('heading', { name: standardTrack.title.en })).toBeVisible();
+  expect(listed(standardTrack, 'meet-pin', ui.nextUp)).toBeVisible();
+});
+
+it('goes on with the next block lesson while some are not finished', async () => {
+  await finishMaterials();
   expect(
-    screen.getByRole('link', { name: inThisOrder(lesson('sequences').title, ui.known) }),
+    screen.getByRole('link', {
+      name: inThisOrder(ui.nextLesson, craftTrack.stages[0]!.lessons[0]!.title),
+    }),
   ).toBeVisible();
-  expect(screen.getByRole('link', { name: lesson('triplets').title.en })).toBeVisible();
+  expect(linkNamed(ui.toMainTutorial)).toBeNull();
+});
+
+it('does not recommend the main tutorial to someone who has finished it', async () => {
+  saveWith([...allBlockLessonsButOne, ...finishedIn(standardTrack)]);
+  await finishMaterials();
+  expect(screen.getByText(ui.lessonDone.en)).toBeVisible();
+  expect(linkNamed(ui.toMainTutorial)).toBeNull();
 });
 
 const riichiHand = lesson('riichi').screens.findIndex(({ type }) => type === 'solo');

@@ -8,7 +8,7 @@ import type { PlayerCount } from '../engine/tiles';
 import type { Bag } from './craft/items';
 import type { RecipeId } from './craft/recipes';
 
-/** Knowledge shared by all tracks: learned in one, it counts in every other. */
+/** What a lesson teaches. After a mistake in a game, the review finds the right lesson through it. */
 export type SkillId =
   | 'pin'
   | 'sequence'
@@ -176,5 +176,7 @@ export interface Track {
   skin?: TileSkin;
   /** A page outside the app that leads into this track. */
   entry?: { path: string; title: Text };
+  /** Shown after the last lesson of a themed track. It recommends the main tutorial. */
+  ending?: { title: Text; text: Text[] };
   stages: Stage[];
 }

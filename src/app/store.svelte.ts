@@ -22,9 +22,6 @@ addEventListener('pageshow', ({ persisted }) => {
   if (persisted) adoptSavedState();
 });
 
-const addMissing = (known: string[], added: string[]) =>
-  known.push(...added.filter((id) => !known.includes(id)));
-
 /** Whether the player is being asked to let the browser keep the progress for good. */
 export const keepOffer = $state({ isOpen: false });
 
@@ -53,10 +50,9 @@ async function offerToKeep(): Promise<void> {
   else if (!settings.askedToKeep) keepOffer.isOpen = true;
 }
 
-export function completeLesson(lessonId: string, skills: string[]): void {
+export function completeLesson(lessonId: string): void {
   void offerToKeep();
-  addMissing(progress.lessons, [lessonId]);
-  addMissing(progress.skills, skills);
+  if (!progress.lessons.includes(lessonId)) progress.lessons.push(lessonId);
 }
 
 export function recordDrillScore(drillId: string, score: number): void {

@@ -8,7 +8,7 @@ import { wording } from '../../content/wording.testkit';
 const PROGRESS = {
   version: 1,
   settings: { language: 'en', theme: 'light' },
-  progress: { lessons: ['standard/meet-pin'], skills: ['pin'], drillBest: { tiles: 9 } },
+  progress: { lessons: ['standard/meet-pin'], drillBest: { tiles: 9 } },
 };
 
 async function openSettings(saved?: object) {
@@ -57,7 +57,7 @@ it('moves progress to another device with a code, after asking first', async () 
 });
 
 it('keeps everything when the import is cancelled', async () => {
-  await openSettings({ ...PROGRESS, progress: { lessons: [], skills: [], drillBest: {} } });
+  await openSettings({ ...PROGRESS, progress: { lessons: [], drillBest: {} } });
   const empty = await copiedCode();
   await openSettings(PROGRESS);
   await enterCode(empty);
@@ -87,7 +87,6 @@ it('ignores unknown values in a save instead of breaking', async () => {
   await vi.waitFor(() =>
     expect(savedNow().progress).toEqual({
       lessons: ['standard/meet-pin'],
-      skills: [],
       drillBest: {},
     }),
   );

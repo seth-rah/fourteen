@@ -1,6 +1,6 @@
 import { craftTrack } from './craft';
 import { standardTrack } from './standard';
-import type { Lesson, SkillId, Track } from './types';
+import type { Lesson, Track } from './types';
 
 export const tracks: Track[] = [standardTrack, craftTrack];
 
@@ -9,21 +9,15 @@ export const trackById = (id: string | undefined): Track | undefined =>
 
 export const lessonsOf = (track: Track): Lesson[] => track.stages.flatMap(({ lessons }) => lessons);
 
-/** A lesson counts as known when its skills were learned in any track. */
-export const isKnown = (lesson: Lesson, skills: readonly string[]): boolean =>
-  lesson.teaches.every((skill: SkillId) => skills.includes(skill));
+/** The name under which a finished lesson is saved. */
+export const lessonKey = (track: Track, lesson: Lesson): string => `${track.id}/${lesson.id}`;
 
-export const nextLesson = (track: Track, skills: readonly string[]): Lesson | undefined =>
-  lessonsOf(track).find((lesson) => !isKnown(lesson, skills));
+export const isFinished = (track: Track, lesson: Lesson, finished: readonly string[]): boolean =>
+  finished.includes(lessonKey(track, lesson));
 
-/** The next lesson here, or the first open one in the standard track when this track is done. */
-export function suggestNext(
-  track: Track,
-  skills: readonly string[],
-): { track: Track; lesson: Lesson } | undefined {
-  for (const candidate of [track, standardTrack]) {
-    const lesson = nextLesson(candidate, skills);
-    if (lesson) return { track: candidate, lesson };
-  }
-  return undefined;
-}
+export const nextLesson = (track: Track, finished: readonly string[]): Lesson | undefined =>
+  lessonsOf(track).find((lesson) => !isFinished(track, lesson, finished));
+
+/** What a themed track says once all its lessons are finished, unless the main tutorial is too. */
+export const endingOf = (track: Track, finished: readonly string[]): Track['ending'] =>
+  !nextLesson(track, finished) && nextLesson(standardTrack, finished) ? track.ending : undefined;

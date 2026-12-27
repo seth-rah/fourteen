@@ -49,7 +49,11 @@
   const ARRIVE_TIME = 700;
   const LOOK_TIME = 1400;
   /** Long enough to see the winning tile join its block, and then the finished hand. */
-  const BLOCKS_LOOK_TIME = 2400;
+  const BLOCKS_LOOK_TIME = 2700;
+  /** Slow enough to follow each tile into its block. */
+  const SORT_TRAVEL_TIME = 700;
+  /** The discard has to lie in its place before the next tile appears. */
+  const DISCARD_TRAVEL_TIME = 400;
   const FULL_HAND = 14;
 
   let game = $state.raw(startSolo({ ...untrack(() => screen.setup), seed: randomSeed() }));
@@ -257,6 +261,7 @@
   glideWhenChanged(
     () => solo,
     () => [blocksNow, phase, parts],
+    () => (phase === 'waiting' ? DISCARD_TRAVEL_TIME : SORT_TRAVEL_TIME),
   );
 </script>
 

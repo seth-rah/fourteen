@@ -5,7 +5,7 @@
   import { scrollIntoReach, showFromTop } from '../../app/scrolling';
   import { completeLesson, progress } from '../../app/store.svelte';
   import { ui } from '../../content/ui';
-  import { suggestNext } from '../../tracks';
+  import { endingOf, lessonKey, nextLesson } from '../../tracks';
   import type { Lesson, Track } from '../../tracks/types';
   import RichText from '../../ui/RichText.svelte';
   import TileRows from '../../ui/TileRows.svelte';
@@ -18,6 +18,7 @@
   import PickScreen from './screens/PickScreen.svelte';
   import SoloScreen from './screens/SoloScreen.svelte';
   import TableScreen from './screens/TableScreen.svelte';
+  import TrackEnding from './TrackEnding.svelte';
 
   let { track, lesson }: { track: Track; lesson: Lesson } = $props();
 
@@ -33,7 +34,8 @@
   const endsItself = $derived(screen?.type === 'table' || screen?.type === 'match');
   /** The win takes the place of the hand and its instruction. */
   const showsWin = $derived(screen?.type === 'solo' && isSolved);
-  const next = $derived(isFinished ? suggestNext(track, progress.skills) : undefined);
+  const next = $derived(isFinished ? nextLesson(track, progress.lessons) : undefined);
+  const ending = $derived(isFinished ? endingOf(track, progress.lessons) : undefined);
 
   let text = $state<HTMLElement>();
 
@@ -41,7 +43,7 @@
     position++;
     isSolved = false;
     if (position >= lesson.screens.length) {
-      completeLesson(`${track.id}/${lesson.id}`, lesson.teaches);
+      completeLesson(lessonKey(track, lesson));
     }
     await tick();
     showFromTop(text);
@@ -68,8 +70,11 @@
 </script>
 
 <p class="back"><a href={linkTo('learn', track.id)}>← {t(track.title)}</a></p>
-<h1>{t(lesson.title)}</h1>
-<progress max={lesson.screens.length} value={position} aria-label={t(ui.lessonProgress)}></progress>
+{#if !ending}
+  <h1>{t(lesson.title)}</h1>
+  <progress max={lesson.screens.length} value={position} aria-label={t(ui.lessonProgress)}
+  ></progress>
+{/if}
 
 {#if screen}
   <section>
@@ -111,12 +116,14 @@
       </button>
     {/if}
   </section>
+{:else if ending}
+  <TrackEnding {ending} bind:heading={text} />
 {:else}
   <section>
     <p class="text" tabindex="-1" bind:this={text}><strong>{t(ui.lessonDone)}</strong></p>
     {#if next}
-      <a class="button primary" href={linkTo('learn', next.track.id, next.lesson.id)}>
-        {t(ui.nextLesson)}: {t(next.lesson.title)}
+      <a class="button primary" href={linkTo('learn', track.id, next.id)}>
+        {t(ui.nextLesson)}: {t(next.title)}
       </a>
     {/if}
     {#if lesson.tryIt}

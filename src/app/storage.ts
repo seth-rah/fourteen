@@ -17,7 +17,6 @@ export interface Settings {
 
 export interface Progress {
   lessons: string[];
-  skills: string[];
   drillBest: Record<string, number>;
 }
 
@@ -42,7 +41,7 @@ const defaultState = (): SavedState => ({
     readingKinds: ['man', 'winds', 'dragons'],
     askedToKeep: false,
   },
-  progress: { lessons: [], skills: [], drillBest: {} },
+  progress: { lessons: [], drillBest: {} },
 });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -89,7 +88,6 @@ function migrate(saved: unknown): SavedState {
     },
     progress: {
       lessons: textsIn(progress.lessons),
-      skills: textsIn(progress.skills),
       drillBest: scoresIn(progress.drillBest),
     },
   };

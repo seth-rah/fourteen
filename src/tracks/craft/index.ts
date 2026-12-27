@@ -11,6 +11,22 @@ export const craftTrack: Track = {
   },
   skin: blockSkin,
   entry: { path: 'craft/', title: craftTexts.title },
+  ending: {
+    title: {
+      en: 'You’ve finished all the lessons with blocks!',
+      de: 'Du hast alle Lektionen mit Blöcken abgeschlossen!',
+    },
+    text: [
+      {
+        en: 'You can now build a hand and win with it. What you haven’t learned yet is how to play against others.',
+        de: 'Du kannst jetzt eine Hand bauen und damit gewinnen. Wie man gegen andere spielt, hast du aber noch nicht gelernt.',
+      },
+      {
+        en: 'You should really do the main tutorial next. It goes over the basics again with tiles instead of blocks, then takes you all the way to your first full game.',
+        de: 'Als Nächstes solltest du unbedingt das eigentliche Tutorial machen. Es wiederholt die Grundlagen mit Steinen statt Blöcken und führt dich dann bis zu deiner ersten ganzen Partie.',
+      },
+    ],
+  },
   stages: [
     {
       id: 'recipes',

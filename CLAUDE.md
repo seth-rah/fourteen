@@ -33,6 +33,9 @@ TypeScript stays on 6.0 because `svelte-check` does not support 7.0.
 
 Files named `*.testkit.ts` are helpers for tests only.
 
+Every track keeps its own progress; a lesson finished in one never counts in another. A themed track has an `ending`,
+shown after its last lesson, that recommends the main tutorial instead of continuing there directly.
+
 Table lessons (`table` screens) follow a scripted deal; `src/tracks/tableScript.ts` plays the other seats.
 `src/tracks/lessons.test.ts` proves that every scripted hand can be finished by following its instructions.
 

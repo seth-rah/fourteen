@@ -1,18 +1,25 @@
 import { tick, untrack } from 'svelte';
 import { prefersStillness } from '../app/motion';
 
-const TRAVEL: KeyframeAnimationOptions = {
+const FADE_TIME = 250;
+const PULSE_TIME = 500;
+
+const travelling = (time: number): KeyframeAnimationOptions => ({
   id: 'glide',
-  duration: 400,
+  duration: time,
   easing: 'cubic-bezier(0.3, 0, 0.2, 1)',
-};
-const FADE_IN: KeyframeAnimationOptions = {
+});
+const fadingIn = (travelTime: number): KeyframeAnimationOptions => ({
   id: 'glide',
-  duration: 250,
-  delay: 250,
+  duration: FADE_TIME,
+  delay: travelTime * 0.6,
   fill: 'backwards',
-};
-const PULSE: KeyframeAnimationOptions = { id: 'glide', duration: 500, delay: 400 };
+});
+const pulsing = (travelTime: number): KeyframeAnimationOptions => ({
+  id: 'glide',
+  duration: PULSE_TIME,
+  delay: travelTime,
+});
 
 interface Look {
   box: DOMRect;
@@ -42,7 +49,7 @@ function stopGliding(element: HTMLElement) {
 }
 
 /** The element with the longest way travels on top, because that is the one to follow. */
-function travel(element: HTMLElement, from: Look, to: Look) {
+function travel(element: HTMLElement, from: Look, to: Look, time: number) {
   const x = from.box.x - to.box.x;
   const y = from.box.y - to.box.y;
   const distance = Math.round(Math.hypot(x, y));
@@ -53,24 +60,24 @@ function travel(element: HTMLElement, from: Look, to: Look) {
       { translate: '0 0', zIndex: distance, opacity: from.opacity, offset: 0.9 },
       { translate: '0 0', zIndex: distance, opacity: to.opacity },
     ],
-    TRAVEL,
+    travelling(time),
   );
 }
 
 /** A frame grows while a tile travels into it, and only changes its look when the tile is there. */
-function reshape(frame: HTMLElement, from: Look, to: Look) {
+function reshape(frame: HTMLElement, from: Look, to: Look, time: number) {
   const sizeOf = ({ box }: Look) => ({ width: `${box.width}px`, height: `${box.height}px` });
-  frame.animate([sizeOf(from), sizeOf(to)], TRAVEL);
+  frame.animate([sizeOf(from), sizeOf(to)], travelling(time));
   if (from.state === to.state) return;
-  frame.animate([from.border, from.border], TRAVEL);
+  frame.animate([from.border, from.border], travelling(time));
   if (to.state !== 'finished') return;
   frame.animate(
     [{ boxShadow: `0 0 0 0 ${to.border.borderColor}` }, { boxShadow: '0 0 0 0.6rem transparent' }],
-    PULSE,
+    pulsing(time),
   );
 }
 
-function glide(root: HTMLElement, before: Map<string, Look>) {
+function glide(root: HTMLElement, before: Map<string, Look>, travelTime: number) {
   const elements = movable(root);
   elements.forEach(stopGliding);
   const looks = elements.map(lookOf);
@@ -78,10 +85,10 @@ function glide(root: HTMLElement, before: Map<string, Look>) {
     const from = before.get(element.dataset.glide!);
     const to = looks[index]!;
     if (from) {
-      travel(element, from, to);
-      if (to.state) reshape(element, from, to);
+      travel(element, from, to, travelTime);
+      if (to.state) reshape(element, from, to, travelTime);
     } else if ('fades' in element.dataset) {
-      element.animate([{ opacity: 0 }, { opacity: 1 }], FADE_IN);
+      element.animate([{ opacity: 0 }, { opacity: 1 }], fadingIn(travelTime));
     }
   });
 }
@@ -91,7 +98,11 @@ function glide(root: HTMLElement, before: Map<string, Look>) {
  * something new. The same mark may turn up anywhere inside `root`, also in another list. `data-state`
  * marks a frame, and `data-fades` something that fades in when it is new.
  */
-export function glideWhenChanged(root: () => HTMLElement | undefined, change: () => unknown) {
+export function glideWhenChanged(
+  root: () => HTMLElement | undefined,
+  change: () => unknown,
+  travelTime: () => number,
+) {
   $effect.pre(() => {
     change();
     const container = untrack(root);
@@ -99,6 +110,6 @@ export function glideWhenChanged(root: () => HTMLElement | undefined, change: ()
     const before = new Map(
       movable(container).map((element) => [element.dataset.glide!, lookOf(element)]),
     );
-    void tick().then(() => glide(container, before));
+    void tick().then(() => glide(container, before, travelTime()));
   });
 }
